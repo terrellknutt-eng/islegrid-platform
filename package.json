@@ -30,7 +30,8 @@
     "db:stop": "node scripts/supabase.mjs stop",
     "db:status": "node scripts/supabase.mjs status",
     "db:migrate": "node scripts/supabase.mjs migration up",
-    "db:test": "node scripts/supabase.mjs test db",
+    "db:test": "node scripts/database-tests.mjs",
+    "db:seed": "uv run python scripts/seed-development.py",
     "pipeline:synthetic": "uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo.geojson"
   },
   "devDependencies": {

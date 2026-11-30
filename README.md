@@ -35,13 +35,15 @@ npm run db:migrate
 npm run db:test
 ```
 
+The domain schema covers countries, venues, events, observations, routes, infrastructure and provenance. See the [database migration guide](docs/database-migrations.md) for spatial types, publication policies, migration procedures and `npm run db:seed` (synthetic development fixtures only).
+
 The first start downloads local Supabase containers and applies migrations. PostgreSQL 17 with PostGIS listens on `127.0.0.1:54322`; Supabase API on `http://127.0.0.1:54321`; Studio on `http://127.0.0.1:54323`; development email inbox on `http://127.0.0.1:54324`. Use these services only on a trusted local machine.
 
 The `db:*` commands automatically locate Docker Desktop's bundled CLI on macOS when it is missing from PATH. They do not modify shell configuration. The first container download can take several minutes. `db:status` displays local credentials; do not paste its complete output into logs, issues or source files.
 
 Copy the database URL from `db:status` into `ISLEGRID_DATABASE_URL` in `apps/api/.env`. Copy the local publishable key (or legacy anon key) into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `apps/web/.env.local`. The server secret template is reserved for future privileged integrations; no key is required for current health endpoints. Restart processes after environment changes.
 
-Database metadata is private by default: RLS is enabled, browser roles have no grants, and there are no business-data endpoints. No storage buckets or sign-up flows are provisioned. Define reviewed policies before enabling them. Managed Supabase uses the same migrations; remote deployment and credentials are intentionally not configured.
+Datasets remain private by default. Browser roles have read-only grants on selected tables, with RLS permitting only explicitly reviewed public datasets. Source details, quality reports, API clients, ticket-price observations and traffic aggregates remain server-only. There are no business-data API endpoints, storage buckets or sign-up flows. Managed Supabase uses the same migrations; remote deployment and credentials are intentionally not configured.
 
 ```sh
 npm run db:stop

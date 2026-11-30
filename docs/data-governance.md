@@ -10,7 +10,7 @@ Every dataset has exactly one class. Keep separate files and storage prefixes fo
 
 Local directories represent lifecycle, not proof of provenance: `data/raw/{observed,estimated}` for approved local inputs, `data/processed/{observed,estimated}` for outputs, and `data/synthetic` for generated demos. All data payloads are ignored by Git. Actual personal location data and restricted datasets must stay outside this checkout in approved controlled storage. Raw source data is immutable; transformations create new versioned outputs with lineage.
 
-Record source URI, license/permissions, observation and processing times, method/version, CRS, units, nodata, and uncertainty as applicable. The first database migration enforces a minimal provenance contract; full lineage and uncertainty schemas will be added with real products.
+Record source URI, license/permissions, observation and processing times, method/version, CRS, units, nodata, and uncertainty as applicable. The [domain database schema](database-migrations.md) enforces dataset/source classification consistency, observation timestamps, bounded confidence, verification evidence and optional upstream dataset lineage. Product-specific uncertainty calibration and ingestion validation remain application responsibilities.
 
 Use WGS84 (EPSG:4326) for GeoJSON with longitude first. Reproject to an appropriate projected CRS before calculating distances and areas. Never claim synthetic coordinates correspond to actual people, infrastructure or events.
 
