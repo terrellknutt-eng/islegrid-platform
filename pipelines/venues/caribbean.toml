@@ -1,0 +1,214 @@
+# Caribbean venue-candidate registry: which OpenStreetMap extract covers each territory.
+#
+# Extract URLs are Geofabrik "-latest" files; every acquisition resolves to a dated snapshot,
+# verifies the published MD5 and records URL, checksum and time in its manifest. Re-run with
+# `--refresh` to pick up a newer snapshot. Coverage was checked against Geofabrik region
+# polygons on 2026-11-30. Countries sharing an extract are separated with the OSM national
+# boundary relations (`ISO3166-1*` tags) contained in that same extract.
+#
+# Approvals: `[countries.load_approval]` stays "pending" until a person sets reviewer,
+# reviewed_on, confidence and rationale. Only verified manual records are ever loaded.
+
+[defaults]
+license = "ODbL 1.0"
+license_url = "https://opendatacommons.org/licenses/odbl/"
+attribution = "© OpenStreetMap contributors, extract by Geofabrik GmbH"
+landing_page = "https://download.geofabrik.de/"
+# Verified records older than this are re-queued for verification and not loaded.
+max_verification_age_days = 365
+
+[[extracts]]
+id = "geofabrik-jamaica"
+url = "https://download.geofabrik.de/central-america/jamaica-latest.osm.pbf"
+area = "jm"
+max_bytes = 200_000_000
+
+[[extracts]]
+id = "geofabrik-bahamas"
+url = "https://download.geofabrik.de/central-america/bahamas-latest.osm.pbf"
+area = "bs"
+max_bytes = 200_000_000
+
+[[extracts]]
+id = "geofabrik-cuba"
+url = "https://download.geofabrik.de/central-america/cuba-latest.osm.pbf"
+area = "cu"
+max_bytes = 400_000_000
+
+[[extracts]]
+id = "geofabrik-belize"
+url = "https://download.geofabrik.de/central-america/belize-latest.osm.pbf"
+area = "bz"
+max_bytes = 200_000_000
+
+[[extracts]]
+id = "geofabrik-haiti-and-domrep"
+url = "https://download.geofabrik.de/central-america/haiti-and-domrep-latest.osm.pbf"
+area = "hispaniola"
+max_bytes = 600_000_000
+
+[[extracts]]
+id = "geofabrik-guyana"
+url = "https://download.geofabrik.de/south-america/guyana-latest.osm.pbf"
+area = "gy"
+max_bytes = 200_000_000
+
+[[extracts]]
+id = "geofabrik-suriname"
+url = "https://download.geofabrik.de/south-america/suriname-latest.osm.pbf"
+area = "sr"
+max_bytes = 200_000_000
+
+[[extracts]]
+id = "geofabrik-puerto-rico"
+url = "https://download.geofabrik.de/north-america/us/puerto-rico-latest.osm.pbf"
+area = "pr"
+max_bytes = 300_000_000
+
+[[extracts]]
+id = "geofabrik-us-virgin-islands"
+url = "https://download.geofabrik.de/north-america/us/us-virgin-islands/us-virgin-islands-latest.osm.pbf"
+area = "vi"
+max_bytes = 100_000_000
+
+# No smaller Geofabrik extract exists for these territories (~760 MB on 2026-11-30).
+[[extracts]]
+id = "geofabrik-central-america"
+url = "https://download.geofabrik.de/central-america-latest.osm.pbf"
+area = "central-america"
+max_bytes = 1_500_000_000
+
+[[countries]]
+iso3 = "JAM"
+extract = "geofabrik-jamaica"
+projected_crs = "EPSG:3448" # JAD2001 / Jamaica Metric Grid
+
+[[countries]]
+iso3 = "BHS"
+extract = "geofabrik-bahamas"
+
+[[countries]]
+iso3 = "CUB"
+extract = "geofabrik-cuba"
+
+[[countries]]
+iso3 = "BLZ"
+extract = "geofabrik-belize"
+
+[[countries]]
+iso3 = "HTI"
+extract = "geofabrik-haiti-and-domrep"
+# The Geofabrik clip leaves Haiti's national relation incomplete (unclosed ring, checked
+# 2026-11-30), so the gbOpen outline (ODbL) is used, widened 250 m for coastal venues and
+# clipped to exclude the Dominican Republic's OSM boundary.
+boundary = "geoboundaries"
+boundary_buffer_m = 250
+
+[[countries]]
+iso3 = "DOM"
+extract = "geofabrik-haiti-and-domrep"
+
+[[countries]]
+iso3 = "GUY"
+extract = "geofabrik-guyana"
+
+[[countries]]
+iso3 = "SUR"
+extract = "geofabrik-suriname"
+
+[[countries]]
+iso3 = "PRI"
+extract = "geofabrik-puerto-rico"
+
+[[countries]]
+iso3 = "VIR"
+extract = "geofabrik-us-virgin-islands"
+
+[[countries]]
+iso3 = "ATG"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "AIA"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "ABW"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "BRB"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "BLM"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "BES"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "CUW"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "DMA"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "GRD"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "GLP"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "KNA"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "CYM"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "LCA"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "MAF"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "MTQ"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "MSR"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "SXM"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "TCA"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "TTO"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "VCT"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "VGB"
+extract = "geofabrik-central-america"
+
+[[countries]]
+iso3 = "BMU"
+# Only covered by Geofabrik's North America extract (~18 GB); add a smaller source to enable.
+note = "No practical extract configured"

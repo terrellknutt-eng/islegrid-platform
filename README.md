@@ -101,6 +101,14 @@ Downloads the enabled public Jamaica sources (about 60 MB) from the catalog in `
 
 Shapefile and GeoPackage sources are listed but disabled by default. Each source keeps an immutable, checksummed raw copy and a manifest in ignored `data/raw`, and produces cleaned EPSG:4326 outputs with quality reports in `data/processed`. Approved bundles can then be loaded into local PostGIS. See [docs/data-pipelines.md](docs/data-pipelines.md) for sources, licenses, stages, approval and tests.
 
+### Caribbean entertainment venue candidates
+
+```sh
+npm run venues:jamaica
+```
+
+Builds `jamaica_venue_candidates.csv` and `.geojson`, a verification queue, a merge-review list, a QGIS GeoPackage and a quality report. It reads the latest Geofabrik OpenStreetMap extract using configurable tag rules, deduplicates by name similarity and distance, and supports manually verified records. Only verified, approved records can be loaded into local PostGIS. `npm run venues:caribbean` builds all configured territories. See [docs/venue-repository.md](docs/venue-repository.md).
+
 ### Synthetic demo points
 
 ```sh

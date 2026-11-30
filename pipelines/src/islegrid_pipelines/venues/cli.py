@@ -1,0 +1,104 @@
+"""`islegrid-venues`: build and maintain Caribbean entertainment venue candidate repositories."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import psycopg
+
+from ..ingest.postgis import resolve_local_database_url
+from .config import load_classification, load_registry
+from .load import load_country
+from .manual import DECISION_COLUMNS, MANUAL_COLUMNS, write_template
+from .pipeline import latest_build, manual_paths, run_country
+
+DEFAULT_REGISTRY = Path("pipelines/venues/caribbean.toml")
+DEFAULT_CLASSIFICATION = Path("pipelines/venues/classification.toml")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="islegrid-venues", description=__doc__)
+    parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
+    parser.add_argument("--classification", type=Path, default=DEFAULT_CLASSIFICATION)
+    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list", help="Show configured countries and extracts")
+    template = commands.add_parser("template", help="Create empty manual/decision CSV files")
+    template.add_argument("--country", required=True)
+    build = commands.add_parser("build", help="Acquire, classify, deduplicate and export")
+    scope = build.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--country", action="append")
+    scope.add_argument("--all", action="store_true")
+    build.add_argument("--refresh", action="store_true", help="Fetch the newest OSM snapshot")
+    build.add_argument("--manual", type=Path, help="Manual records CSV (single country)")
+    build.add_argument("--decisions", type=Path, help="Merge decisions CSV (single country)")
+    load = commands.add_parser("load", help="Load approved verified records to local PostGIS")
+    load.add_argument("--country", required=True)
+    load.add_argument("--database-url", help="Loopback URL; defaults to local Supabase status")
+    args = parser.parse_args(argv)
+
+    registry = load_registry(args.registry)
+    classification = load_classification(args.classification)
+
+    if args.command == "list":
+        for entry in registry.countries:
+            source = entry.extract or f"unsupported: {entry.note}"
+            print(f"{entry.country.iso2} {entry.country.name}: {source} [{entry.approval.status}]")
+        return 0
+    if args.command == "template":
+        entry = registry.country(args.country)
+        manual, decisions = manual_paths(args.data_dir, entry)
+        for path, columns in ((manual, MANUAL_COLUMNS), (decisions, DECISION_COLUMNS)):
+            state = "created" if write_template(path, columns) else "exists (unchanged)"
+            print(f"{path}: {state}")
+        return 0
+    if args.command == "build":
+        entries = (
+            [e for e in registry.countries if e.extract]
+            if args.all
+            else [registry.country(code) for code in args.country]
+        )
+        if (args.manual or args.decisions) and len(entries) != 1:
+            parser.error("--manual/--decisions apply to a single --country")
+        cache: dict = {}
+        status = 0
+        for entry in entries:
+            try:
+                directory, report, new = run_country(
+                    entry,
+                    registry,
+                    classification,
+                    args.classification,
+                    args.data_dir,
+                    refresh=args.refresh,
+                    manual_path=args.manual,
+                    decisions_path=args.decisions,
+                    extract_cache=cache,
+                )
+            except Exception as error:  # report and continue with other countries
+                print(f"{entry.country.iso2}: FAILED: {error}", file=sys.stderr)
+                status = 1
+                continue
+            print(
+                f"{entry.country.iso2}: {report['candidates']} candidates, "
+                f"{report['verification_queue']} to verify, "
+                f"{report['checks']['merge_pairs_awaiting_review']} merge reviews -> "
+                f"{directory}{'' if new else ' (existing)'}"
+            )
+        return status
+    entry = registry.country(args.country)
+    build_dir = latest_build(args.data_dir, entry)
+    if build_dir is None:
+        parser.error(f"no build for {entry.country.iso2}; run build first")
+    url = resolve_local_database_url(args.database_url)
+    with psycopg.connect(url, connect_timeout=5) as connection:
+        result = load_country(entry, registry, build_dir, connection)
+    state = "already loaded" if result.already_loaded else f"{result.venues} venues inserted"
+    print(f"{entry.country.iso2}: dataset {result.dataset_id}: {state}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

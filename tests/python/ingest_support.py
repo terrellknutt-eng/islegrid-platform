@@ -213,6 +213,9 @@ class FakeResponse:
     def is_redirect(self) -> bool:
         return self.status_code in {301, 302, 303, 307, 308}
 
+    def json(self):
+        return json.loads(self.body)
+
     def raise_for_status(self) -> None:
         if self.status_code >= 400:
             raise RuntimeError(f"HTTP {self.status_code}")

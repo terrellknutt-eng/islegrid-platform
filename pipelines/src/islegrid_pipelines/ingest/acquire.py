@@ -30,12 +30,27 @@ class AcquisitionError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class Area:
+    """Storage scope for an acquisition: one country, or a multi-country region."""
+
+    code: str
+    iso2: str | None = None
+    iso3: str | None = None
+
+
+def as_area(scope: Catalog | Area) -> Area:
+    if isinstance(scope, Area):
+        return scope
+    return Area(scope.country.iso2.lower(), scope.country.iso2, scope.country.iso3)
+
+
+@dataclass(frozen=True)
 class Manifest:
     schema_version: int
     source_key: str
     title: str
-    country_iso2: str
-    country_iso3: str
+    country_iso2: str | None
+    country_iso3: str | None
     data_kind: str
     format: str
     requested_url: str
@@ -57,6 +72,7 @@ class Manifest:
     http_etag: str | None
     raw_file: str
     pipeline_version: str
+    area: str | None = None
 
     def write(self, directory: Path) -> Path:
         path = directory / MANIFEST_NAME
@@ -74,9 +90,9 @@ class Manifest:
         return cls(**data)
 
 
-def raw_root(data_dir: Path, source: Source, catalog: Catalog) -> Path:
+def raw_root(data_dir: Path, source: Source, scope: Catalog | Area) -> Path:
     # Provenance class is declared in the catalog, never inferred from this directory.
-    return data_dir / "raw" / source.data_kind / catalog.country.iso2.lower() / source.key
+    return data_dir / "raw" / source.data_kind / as_area(scope).code / source.key
 
 
 def _read_only(path: Path) -> None:
@@ -109,15 +125,15 @@ def _open_https(session: requests.Session, url: str) -> requests.Response:
     raise AcquisitionError(f"Too many redirects for {url}")
 
 
-def latest_manifest(data_dir: Path, source: Source, catalog: Catalog) -> Manifest | None:
-    root = raw_root(data_dir, source, catalog)
+def latest_manifest(data_dir: Path, source: Source, scope: Catalog | Area) -> Manifest | None:
+    root = raw_root(data_dir, source, scope)
     manifests = [Manifest.read(path) for path in root.glob(f"*/{MANIFEST_NAME}")]
     return max(manifests, key=lambda manifest: manifest.acquired_at, default=None)
 
 
 def acquire(
     source: Source,
-    catalog: Catalog,
+    scope: Catalog | Area,
     data_dir: Path,
     session: requests.Session | None = None,
     now: datetime | None = None,
@@ -130,11 +146,12 @@ def acquire(
     only if its checksum differs.
     """
     if not refresh:
-        existing = latest_manifest(data_dir, source, catalog)
+        existing = latest_manifest(data_dir, source, scope)
         if existing is not None and existing.requested_url == source.url:
             return existing, False
     session = session or _session()
-    root = raw_root(data_dir, source, catalog)
+    area = as_area(scope)
+    root = raw_root(data_dir, source, area)
     root.mkdir(parents=True, exist_ok=True)
     acquired_at = (now or datetime.now(UTC)).astimezone(UTC)
     filename = Path(urlparse(source.url).path).name or f"{source.key}.bin"
@@ -175,8 +192,8 @@ def acquire(
             schema_version=MANIFEST_SCHEMA,
             source_key=source.key,
             title=source.title,
-            country_iso2=catalog.country.iso2,
-            country_iso3=catalog.country.iso3,
+            country_iso2=area.iso2,
+            country_iso3=area.iso3,
             data_kind=source.data_kind,
             format=source.format,
             requested_url=source.url,
@@ -198,6 +215,7 @@ def acquire(
             http_etag=etag,
             raw_file=filename,
             pipeline_version=PIPELINE_VERSION,
+            area=area.code,
         )
         manifest.write(version_dir)
         return manifest, True

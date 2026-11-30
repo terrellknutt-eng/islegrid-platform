@@ -1,0 +1,177 @@
+# Entertainment venue candidate classification for OpenStreetMap tags.
+#
+# A matching tag makes a feature a *candidate*, never a confirmed party or event venue.
+# `relevance` states how directly the tag implies entertainment use:
+#   core     - the tag itself describes nightlife, music, performance or events
+#   possible - sometimes hosts entertainment; a reviewer must confirm actual use
+#   context  - recorded for context only; excluded unless `include = true`
+# Rules are evaluated in order; the first match sets the primary category, and every matching
+# rule is recorded. Edit this file (and bump `version`) to change behaviour; nothing is hard-coded.
+
+version = "2026.11.30.2"
+
+# OSM tags copied into outputs. Phone numbers and e-mail addresses are deliberately not retained
+# (data minimization: small venues often list personal contacts). Official URLs come from
+# `website`/`contact:website`/`url` and are labeled as OSM-reported, not verified.
+retain_tags = [
+  "name", "alt_name", "official_name", "name:en", "amenity", "leisure", "club", "theatre:type",
+  "sport", "building", "operator", "website", "contact:website", "url", "capacity",
+  "opening_hours", "addr:housenumber", "addr:street", "addr:city", "addr:postcode",
+  "wikidata", "check_date", "disused", "abandoned",
+]
+
+# Any tag whose key starts with one of these marks a feature for closure/damage review.
+lifecycle_flags = ["disused", "abandoned", "was:", "disused:", "demolished", "damage:"]
+
+[dedupe]
+# Distances in metres, measured in the country's projected CRS. Similarity is 0-1.
+auto_merge_name_similarity = 0.92
+auto_merge_distance_m = 50
+review_name_similarity = 0.60
+review_distance_m = 150
+# Two unnamed features of the same group closer than this are queued for review, never merged.
+unnamed_review_distance_m = 25
+# Generic words ignored when comparing names (never removed from the stored name).
+generic_tokens = [
+  "the", "bar", "bars", "pub", "lounge", "club", "night", "nightclub", "sports", "and",
+  "restaurant", "grill", "ltd", "limited", "inc", "co", "venue", "centre", "center",
+  "community", "entertainment", "spot",
+]
+
+[[rules]]
+id = "nightclub"
+match = { amenity = ["nightclub"] }
+category = "nightclub"
+group = "nightlife"
+relevance = "core"
+
+[[rules]]
+id = "dance"
+match = { leisure = ["dance"] }
+category = "dance_venue"
+group = "nightlife"
+relevance = "core"
+
+[[rules]]
+id = "bar"
+match = { amenity = ["bar", "biergarten"] }
+category = "bar"
+group = "nightlife"
+relevance = "core"
+
+[[rules]]
+id = "pub"
+match = { amenity = ["pub"] }
+category = "pub"
+group = "nightlife"
+relevance = "core"
+
+[[rules]]
+id = "music_venue"
+match = { amenity = ["music_venue"] }
+category = "music_venue"
+group = "performance"
+relevance = "core"
+
+[[rules]]
+id = "events_venue"
+match = { amenity = ["events_venue", "conference_centre", "exhibition_centre"] }
+category = "event_venue"
+group = "events"
+relevance = "core"
+
+[[rules]]
+id = "theatre"
+match = { amenity = ["theatre", "concert_hall"] }
+category = "theatre"
+group = "performance"
+relevance = "core"
+
+[[rules]]
+id = "amphitheatre"
+match = { leisure = ["bandstand", "amphitheatre", "outdoor_stage"] }
+category = "outdoor_stage"
+group = "performance"
+relevance = "possible"
+
+[[rules]]
+id = "festival_grounds"
+match = { amenity = ["festival_grounds"], leisure = ["festival_grounds"] }
+category = "festival_grounds"
+group = "events"
+relevance = "core"
+
+[[rules]]
+id = "stadium"
+match = { leisure = ["stadium"] }
+category = "stadium"
+group = "sports"
+relevance = "possible"
+
+[[rules]]
+id = "arts_centre"
+match = { amenity = ["arts_centre"] }
+category = "arts_centre"
+group = "performance"
+relevance = "possible"
+
+[[rules]]
+id = "community_centre"
+match = { amenity = ["community_centre", "social_centre"] }
+category = "community_centre"
+group = "community"
+relevance = "possible"
+
+[[rules]]
+id = "social_club"
+match = { club = ["social", "sport", "music", "culture"] }
+category = "social_club"
+group = "community"
+relevance = "possible"
+
+[[rules]]
+id = "casino"
+match = { amenity = ["casino"] }
+category = "casino"
+group = "nightlife"
+relevance = "possible"
+
+# Betting and lottery shops (e.g. Haitian "borlette banks") are not entertainment venues.
+[[rules]]
+id = "gambling"
+match = { amenity = ["gambling"] }
+category = "gambling_shop"
+group = "retail"
+relevance = "context"
+include = false
+
+[[rules]]
+id = "cinema"
+match = { amenity = ["cinema"] }
+category = "cinema"
+group = "screen"
+relevance = "possible"
+
+[[rules]]
+id = "sports_centre"
+match = { leisure = ["sports_centre"] }
+category = "sports_centre"
+group = "sports"
+relevance = "context"
+include = false
+
+[[rules]]
+id = "restaurant"
+match = { amenity = ["restaurant"] }
+category = "restaurant"
+group = "food"
+relevance = "context"
+include = false
+
+[[rules]]
+id = "adult"
+match = { amenity = ["stripclub", "brothel", "swingerclub"] }
+category = "adult"
+group = "adult"
+relevance = "context"
+include = false

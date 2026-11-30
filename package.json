@@ -33,6 +33,8 @@
     "db:test": "node scripts/database-tests.mjs",
     "db:seed": "uv run python scripts/seed-development.py",
     "pipeline:jamaica": "uv run --package islegrid-pipelines islegrid-ingest --catalog pipelines/catalog/jamaica.toml run",
+    "venues:jamaica": "uv run --package islegrid-pipelines islegrid-venues build --country JM",
+    "venues:caribbean": "uv run --package islegrid-pipelines islegrid-venues build --all",
     "pipeline:synthetic": "uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo.geojson"
   },
   "devDependencies": {
