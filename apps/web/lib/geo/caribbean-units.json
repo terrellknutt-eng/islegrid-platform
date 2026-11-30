@@ -1,0 +1,590 @@
+{
+  "provenance": {
+    "data_kind": "observed",
+    "source": "Natural Earth 1:10m Cultural Vectors — Admin 0 Map Units",
+    "source_uri": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_map_units.geojson",
+    "source_sha256": "57da82be755f4afccd8f3b14251bb2752f5df1395f47d2d86f817470c4a48862",
+    "license": "Public domain (Natural Earth terms of use)",
+    "crs": "EPSG:4326",
+    "retrieved": "2026-11-30",
+    "method": "Caribbean island map units selected by GU_A3; Antigua and Barbuda merged; rings simplified with Douglas–Peucker (0.003°); coordinates encoded as polylines at 1e-4°. Areas are spherical (R = 6371.0088 km) and centroids area-weighted ring means, computed from unsimplified 1:10m geometry."
+  },
+  "units": [
+    {
+      "id": "CUB",
+      "iso": "CU",
+      "name": "Cuba",
+      "group": "Greater Antilles",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-79.3201, 21.6832],
+      "bbox": [-84.9496, 19.8278, -74.1329, 23.2656],
+      "areaKm2": 110222,
+      "polygons": 41,
+      "rings": [
+        "juyl@wrcKAom@hY?uL{JcGm@oFgLgBkFtB_E^aOvKhAjMrUpJeElHnB~CnLaApE_Ih@_B{C}BhHpF`CTnCtJAh^xSlAhVj_@jFr|@rBde@{GzIzG|c@x@vQoB|KeFtS|AdhA}g@ly@?`p@}G|VpA~\\pHlqAyQlw@cEt[`@zp@vKxVfBzy@x@`g@jJnnAoC|oAnEzKfElg@kCrH|BdSnN~ZtHtoApBb~@_PrG`EhNcDdErAbCjEzN{CbQk@dO~B|HbJaP??hCbJNnPlEtdA`Brf@dHlUbAjY}@pe@xHnSUjNgHbCyEWqJkKoYqKcAwG_EsG}G|@yE}AyCwJcIeP_Yy\\oXf@mDjG}Fa@wBcUlDeEsD_KsBqNyTwd@qSgIcMwJeG_~@{ZiTqE{HqU_HeFcG?pBhFwBpBgP}@cN_LyDkRi]{Q}@}\\aHsGkG}TjRm\\|U}Nn[}GaC~EzBhCxZcQlA}LcAeC}MmEeLcP?eCtUsL`KkAjCtJrKuJzUk\\tP{Dpd@xDjOvEbGvGpHmBhUvFzPw@t^aJz\\vK~PkHjVJfOuDjI|@t]w@vIeBpOuIra@wDpL`BvYhQtg@b@fTeDvEmLtC?xB|GpSwU`TyDnFyE`JaSbQ_PrKmFtOxBvBoLnJoMdEiMdk@e]pGgA|Tb@vFgCfOaYt]uVpDSfCyDzBkTdAsg@|CoPdOib@aC_QuDhE}E\\{DgCmA_HpCkEhSkErCoCdJut@vJ_RlE}\\rH}RvKcPfVyQpq@qI~AsCaCsG_N`DePMoAyA`JkOrV}MtL_A|JzD|[fE`\\tArE|BbEzGfe@qArEpAfCuCbU`Gff@nAz_@`NtXlEvW~@hXcAbq@sL|T_Ont@jAvLaCzJwG~MkShCrJ|I~CvN}Hn]kG~NwU~FoAbk@a@bi@kJ`OFhJ|SpIo@zZqJ?gCyKsC?}BtHaAbBoVpIfF`JdB`Y}@~R{DrDf@t@lC_CfCgJbCrFvFrJeDrIeJhIkb@lFiGrjAuRlQkMr_@uHhRmNdcAccAfCyKxK?xEuDv@kJwRd@uIeBkGqEdLzBsG{NBaDdQKWcGhKAzFoCXwF_HmH|MqGtIwKhCjEtFfAfQwCjBhL{DnG{QtKiP|X{BdNxBvMxYmHtlA`A|kAaDbyAjHfu@cDtb@aNnWsCpHiEhEqHfQud@iCoc@jRqXxOwE~EdAbClE{Gpa@MvjAzCjR~K[{GsLpAuR~GaQxDoCjTpGzBvTjFbBjMmFnC~ApAbGtFt@rUoHvLqh@vVmH`]?xX_K~L`IxNpEfEoGnc@}KlFEhBzEbEpAj[YnKsBr@rF`C~@vJo@sCnG~k@qEvNiO|F{PxIoIpwAa`@bW_NrPaBzIoP~Re@pI{C|DsIoBwHoFaEiP_E}fAfAmVqDsOlAq]kB}]zCe_@uCuWyHaFd@qa@eF}RcNEw[_DiWhQcBnq@ud@plAaYzfA~ClaAnIp}@iRln@Bbg@hCz_@aEbh@~Cz_@mFpXnG`\\yDdUzC|`AkOlLF~KdEjEbIbEvb@dHxDbTpE`l@ba@xVzB`}@|_@bPrOtb@l~@xMrLfSdApSoDlPr@`@rK~MM^~KrUpLrFvFlJfYrD`C~A}BJhFlChClBiEtIk@NhIhIlIb^nAh_@yBpZoIeDgDt@kEdGkMfC?zGtOnNbNfQzIbPfC{B}GpgA|GfCyKbF~@lFvGbH`Ano@sAzLrAtXlVnGb[iB`Ck@~KbFoDzEj@fCtEWfIwCfGcE`BcNmFpBpLrTzM`DtK_HbJxA~D|RtLrFj@vJsArVwJzLuArL|Arb@lQpX?bT~IpRlDvhArx@zYrLjYhAbGkKaXcp@{CsWdMgQzW_CzZ|Brp@rLdWxIb~@df@bXvDdZMfYsFpGmEbD{Gl@iIgAmIgHgLcF?cIdLgO`AuIeCkFcFI}FfIyEsIkDoH?}D`E@pKer@sXml@qKet@gUue@iX}NL{BxAtAzCsRbGan@gOuRtGoNlQ_PmJoHj@}Gqa@dTpWtGaF`Di[jKyD{GoPrJe@~V_IxF{D~MkZfIaAgLcNuDkJiEie@}GqZuImP_LaCqE}MiLcQgHuHeJkE?sCxK?yIeGwYqCuJgEiNoV{AoLhF_G?uCyKtC}GiEmGe@gFnBgDzF{Gm\\kUuBiB}AmA}OmCoFkO`GkR{NdJoJrQ[_LiK_Eg@aIlBmHdNaElBmGk@ol@{[oGdG}DgLqH{Dqd@uBw_AoZgI]{MpCcJe@eLeF?uC~GtCb@mCbBGiLyFwLyBe^c@mIoV}B_A}XEhCpGgK`AiFmEkI_PiHqBeXbKlClEyE}@aNuIaLyVwJ{Ju_Aw^sJOaIhBiGxEbGjNe@xGyCxFsFfBgOiMlJuGWeGeHcF{LmDaYuC_LoFcI@eNlFsJgF{D~A}BlEhIzApAlBqAnEyBbA{CcAyDoEh@jK}IXqLkGqN{[si@|Ay[{Esw@lA}x@_F_NyDyKZcZmMyL{BwKyKuL}A_e@iW{WoBy[qJuj@sE{RqFcj@pHehAoLs\\bQclAxK}LgCwpBReQgDcFnBwUb@o[vPeApK~@jM`BxIvFdH{MlCiOcDqGsVeDmC{}@aIwLqHeu@eJgVoI{i@{XgI{AsJfCzG`FfPrEl[zEvi@jY?zBwZrEsb@ne@iUvImKFkDyA{L{OwKsV{ViC}XhCyEi@aE|XoJjBa|BwVa{@tCcLeDuJmHmBwJpJaKeGqBiOJcEdB?zBhDrCjO|\\mPbKmVdf@{KjGyk@pGsS~QkJvAgb@Asd@tQg^|AkRyBgd@oLtC}MqII{n@pRqKcAkA_NyQdLsPv`@uVxK{Ql@aAnF_LuBkSyPke@_ImDd@?xClPhKjMmE|EbDbGtUwEtH{HvFmj@hFyk@`^uI}GgMu@kDdBmNh~@gPxEyLdKqTje@yNrO{KlCgXdA{Rb^yr@|g@iQ`GsOoAcQvLiJtBcDwEwEWmk@vEyEoC}AyEwFWgVdG{o@yKkmB~Hi\\m@cNti@cGiCgEbGyD_DsHyRlPmP?gCqQhA_StQgcAnUqYpVgXjMqs@dIoJs@?`P{GuCsMtVqYtNsQCa^rI}]bAoDrA_DtQeT^bChBqEtDwV`FeH_BgMjUiNxMkNz\\_D`E}MjFu[lZaPvZqF_@oBgE_Bum@mBeE{EwA{YvApDlE~RjBhCjDkBnRqO|QySfAwEdCsIlb@yDlDm\\pHeHcCuNdH_e@iD}Ib@ke@hTKsG{CkCcOcC_@fEkHzBaFc@fC_HyGvA_T~Q|Gb@bIyBdAzIm@lJsMzb@}YtC_RnG_Ei@uEeF~B{I|DoFfO{EtEiGfJ_`@zAgCdR}G~BcNlEsC|IdDzG}GnGjFxGeDzOsRnVyQrEsHfCa@rGzBgN}TmJeFwHl@wT`PoGdWkaA~k@qk@bN_f@n]kG|A_m@h]aQrAeJwAzCxJkLnQdAjK~MbNbCzIjRaPjq@eSvJc@rDlGrWaLjMb@~CbE_AzEkMzCyNdJuV?iKvCeBlInCjI~ItCv@bDgKhY}]D~C`Jca@qLoDoHwFe`@wN_[eDcEyJ_AoJnE}kAltAe`@dPqa@zEcGzDhCpGyK?rBzK~ClEv\\lBdNjHhAxGuGjN}^uNx@pN_EaCyEoTfC?wGgKsBwLme@jKmG{AiLpFsVhCsH|BoGxGuBxGvp@`TmAiHvDqDdEG`AnO}]tH}RhJcXfB?{BvPiFpFmQaKoC}IIw[bKaGzH{B??eLgC?dA`XdFdGf`@h@?fCwK?nGhC_D~FsSyBsJbNwD~@iM}K}IBsXyK`e@oGnFkGbA_IiCmGkJoByiAbAmk@xQkXfQkaArV}RnK{CvRLjLuGdMqZmL_HbAyI`GkAtL}B?sC}GgCrHiDbAwB{CNcJy\\?_RkKuT~CeDzIgD\\gBuAdBsDg_@wTyKvCqClEqe@uAuPtAiK|HqDpTuW{CgMrGsTv]vKrXfLfLzB~O`MjNfIxDdIEhHqTxFnCdHqBlFpByG~@qBzEtPd@KrFoLnTyB?_F{HoOsCk_@Z{XnK_C~AgBhNgDvBsG?~CzMvG?dVyJdE_KpEqChm@~G~g@mCiBbFX~FjEbN@tJpC|L_L~QcWxKwH`BeJeS{\\sViEmK{HnF_ErHg@vIhC|IcO{@yDz@xBtKiSrGnBwLyc@bGwHmJyB?oPzKsC{KhI}BxJIyFwH}MaCm[^{V|JgCbFzMtAoGrOgC?gCmGkDjLgNbBib@wBpa@}PjK_B}FaGgNwB_[zAfCuCwe@nEuF`CcAhCdIrA?hCmPdC{BeCiF~CcTeAwDpMsCeLwO~EqCwAzGmGgq@aEq\\vIoEnHkXm@w]pUmp@nDsUhI|GhCyInVgMzFuU~EeAhGog@fYo^nk@kd@`d@}ZpFyOtH}LtKaD~KsC?kGwGse@bCg`@aOgL_@yFjA{f@nZqKlReCpVtDvLhYlKvGrGzOfGfBjBpBfUrRnOdVShYmE~[[hf@tFpY|@hr@fJxViCvRtFhf@_El}@`HrNxEb^lYdd@bDbD`DxB~KdI~MbSbFfUnAhBkFnCgAhBZv@lI|PxC",
+        "d}xn@smpKkCdKl@rGrE`AvQqJfPgEfG}On`@_Q{GqEyHbAy]p\\qIvCw@wHwD_A{LvJ",
+        "p}zn@wxsKbG~Gd\\nE~HhE~SeGsFkDwTsC_HoFuCzB}KsBiKrB",
+        "rqbo@witKgKoAcLbD_UjMxIrGbNyC`M_JjFyH",
+        "d}am@mcuKqDxCgOn]nj@_FxH{CjE}FNeJke@iC",
+        "todo@{kuKy][gJ`EgFnOtC?rIkFxj@yCdMmLyL}N}DLgClR",
+        "vmfo@e}vKw`@fGv@dHhHhKzBiEzMsBl^kRrEaFkRMiItAmCjC",
+        "~kgo@qpwKxK?iCvKvPmGn`@y`@?uC{I|BgV`U~Tw[vNsKxLu@uCxKbF_A`JeGpBmEmYk@wZxNag@rg@",
+        "`qmo@_q{KwRwA{N~GqW~VrHvBlSqAjGyDaP?vAwEvHeDpCjBvTaP",
+        "thtp@{|fLh[lVlp@z]jRzFrSx@@cK{DgBmPrA}EsCyJmOgNpDcHgAkFcD{EsN_HsFwWqLwBrAJxD",
+        "~skq@yqeLnCjFaD|FmOhIbRhUnMfJ`V|ExnApd@vn@dObk@nCbLmGzg@UrXqGlUJrDoAlSkXx^uWpQsq@gC?ke@|ZcCtGyHlFaKdDic@|@ea@yYaA_DeDhCUjEzDtGgC|BiJmRdBeFrQ{AjFsErt@_wApFyWoEyYoYmRyGsM{YaNkIaAn[yFoHwEqpAdHa`BpXmGzEmBvHzCjYed@n^sMnAsInSCxCjI`RrC?iCrIhCtIqTvJuGb@?rC",
+        "jhkn@}vmLcEjNdNrc@aHhO`P`BdLjH}AeJ~BcDvE|@~C`IyCnIxCvA|DyBpOeXvFqD|G|BlLuA`U{Jp@mD}FeS|AoCvQeEkCvIjCrIfCyKzB?hEzGfIpAnHwBrHoPtQoQeBmMtCeCaKHiYhOgIF_SuKoRiAuMrEyIxKaRqGca@lPgLkHaES}I~H",
+        "lmon@uwqLuCkG|EmHvQmKkNiAuLhI{HnN}FxY_]b^~MJzNoN~Wac@",
+        "hkrn@cqoLfCiH|ReL`EuHeIoBmLiQ{A{_@`HyPcRlCuFpDaBxGrMxRwBfIk[hAsJrOgHZbGuCaKyK{IjJcE]uCqE_DvItY~IeFv@oM`J_YnG`MdYhHnIzEmExKhCpGyKrAqKdLkCpI~CoDxNpa@aR",
+        "xgvn@wbsLeLwF|DkItKcE~EfDdBhKbC`CzDs@zBsEHyF{A{CqDfAC}IzHkKtM}D|LfGdBeBrHm@uGaIiKcBaUJaSkFwGK}CvFoKkE}NxBwNlHuPhQmH~QkDfZiL|LuTfClIrH|M{Bl]qQnk@oDrNqJ",
+        "jwzn@cvuLdK~C|ObAh[QdM_CbPcJzj@yH~I}E_H{ErH}HzU`Mr@eTcGfCcAkKwDi@am@fFeN~GkaAJoQ}NaJcCeMj@wZnIcF`HbGyByAlGyh@vf@iAnDz@dEdNaCplAtOoEaP}IJQ{DdA_EbDyAjGzB",
+        "bteo@qcyLpBqGbHiBld@gAfMeFcdA`A{HfDFzEjMbF",
+        "l}lo@qcyLrRoGh]o\\fJzBlJg@~[oOnDgKdQmKrGqPvJ_CrQfFhGM^oJo]sDiIlCo_@`a@qLhIw[fGkVxPqXdHqKbKuNnXdRgL",
+        "rmwo@ol_MeDILjGtE~DhL{F~Dv@nEpGdEvAxCkN{QiGcIAwHnC",
+        "hw_p@q}_Mk]{L{Lk@eJvEjKnGuH`EuA~I|}@aIpH_FoFiCqHhC",
+        "bj}o@usbM}B`GcNxJ_UlB|E|EnKjDtKiAlYqJo@mEiJiNuC?",
+        "rtip@yucMsC?_IfObOxIxTwDdS|@dm@jRaFcF{d@eVeJgAkXbBpGeLiC{BmKlK?qG",
+        "lbcp@k~cMqJcAs@lCj@rCzLdG|\\sGtI`AdD{BpFzBkEwLuEsAeIU{InGiT?",
+        "px}n@oprKcAfGrC~ApHa@vF{FwAw@eQdCb@wC",
+        "dd_o@qrrKsLxB\\pBpHN`E{B}A_C",
+        "fe`q@{xeLwC|CO`JrIjGdn@dQrDtCxGnAbOi@w_@qPmGuFg_@}HuHgL",
+        "xt}p@wbfLmGs@WdBvf@l[|I@lGcG`AkGmGzFkIa@kGiE}@eD{U{G",
+        "fdmq@qxkLmVzHiInFhWvBjPcFjEsIiMkB",
+        "n{~q@{|kLuCBp\\TnH_CgEgBc[lE",
+        "t{wp@g~mLiCvCo@rGxTwBjCyL_CmAkOrE",
+        "`z`o@wkwL{DHpEvM~OlBh@iMgQLWsC",
+        "prjq@u{xLgCzTnHfRzAsANyn@iD`AiBfF",
+        "hjjo@ydyLw\\cBlQtKfC?~@sF`D}@",
+        "`gso@cn}LaKzGrDrDtHp@dEoIdI{@bK{FrDaEUgE{F_AXkHiB_AgC|Ex@`ImOxBmF`H",
+        "lbvo@}o_MyDzIvNtHgGjC_@pBvCpCdF\\fJyHgFwHlJyBiEiHcMmBsFbA",
+        "juzo@ceaM{CzKt@p@lEsFvJJzDgEoC_KwEo@sHpK",
+        "|g~o@eibMcCdEXbCxExBvHwJ|OsF|FsJuIoCaI`@@lBmPzO",
+        "ziap@sfcMuNn@`@xA`YtAlNfGrH^n@cC}FS^qDcBmB}ZoA",
+        "xpfp@sjdMaBvEp@hCvCHRnCjIQtCjAf@dCdA}@J_GgEwEoOeD",
+        "jshp@cgdMaf@dCKtDvKm@hDnDrSuFrU?|VmFdGmFqAkBcKl@if@pI",
+        "ftjp@obeM}CfExCdDt[{EvDcFrDw@gCsBiMq@cPtHgCE"
+      ]
+    },
+    {
+      "id": "USG",
+      "iso": "",
+      "name": "Guantánamo Bay",
+      "group": "Greater Antilles",
+      "status": "US naval base (leased)",
+      "context": true,
+      "centroid": [-75.1548, 19.9325],
+      "bbox": [-75.2329, 19.8911, -75.0949, 19.9716],
+      "areaKm2": 66,
+      "polygons": 2,
+      "rings": [
+        "juyl@wrcKxh@xBbAuBQmIc\\_RkGXcAoEfA{BrFyCdGdF`E{Ds@cCiY?@nm@",
+        "b~zl@s`eKbDnAv@tDaHrJ`PhBnFhFbGqCtDfBCxAyOfGdYzBmAiVi^ySuJ@"
+      ]
+    },
+    {
+      "id": "JAM",
+      "iso": "JM",
+      "name": "Jamaica",
+      "group": "Greater Antilles",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-77.2515, 18.1081],
+      "bbox": [-78.3747, 17.7032, -76.188, 18.5251],
+      "areaKm2": 11068,
+      "polygons": 1,
+      "rings": [
+        "xopm@wx~IqQpc@w[~VnE`Dh_@vFvU|J`LrBbJwAcEcDmAuFhJ|B~HfMzIdBl_@mIvQtEbp@`Cpp@qClEiC~DaR|HcCbI}I``@qIfl@~Er_@c@?gCucA{BnF{EdGw@t^?j_@aQzC`LbIdLfG_@~Nrw@hGfJ~H`EfGBjPgGna@??sCeLgCdNoOdMuF~P{@l]jLtKdXwChP`PdGgCpLlLeBpK`F_JlEsJlAwWsCiEnV|@xIfNnC~KSfVyFfu@im@fJoLtm@}XxL{CpM{@vWbLfLb@bu@}J|wAzBpg@}UzKy\\tMoEG{[|BgLzNqDhj@K~HqBvRof@lSaJxEkUvJsUpNiG~l@`@b[oCfICtItFdC[|OyEvp@cJrIwEzFsHvA}IcPsO]aZoEmP_QaFkJiKoIhBmEuPeRwOgUaFaOtJiHmI}HEyXtEmg@uCmL@oQtDcFa@kEgCM{G_QuVoPoIgX}Bs[`@w}AtRy{@`@yYfEij@`BiOxB{KlF{R}C}_ArBuUpDcGdLaFo@o@cB}ZrCePxKmSR}_@gD}ZzG_d@o@kPyC{Nx@mClD|@bNyo@f]aHlUuH|Gmu@rFg]vTqIdBwSg@oYvM}m@?mIpL_m@fG}VfG_B~KwPdOyLxQaSvh@"
+      ]
+    },
+    {
+      "id": "HTI",
+      "iso": "HT",
+      "name": "Haiti",
+      "group": "Greater Antilles",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-72.8785, 18.9243],
+      "bbox": [-74.4892, 18.0259, -71.6391, 20.0898],
+      "areaKm2": 26974,
+      "polygons": 5,
+      "rings": [
+        "joxj@y}_KwFf[t@hY{AdMoPbf@mFzo@L|ZnQ|c@zYnPaBlKeJzMgVnUko@hUzAfd@dBvIzF`Jr]lUtQzWbZn[dGxC`_@dGxI|Ey@xIwYuEsMLwDlCyGtPuWlWeHn|@\\vJjF`UnFtJj^bSp\\fe@dWzF~m@gGdVtCvItFqDdIo{@`|@q@jH~F~DjAzEwBpJw`@tI{RjVqV~Mq`@`KaOfKlg@zdAv@hKcHx]]p[tHt\\fIsEtj@cu@`RmO|TcLbp@aOtg@oPhWAzp@~Fb{CP`p@lG`S_HjBlAgC`W|DbE|`@wFpwAnDgCxKjPuChPtIna@gBzOdElOaHtl@gMtvA}ErV{K~qAwKhd@tBvDq@gBcGiGaBqUB?{Bvh@gCpq@Jni@tO~CoA|H}MjGxCbHhTnGkCfJlCdEeBvAaGcBiIzGnAvFjO~GtEoA{NaEiM`PlPbLeBInFhZvStk@tRjJvIzI`PiYvYcF~Tn@xCtp@v@bKwBpCiCjAgH~f@uu@zGuCvC}GdgAws@|d@gJxEwCdCqKvc@}KdCtCxJaClf@zOxXyFbKmElIeKnViJxIk_@fOoRwTg]rCoGmJwFiF}[aJuHrFsY{CyD}o@mUyJ_AySdBwDmHiMiAab@z@{W`DypAta@_c@n@sFlJwJ{AgYvJwa@dAwWfOmENoGcDqRrCkMoG{K{KaN@mc@{GiUfDKvItKbGpOmA?zBpX{DtXzDyWhIeBhL_JtC{RwAyHtC{TqK{YeB{aBfFsKtA{W`K}LtAaq@w@mW`Acj@rPoITwz@cIcu@lKfBfIu[{Fq_AxIaWeD_PwL}Ueh@eNyP{RgCegBzGqGqG}ZvT_JyAaDoIm@oM?cl@mJeQhBmFda@aPf]{B~b@i_@dNt@hTkKti@{_AjTgQlb@yOn`AcbA~AaOmYcI}Vo@gLeCyDeHtBwJx]aOrX_j@iC}AIsDcEmD_JeSwOaDkPX|G{O~QoClFkDl@eXuAyFcN`HaLsDlCyYkI~@oLlG{FB`KwUhEiBh_@}@dGuDvL{PvJ_Gxf@gPb`@mRbUeF`UyPlIv@te@qLxXgCdIpFtEj@`VsF|TaMrKrJxYhBpz@{AvQqBlNmMvMeGlE{_@qX}g@eECs_@kM?uCna@?aIeFgd@_@ckA_`@iUiNoKmOoFpGcFhAwP}@ia@dG{i@iCiN|GoCuHwJ_EkMk@aKfCsc@kJgg@m@w~@`Mw[`Nad@zIgNzPuOvImPzDqH{Di]tKuPfCyFeA_CzHe]rY?|BxK}BsI|SmLp@jAmDeG}GdG?}BeC|BmK_YzDkJoBgJiNiKImGtEhD`NqI~Dsg@aAiLhJu_@dBwCxDaSzH_KiJ_RmIwPBkn@rImCdBvBxFlDjBzW\\qElJyId@_ToCiQ`LmEqIj@mCxLmBjCyBf@wJyC}Bqp@pC",
+        "`a}k@{k`J{U`B}GbD?xGvFvCvKb@fb@mBhXmR{CyGoFzCeFwCgItGmR?",
+        "xi`l@{yjJ{MwEmSp@sNjGGzLjMdG|RCpNmGh@uO",
+        "rzmk@ijgKc]X_XjKcz@|TcX`N`FrMbIcC~s@{Ef`AaSjT`D`LoAd\\oJ|GwFad@_Lq^aC",
+        "tyuk@avoJnRaO`EiLcA{EuQeNuKwCg[EyuAra@yi@hLa{Apg@eQfT}Er\\v@xNjFhKrEtAjNqRppB}Rbv@w`@rv@kM|MiHrK{O"
+      ]
+    },
+    {
+      "id": "DOM",
+      "iso": "DO",
+      "name": "Dominican Republic",
+      "group": "Greater Antilles",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-70.4456, 18.8637],
+      "bbox": [-72.0098, 17.5456, -68.3286, 19.9377],
+      "areaKm2": 48589,
+      "polygons": 3,
+      "rings": [
+        "joxj@y}_KeVzFjAiKbJcWU{IvOYdAsEsOaSgP_CuIeJmQqEeFgE|CyMiB}C_G}@cPrCuGoGe_AsCm_@rFuz@f\\oPjBsOcEqTrK_b@_@kDuPiFuAgKfUqG{DgCsFlEiAbA{DyHrBuYsBkEsCqJqSmd@oO}Ik@wRxFeDxFfB~HaKrCuC?tCcLg]rCoa@sCuFzCoZ~]iA~DhBvDoVDy_@bVwm@|Q{Z|Bwd@F}L{IyMaEkWhF}{@~{@yTlKyKtBo[zA{UxFkr@tFyJwEyUaVyJgDgz@CqHhDiTjTuEpMJzNfIha@qK~CwC`JDp[oDhUsh@~y@aTlRkTfGuK}@gW{Gct@qDke@cQ}ZzGu[kBoDrGeJgDgc@`MuIhFaFqLoJ_Ik[{MgQgDiCdF~Lr_@mKhCcMA_X{GuBtLhRnSjGbUfFdI|IlFtLfB~o@qGvt@zBzb@kMrnAkH~GjAlBhGtEbv@}@nHuLjHoa@_D}JdCyMoCm\\xIoNs@xG_E|K}A?iCk`@u@wHt@aJvFqGdRqIrFe_@dDcqAbTyHUwJiErJ_HBaEgJ_BwHjGcLfSaYvIgCtE{\\mPvC_DgLeB_JcHob@rBeUlHgCnGic@pG}LNqPbHqPdBsgA`_AuYx]kkA~q@g[zXwb@rSgP`XlBnWty@`tAhGrFz@z`@bFpIhI`DvZl@dl@wTjIrE_D|TzPf`@bLzi@|z@lEvIuBl@{UfNg]vSm\\lQeSrR}K|XoIbYqBd]xJnl@~@l}@cO`QsMxLkBtc@dFpKeF`LnJdpA|DfWpGzKHda@qUxL_FdH_@~BxDFxRjMt@rJuBnIaPrH_Eh_BaId]vBxb@nRdd@|M|LxJpIvNlFzVjMfFxDlJzk@ji@|Qi@jR~D`JoEvJkA~nAHlL`CtXzLrM~Afj@A`I{BZiDgLuJv@wEhXuRvAwDq@gEeJiH{AqKh@wWnBmFtLmOvU}I|Z{BhLlBtDzIQhQpQnPxJ|C`YsCpLrFvLH|GdFbGfNnJbCrOxQzG`DxMv@~DeAfJyOdLmF`ZsDpKGxHvB`Kz]e@`GsJfNmLxf@ClFdKrPjIbXbz@lqAxFdR~XfOtL`W|GsCfCbGgC?nAfDnMbI`ClK`I`N~Svy@h_@~l@fEyAxJoK~i@ybAlIyI`TwFzp@jEjT_D}XeWiC_GpB}UtPg^yBc^rC}I~IcKxUaQ|a@sKuHu\\\\q[bHy]w@iKmg@{dA`OgKp`@aKpV_NzRkVv`@uIvBqJkA{E_G_Ep@kHn{@a|@pDeIwIuFeVuC_n@fGeW{Fq\\ge@k^cSoFuJkFaU]wJdHo|@tWmWxGuPvDmCrMMvYtEx@yIyI}Ea_@eGeGyCcZo[uQ{Ws]mU{FaJeBwI{Agd@jo@iUfVoUdJ{M`BmK{YoPoQ}c@M}ZlF{o@nPcf@zAeMu@iYvFg[",
+        "x}sj@_uuIlIsDBoLuKe[yP~I}NrMrH|ApNdNtIpB",
+        "`b|h@yzaJi_@]oGzAiLhSqCfJ^zCdg@yKbh@pG|TqDtNoLnNe_@gHsA_J~@iZ|Le\\xB"
+      ]
+    },
+    {
+      "id": "PRI",
+      "iso": "PR",
+      "name": "Puerto Rico",
+      "group": "Greater Antilles",
+      "status": "Territory of the United States",
+      "context": false,
+      "centroid": [-66.4052, 18.1814],
+      "bbox": [-67.9378, 17.9229, -65.2446, 18.5228],
+      "areaKm2": 9035,
+      "polygons": 4,
+      "rings": [
+        "|hlh@ux`JgFhECjCdQpZvJ?tEmFvPmHdCqGaCaHgFsB{f@C",
+        "hi{f@ux`JpDcDvnAfU|K_ClRfAdQkApHsPcXa@mKmCcYkO_q@sFs\\nGy_@f@cG~AeEhFrChAtOa@jRxKhC?",
+        "f~yf@o_dJrG_L|XkXg`@hBcNbFqFzIpG?gCfCxJa@fD{FfC?wErNnAbE",
+        "~x`g@o_dJpAtFmClCcDdAuGcCx@xDgHdMlElCZhDpDNbEgH~E@fArEcE|F~DzC|PmE~k@`OzIhIbUr_@v@nOtGxItPzCfBzBkEjQbKvIlVvLl_@vIdh@kC|XnGnV?xKbBrc@rQtSZ|C~AzBqGkG{CjG}FdKlIdF|@~^gDvGkJlLgDvW|BvPtJvKm@z_@}Ydc@jGpSb@jStGzHyCzGrChCaFfc@lAnVeGpX?OoGpDsAhOnE?rCqG?fFlHhKlEjZzDdf@?zBxKtJi@zUmSxq@mD|QhKdH`Ab\\cBtLeFtE`DkChMxEKhKcRIkP{\\aLaAuCpGkEfGn@~FkBOuJgI_IbDyOuEoEJcSiEuUsL_P`KmLxNoh@fXkDdTue@g@mC_k@oNiW_P[{LrE}IX{NmJiMg^uGg`@`@qUpHu`AxK{_AcGuh@nH}z@iGe`@vFmq@o@yW|Ect@aIap@bMs[}Fa`@`I_FcDeGh@aKjJ}IsHgEv@bAdGcKbE_E~LqHNsS_E?sCvTyErOcOmcAlQ_H{BoDaGyi@vIwHgEoFl@uFnDcShC}IvDkJlJ{EcBsCgEuBj@W`BvDhGeN_EsIvMqIjDiGqDwOrKwT|AcTmN_Df@zDdb@j@bYsAjF"
+      ]
+    },
+    {
+      "id": "CYM",
+      "iso": "KY",
+      "name": "Cayman Islands",
+      "group": "Greater Antilles",
+      "status": "British Overseas Territory",
+      "context": false,
+      "centroid": [-80.9019, 19.4343],
+      "bbox": [-81.4165, 19.2639, -79.7266, 19.7576],
+      "areaKm2": 310,
+      "polygons": 3,
+      "rings": [
+        "`uop@y_yJ{UvCgElFy@|NpKbHvPzAnTqD~f@nErSlMbx@_DbJb@jFfDnEmEwFmg@~AkGjOaJcDsK{G{AoJrBx@fGgJhUbArK}GbJaPCyJgCaEyNyKfCzB{G{BrC|AaE}AmAbGyKqm@xKin@iC",
+        "rfzo@_z_KeQ?iPmEmIzD`fAx^~T}AcHkJyU{MeNaA",
+        "|~vo@kz_Kej@sPeT_KkMoB_HlBaBjHp\\xM|iA`TuLqN"
+      ]
+    },
+    {
+      "id": "BQI",
+      "iso": "",
+      "name": "Navassa Island",
+      "group": "Greater Antilles",
+      "status": "US unincorporated territory",
+      "context": true,
+      "centroid": [-75.0145, 18.4051],
+      "bbox": [-75.0308, 18.395, -75.0026, 18.4173],
+      "areaKm2": 5,
+      "polygons": 1,
+      "rings": ["dixl@yufJyIj@wA`BJxFbHRbGoIaCkA"]
+    },
+    {
+      "id": "BHS",
+      "iso": "BS",
+      "name": "The Bahamas",
+      "group": "Lucayan Archipelago",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-76.5777, 24.2178],
+      "bbox": [-79.5944, 20.9124, -72.7462, 26.9284],
+      "areaKm2": 12632,
+      "polygons": 44,
+      "rings": [
+        "vwpk@i~aLhTzHfEbExDVOiMrKaWjAyKs_@{NiSsQ_S`Q{WlJyDdErAjKvJfFjVpAzIpHbFn@",
+        "|nsk@axsLxOyEm@}DmJgGxBiFwEiM\\mKqEaD_OfOqHd@{KqG}Q|BmNhDe_@nS{MNpGqLySxHmIjAwEgBmRzIwX|@gVbRuPdAoDnJ|ApK`GdIvHdCbJkBvh@eb@~SwFxNShTrCrR}GlLrAvWbKbNvAfPqGrVsC",
+        "||yk@idxLxu@wJp@gB{TyAeMhBeM`EcElG",
+        "ll}k@ojzKe@yJdMiNAkEoTtHiq@aRmCeKyLsJuDsJwL~AkKsEuWKwKkFkMsPiEtNoUvYkv@|QsZkMg^kFqMkPuKkWgg@{x@_K}EoLfDwC~I`LbpAfDlPxf@`n@bSxu@zz@vX`Z{Bf]dL?uCcCkBdHwElLq@p_@nPnTc@~c@dGrZmI~f@iBbRbEpGdN`C[hNkLzBs^`LgTaAmCsQy@oIiE{BqL",
+        "jzil@{xyLdBpPzPvXfVnWhRtLqD{YeQyPgU{NsP}S",
+        "hfdl@}oyLxKcPsXdGuEiKqDmAeD|@cG{B?uCfFsAnDgEg_@Hc_@oGgCdGvMdW~E`EnAgJzHmDiFtOyE|BeF}BgCbHuDtm@mJtXvIjArI~b@bNrNfWpNvSld@r_@`X~`AvSpHbGrNhVpTpQp^hIdS`Q?wZyAcEg^BcW{PO_CrEqC?yBsO}GnEeAjAkE}]_NyPaCaNgM|AcUck@oHuE}HsAcNeFgFop@uLePuM{DgSlHeXdPyJlk@UxReHjHkGsGsLqLoF",
+        "h|il@i_{Ltg@{v@sCmGkTkCeXxK_YhCmPdLiC|SkK?gC|Gwn@nGrCoGer@tOpm@df@lAoEnEmAQiItZpEdm@cJrOkNnBhFzMpHlBk@qBsSnDaB",
+        "jx}k@}}aMrv@hIjYOfKwQ}m@fCcb@mBeKlB?tC",
+        "nrdm@eeiM_Tn@{Y~EgVjJ_IfM|eAcRdI_N",
+        "zlgm@svjMyHjRoVpNms@xQ~GxGfMsB~ZcMv^gAxJuDeD_Lfa@eVzGtDtTgTjV_OjY_G|]rA?iCkTqEvCwMvJiJh@_G_DuEuFl@gLuDoSlRsFxBaVjAnGnG{g@`g@ic@|P",
+        "|aul@uy_MqFjEoG~a@[nWf@rEvBvAtFiArBkCnCeTpGdC`CgOzPm\\lEoXn`@ge@hnAuO|lA}k@sGuO}C_D{B?gE~GqP~FmErGhT}BuIlLoFrBkFKgX`PcPjAkEy@xf@kj@rCoIiA{OkMe_@tCs^`F}MfHkH|GrGc@wMtVmQg@wL`OyC|BuC}AsFtKgHvC}HzBa[xK}\\`E{AtNvEgCa]pBaH`LrHkKcLxFiAxPlN?sCgJqL_AqSkKpGuc@xv@wRxOoOfYsFhi@mQ~T}c@daA\\lE}CvDu@dh@aDb]qIvQwPlJgt@pQ}UnOqg@~h@|GjK",
+        "p{ul@q_nMo^oGiVF_UnKhIvPhEpCdLQ{BrGfJD~MmCpF_HhJvCrSB`JrBjAiMgC}FaWsF",
+        "fvqm@wfsMjH{GvToc@bMu[lAqNmN~Hcc@vjAzBzB",
+        "|mml@sdtMbDjFrH~]bh@fC?gCsIgKcFmRsAsTrAea@{EaHaVaIsIaGcCr@{I|OqGjRtCrVpXvg@z@eFcEyQ",
+        "lbpn@mkwM|f@`SfJf@`CsClC_Pw@{DoSr@}A}Dut@g]a_@}@`EnHbO~AzDeBlEbBjI~UjEfF",
+        "~{pn@wzxMfHHzBfDeCdO~GaAbX`A~LyFnAmD}s@aPsEpG",
+        "jltm@o|wMvJCbFcBhY_^xDcHD{FsHbD_OxWcSpKmDvG",
+        "bdin@emrMiDzGxBtVeBnItIfUhG|BnNmCaAzFiJpGsBdHlCrPhGdKrRhEp[eNxN{BwI~JDnD|D`GrC?jIgLpQqCvf@d@kT}GdBwIkLJy_@jIyBiJkEaGgi@oSmHyE?aFdJ_CbcAtg@gCzB|Ms@`NwRtKgCch@uLwSoJ}AgL|GzGfKrBb`@HxVpE~F{@zGoKbH_i@XyN{B{EbH{AiAcVrScO_CmHdr@kTaG}G_HlDoBw@d@aRmDqDg]eL{GqXo\\iCiE_DiFiOkHgFyX{HaFoGmP}GsNvY{J|E|DjFre@j\\hNxFdRfB?fCaJXuCrCvAhDnLzC{TrM{H}BkBzEp@fJrNp_@zGlCqJ~A}HcGmRic@cRqUoD{i@kFcHkKx@gc@tx@eFhq@tCrXyKfT~@jFxI|Hf_@tFfAxNya@uRoKdA",
+        "x{mn@cczM~JnF`Gu@zAeEqBeEmX}LgWuFkMzAsG|GBpDxClBlQwF`JTpEjAhK`K",
+        "t~}l@{~wMeNll@j[sGpZ@f[fDxSxLlNj@vOgIbFyKac@kMiKeGgEiH_KHqD_PtAkSzK{HhQuBzKgHj`@{p@|CuP~JeOnEk[rI{MdOwGrSo@_BaMhEaVbb@yYbSgHtH{GgAyH_LcMqM_@}SlPyVpH{EnFqGrr@kXxWoFpRkP`\\ab@lm@in@l\\gRna@ia@x^",
+        "~ghn@sbgNlH}Cn^s@fIsIyE}J{MgIok@cMec@?ic@gCuV`J}V~CxEnFn`AzZbNK|R_GxItKtGvCfGwA",
+        "~iyn@_s`NqJoGc@yDpCaFeGwIaIHmGhGsB~KVvIhAjHvHhOxKpGgCrJqChAaYgKcD}Cp@yLcKhDbBjWy@`JkIvD{D{Fo@wL~AaKcQnFgBgBJ_HjOsO?aPjPmP`GmW`H`BsEdDkAvHLzVvMeYvGaC`@uCoFm\\eVoRsHmKpAkN}DyBiO}AwNqb@sDQzH}OoH{ToIqJfFsl@b[sdAgFyLe`@nCcPdIoHpKkIfAg[wM}b@hRwErGhHvHp@~I}CfIgIjFjI`g@wBzEmJr@kH`DeGjH_e@~tAsZvd@kIdIeQpGcV`TyD|GJpYzHxa@yQxh@_B`UvD~NnMxHb`@`EjQpQ|QhA|CjDgFtLnF|ExUjMfJbBvTDnFbBrWlObB`DyBbNzHrDfN{HrPww@v`@iNfCmQaCqi@n[|UpOtAlKaBfmAsg@hp@qk@xFeMg`@{LeDoD}@uGoNjE",
+        "xonm@qojNwQdJcGtGkBzJpGncAnAnEzMlGdA`KaLld@tDni@`Qd]p@xj@eA`W}FdSvSkGxI}RjNig@hp@uVbL{Ls@yDcIUk|@pHaVgWsCeMNkMzQ~QvBaFU_O}G_f@kYeYsCap@dJw[tRiNlUmIrReMrr@scAxN{JtV}F`q@aIvX}Jvd@s_@pWuElr@oGlLdB|T`JlHm@sNwMwGoWyHom@hC?oTG}OnCzHhRi@vVyHwJ_FzDiJtQaK`BknArv@}UxJ_\\hEif@tB{HdFg_@vg@yd@r`@_f@nY",
+        "~{nn@gbuNtFUr]ud@fCwFcCaD}Fh@aEhEmWpj@",
+        "flin@sx`OtTtVqB}LtF{ODgK_YjR",
+        "x}}n@cheO`h@~V|QtBpXeAzW}FdNoLdZ_Nr`Au{@x\\cUrEmHeKd@cxA~s@qQ~UiUmBcSxF}MDun@oWgIyIs@yFcH{EsFaMsJ_Fl@sE`NkG~XgCiCcGaPmPoGca@{JrF_JhKgJrWyJjEqr@fQ}KaBu{@jJqSRmGiJ}KyDm^xHeUgGc]xBuf@qLis@gAsHsBwN}TyHuBm@pJxCrXeJ`UM~JfD`IpJlC|SyK~Fi@zg@bA`zBdVxa@?pmCx^tJjB|QrMfKjB",
+        "vwnn@wolOlJs@lp@jBxRpEdLFw]mPg[sCqy@Vqx@vJ{_@rAkMcIg`@~LmYxPqqBfcBaL|FsMdCuSf@hDzElGhAjSScHzO}KtLgObHee@jEePrF_t@~]}KzLuClJCbIhGjC~@jCBzZcAdIuDrEeQlE~GdRoIvWdJlJhOjCgC_KhSdAfRxH~]b[|DlNpCrz@pEdb@cBhq@dAbl@nUnRlOyFnMwPfMm_@`IeGtl@_HpKeNoTsBgHoE_FmNkWgEyUqVuMcJ_OaEpEiIp@kLpKsK^wEaNiQkAeH`AqWrImH{RkYfEoL\\ck@eHC_KoHkCmFw@mRmJeEkEwHuAiJlCeHxc@kJzx@uF|IeEpM}XqB{Gv@mDnKaQhB_@tHjFpUsCjCoEuByHjIeTl[si@`PaQpI{ErLsC|LKjUdHzMcAtc@{Ibc@k@bc@aP",
+        "f_po@y{iMfA`@~KcIgN`H",
+        "`~po@u{jMoE`GzXqXkRnP",
+        "|eko@sxqNk@NwA`Ej@MvAcE",
+        "prko@merNImAiDnHrDaF",
+        "h}em@sspLsChKnCtCxFFdDeDjCgLmI|A`CkMaAg@yGzL",
+        "flfm@ohqLrC[]eOwAb@]|N",
+        "hugm@g}sLuDnJx@nBdHyMbA_HoAu@}CnI",
+        "jz|k@ylxLsFcDsFtCrGlNdJz@qC{O",
+        "b~yl@iwpM_AtH`B|FdCfAzB}H}B_HeD]",
+        "f{on@wozMwUw@zHvLtJ`DfI{CAsG_HqB",
+        "|nzm@sg~Ma@dK|B|AnEqArBaGu@aJyCmAoE~G",
+        "`xon@}foNrYW}G_EySK}LoHnHrLpF~A",
+        "hzjo@elvNiCzRt@dDh@wAzJ`C`@uDkCmHjAaBhOjPl@dGmUpLjAfBfWqAhAwA{@cHcLeX_KeH{Ew@",
+        "ttcn@addOcD`DhCXg@lOlG|AnDqAhHwMgIqF}IK",
+        "rqon@opfOeI}Fy@z@xFvHhDzL|BjD`CBjJqL`CsIeUwDyA~AbFhGuEmC",
+        "jlzm@q`rNeN|BlAjBnVm@wI{D",
+        "bq{m@itqNgKl@\\lBhJlCdK?tMjEN}CwH{DsP{C"
+      ]
+    },
+    {
+      "id": "TCA",
+      "iso": "TC",
+      "name": "Turks and Caicos Islands",
+      "group": "Lucayan Archipelago",
+      "status": "British Overseas Territory",
+      "context": false,
+      "centroid": [-71.8759, 21.7772],
+      "bbox": [-72.4813, 21.2901, -71.1289, 21.9592],
+      "areaKm2": 446,
+      "polygons": 12,
+      "rings": [
+        "~ffk@{|fLcPkAAdQtJ|ThQdHeJsTs@iX",
+        "nssj@{|fLvg@uQzIqJ}GcGwStK{e@bL}JdHeEzKxC`OhFl@|U_Z",
+        "vkyj@mphLpNh@zCqBxFmPt@aVqNlBgIvEiP_Ake@rC}XyBgGxBoEzFeNp]vIiBnRqYiThn@jGp@dEaC~I}MtC|GzB?vHaP`OwCpe@jC",
+        "vyck@sxhLz@cGqEsRLuIaMlEif@|`@gGxAs_@wCaMuMwEs@uLjF?tCtT|SzByKnPnGqGhCfHrCxNcA`HdA?_HvWrQhJp@~E{N{B?yH~FkCi@PuEtXyKO~MrLvEl@eCm@aHgChCyK{\\`PdL",
+        "vt}j@kyjLpA{DUsJ~E{BwJiJei@m@iWvETpMmDrc@gHtKoRz@lKhHxImAhd@uTzBcEYeG_KaUvC{IfItDlP|S`Eh@vKgC",
+        "hllj@_ecLyCtH]dO|A`O`FhHfC{JM{LaGoX",
+        "zcwj@k__LqGeCxAvCxKjCaF}C",
+        "lbvj@gk_LmBoBKzG`CxHzBiDcC{H",
+        "bymj@ky_LaEDwCxBfLfNlBkA{D{O",
+        "lmsj@{gdLg@ve@~CjGlI|AjIkEh@sImF{CqF^gCeBA}MqEaJ",
+        "`u_k@cziLkBaA_ArA`DfCjDMaDkC",
+        "fb_k@qkjLiBy@o@|FzF`Dd@kCgCyE"
+      ]
+    },
+    {
+      "id": "VIR",
+      "iso": "VI",
+      "name": "US Virgin Islands",
+      "group": "Leeward Islands",
+      "status": "Territory of the United States",
+      "context": false,
+      "centroid": [-64.7779, 17.9867],
+      "bbox": [-65.0415, 17.6828, -64.5594, 18.3866],
+      "areaKm2": 356,
+      "polygons": 3,
+      "rings": [
+        "r|kf@wuyIbOr@ht@zRt_CpPvJ|BsCuIAsa@}@{FaD_DsV|E_ZeM}MeBcr@z\\iMiJmUsCoWf@gSbE?hC",
+        "bunf@kgeJnCx@wEnGbCnMbSiIj^zAhHeGiHmLuTmFrAsCqDyAig@~IeJtDsAjEpGj@xOiD",
+        "v_rf@sudJnCjE|YkJpDsIrAtD~D{BlLnAtHy@nFwFxRtDbIgHoQiHyN{B{UVkHlEsDy@~MwKmLzB}l@dXiHbMtRx@"
+      ]
+    },
+    {
+      "id": "VGB",
+      "iso": "VG",
+      "name": "British Virgin Islands",
+      "group": "Leeward Islands",
+      "status": "British Overseas Territory",
+      "context": false,
+      "centroid": [-64.5005, 18.508],
+      "bbox": [-64.774, 18.3347, -64.2707, 18.7462],
+      "areaKm2": 145,
+      "polygons": 6,
+      "rings": [
+        "|kmf@mnfJjN~L~`@}@oGmFeJ[sIqNkA_IqKwE_HpA}h@kCsSbBoEbE`AfBxP{BtT~MxQ}BpCzE~GxB",
+        "zlhf@q}gJfPbNdLjFvGb@oNcSgCaIhAyKcGxBwa@U_LcBdDfHvJdEdP|B",
+        "hqgf@uulJnZc@jJwBdE{Fev@]_UpF_HzSbh@wM",
+        "zblf@wpeJ\\pMjAeDtP{FkNcBsDr@",
+        "bgof@klgJoBtExB~AhZwAoBsCcWiA",
+        "|kkf@yehJeA`JpCvGz@yKgC_F"
+      ]
+    },
+    {
+      "id": "AIA",
+      "iso": "AI",
+      "name": "Anguilla",
+      "group": "Leeward Islands",
+      "status": "British Overseas Territory",
+      "context": false,
+      "centroid": [-63.0682, 18.227],
+      "bbox": [-63.4288, 18.1691, -62.9257, 18.6013],
+      "areaKm2": 88,
+      "polygons": 6,
+      "rings": [
+        "rrme@s{cJwTy@DbChPdYdV~Gre@~U|GoGjMfIjRpA}SwTi]oGw\\g^gRiB",
+        "nyue@ocjJNiDgBXvAnC",
+        "zsle@{edJqE}CwLvC`KvBhFxD\\kH",
+        "nkre@s{cJ|D_ATsBsD_B_JjA~HfE",
+        "haqe@oxcJcB\\|Fm@yCN",
+        "|zpe@kvcJe@?WQi@BObA|@Ft@KBq@"
+      ]
+    },
+    {
+      "id": "MAF",
+      "iso": "MF",
+      "name": "Saint Martin",
+      "group": "Leeward Islands",
+      "status": "Overseas collectivity of France",
+      "context": false,
+      "centroid": [-63.0788, 18.0762],
+      "bbox": [-63.1468, 18.0334, -63.0107, 18.1221],
+      "areaKm2": 68,
+      "polygons": 1,
+      "rings": [
+        "~xme@{e_Jti@uNdLgA?aB`PtCxFwE_AmAu\\{AuFwD}AcIcDsBi`@qFiCxq@hCrC"
+      ]
+    },
+    {
+      "id": "SXM",
+      "iso": "SX",
+      "name": "Sint Maarten",
+      "group": "Leeward Islands",
+      "status": "Constituent country of the Netherlands",
+      "context": false,
+      "centroid": [-63.0871, 18.0472],
+      "bbox": [-63.1189, 18.0191, -63.0176, 18.0621],
+      "areaKm2": 23,
+      "polygons": 1,
+      "rings": ["zpoe@yw_JeLfAui@tNbG|Gzh@qIhLuHmFsE"]
+    },
+    {
+      "id": "BLM",
+      "iso": "BL",
+      "name": "Saint Barthélemy",
+      "group": "Leeward Islands",
+      "status": "Overseas collectivity of France",
+      "context": false,
+      "centroid": [-62.8369, 17.9027],
+      "bbox": [-62.8673, 17.882, -62.7917, 17.9291],
+      "areaKm2": 25,
+      "polygons": 1,
+      "rings": ["hije@gg|I~LsM~AyMom@nGnJnMpGtDlHV"]
+    },
+    {
+      "id": "KNA",
+      "iso": "KN",
+      "name": "Saint Kitts and Nevis",
+      "group": "Leeward Islands",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-62.6828, 17.2622],
+      "bbox": [-62.8611, 17.1005, -62.5368, 17.4158],
+      "areaKm2": 265,
+      "polygons": 2,
+      "rings": [
+        "nsee@y~nIgWzBuG`GaDtL_@bSvEtNhJpA`\\iAzGyU{CiYcKqK",
+        "psfe@_fpIqGrCoFfIAhI|L`D|FeDvEqVjKkFdGyGl`@_AzRwFxY{NlQcS_DgSqOyFkCkDg}@xb@iNxN{Phd@gI|C"
+      ]
+    },
+    {
+      "id": "ATG",
+      "iso": "AG",
+      "name": "Antigua and Barbuda",
+      "group": "Leeward Islands",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-61.7863, 17.2924],
+      "bbox": [-62.3483, 16.932, -61.6676, 17.7277],
+      "areaKm2": 453,
+      "polygons": 3,
+      "rings": [
+        "ftwd@s~kIwAeF~@mJcIaDnPoG}EgEmXuG`DgGa@mFuMaK}RlAwK~VkItFgAeH}D{FmGlGgLBxCrDhGzAyA~GmEdCiTsCeGdL`P?eMrLlGbQ`FNfQuEzCfAwA`TtCnFfIwCpMqLtXlGbTs@~RuJdCuDgCoG",
+        "~t`e@}yiIq@c@?rBnA|@]mC",
+        "hxvd@yrvI`GdClB_Hh@oX~Gy]OeKiTna@tA~TiF~BaCqZzBcMfJ_EnC{E}A_KuGsCmKhNnGfCiGzAaLkCcGn@wQfPoJdTaD`\\jDnTlTfD|BcJ`J}FrZwI"
+      ]
+    },
+    {
+      "id": "MSR",
+      "iso": "MS",
+      "name": "Montserrat",
+      "group": "Leeward Islands",
+      "status": "British Overseas Territory",
+      "context": false,
+      "centroid": [-62.1678, 16.7392],
+      "bbox": [-62.2301, 16.6754, -62.1405, 16.8193],
+      "areaKm2": 100,
+      "polygons": 1,
+      "rings": ["by|d@e`fIvAjKaFnPxDdHhJ~Bz^iG~EiW_Fm]qI{YaPzBzArJ}Rj^"]
+    },
+    {
+      "id": "GLP",
+      "iso": "GP",
+      "name": "Guadeloupe",
+      "group": "Leeward Islands",
+      "status": "Overseas region of France",
+      "context": false,
+      "centroid": [-61.5263, 16.2294],
+      "bbox": [-61.7978, 15.847, -60.9892, 16.5131],
+      "areaKm2": 1663,
+      "polygons": 6,
+      "rings": [
+        "fejd@qdvHhAlLfJlIrNpFjT~CzQ}AjIkXlEaGyMq[iJkKuLkFgNhBmKhIgFzPkHrGcAbG",
+        "fefd@og~Ht^hS|PhFjM_Ay_@mWcN}DaOvC",
+        "xdqd@ma}Hq@`BzB~LsCjKlNrBfClEk@~[}FzTiCba@dD~_@tR~Ut[lOd_@fLtCwKuCiClCkGfRaNjHmSjDmBrFcUNip@hHkUaBiHfJ_TeAe]dAeGcEaDoIyP_HmFqJ{AeOxJue@tImT|IuIpKzGzBcEtAwAuAoGzGcHoJyFg@}BzB",
+        "b`qd@ka}HiIw_@_E}EoJuAsAmF`ByKnMwDtEaa@yPqVaZiOe`@jXkFzKcA`f@yPjX{O`IiCuCmEhBqRj@s~@`j@oNvE~ErDfDA~^{GdmBfW`T~G`Jv@xX{E~QqK`HkNqAcP",
+        "lrrd@o~tHkD|Et@zCnDhBtE{BiAcGeEcB",
+        "`nqd@_cuH]nAvIzFnEbA|@yA{HeJwBs@sCbB"
+      ]
+    },
+    {
+      "id": "DMA",
+      "iso": "DM",
+      "name": "Dominica",
+      "group": "Windward Islands",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-61.3739, 15.4178],
+      "bbox": [-61.4889, 15.2018, -61.2493, 15.6339],
+      "areaKm2": 733,
+      "polygons": 1,
+      "rings": [
+        "xnmd@c|gH~E{@Yeh@hJ_OlDga@xGmQtCiTjMyLhEoPbJkI|@wUpGeJ?{DoLeJgBgEvO}BeDiFgFyY}YjBsFpDaIjMcGbDaPeE_^zJcDxLeSz]}D~Ta@|UhCnPoGfCzBxUVpp@xK|TpFbC`QBpEbJvGtB~CbHrF`A"
+      ]
+    },
+    {
+      "id": "MTQ",
+      "iso": "MQ",
+      "name": "Martinique",
+      "group": "Windward Islands",
+      "status": "Overseas region of France",
+      "context": false,
+      "centroid": [-60.9783, 14.6238],
+      "bbox": [-61.2288, 14.4081, -60.8104, 14.8769],
+      "areaKm2": 1101,
+      "polygons": 1,
+      "rings": [
+        "nubd@wmyGtFhB`MrYzNvBlFgBtAaHwBkEaLmDSqH~DwGnQlH~HUMiEbCYfP|Anc@wCfXpFfHj@fD}AvLyQNeFlGeDcPoPuTwKqElHwHzA_HgBqCaHlJiRj@qI|OpC~\\G|G{Kp`@gXrEmQbFkIgCmKl@oFt]if@r@{GyDiNi]uQ}TIeTtEi}@fa@iFtMgF~@aJvTuTgLq\\{BdG|DJnEdLdLpFaKvChBNxXyH_AgFzD`P|GuCrCrFxBc@jDkDx@kDcF}S~GxKdC}BnHkPzJaDdJmInB_ApNeGsCtA~NgFfMnGnGeGzBiHf]"
+      ]
+    },
+    {
+      "id": "LCA",
+      "iso": "LC",
+      "name": "Saint Lucia",
+      "group": "Windward Islands",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-60.9797, 13.9083],
+      "bbox": [-61.0785, 13.7147, -60.883, 14.1119],
+      "areaKm2": 607,
+      "polygons": 1,
+      "rings": [
+        "fedd@ispGkAxa@pFdo@y@pZlH|a@jKrCpGz\\|GrClJeNvm@uPfOsRlAwC_DcOfDy\\{Jc_@}MaTsDaMeNiUoK{G{B}MyPuXyG_EcKzBxAxI_OxM{Bba@"
+      ]
+    },
+    {
+      "id": "VCT",
+      "iso": "VC",
+      "name": "Saint Vincent and the Grenadines",
+      "group": "Windward Islands",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-61.2086, 13.238],
+      "bbox": [-61.4598, 12.5852, -61.1239, 13.3808],
+      "areaKm2": 369,
+      "polygons": 5,
+      "rings": [
+        "fejd@as}F|GnGhJxQ~HzEsC?rCrCdGmFpLc@?sCiHxAeMwA?aD`EwF{\\yTuC|G",
+        "ptid@iw_GdJnGrNiFfe@mY~CkQu@gTsGqOtCqG{OuAsRqm@qNeF}Y|BkEhLeExZHhe@nGpd@hQnX",
+        "z_od@}fuFoFrCw@jDjIdC|FQlAkBsAwH{GO",
+        "rsld@suwFcB`GvGlLlBrB~Jy@}JqFZsJ_IcC",
+        "zcjd@sizFkDqHcD`@zFzN~@HRuF"
+      ]
+    },
+    {
+      "id": "GRD",
+      "iso": "GD",
+      "name": "Grenada",
+      "group": "Windward Islands",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-61.6558, 12.1275],
+      "bbox": [-61.7905, 12.0028, -61.4216, 12.5297],
+      "areaKm2": 349,
+      "polygons": 2,
+      "rings": [
+        "`krd@_qmFiEtRdAt]lGfQwBbNtEbFlCpNvYxL?uCjDpAnEdG\\|DtTcGnEpDpIdA~ScBsXmPeAcHnEaVkB}L}KoWM{Iic@kj@cLgAgMz@qLhGhCrD",
+        "nwnd@egrF`JeBp^bKmGmPlG?qCqGoL~B{MqXuHgG_CdI~Btc@"
+      ]
+    },
+    {
+      "id": "BRB",
+      "iso": "BB",
+      "name": "Barbados",
+      "group": "Windward Islands",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-59.5459, 13.173],
+      "bbox": [-59.6542, 13.0512, -59.4269, 13.3445],
+      "areaKm2": 446,
+      "polygons": 1,
+      "rings": [
+        "xtgc@g``G|@pThp@zi@~OxBdEiInJmEhZeClGyDdFuLbGyZ`DesAuD{P{G}GgJcCoJbEec@r_A_[|Sg`@jMiF`H"
+      ]
+    },
+    {
+      "id": "TTO",
+      "iso": "TT",
+      "name": "Trinidad and Tobago",
+      "group": "Southern Caribbean",
+      "status": "Sovereign state",
+      "context": false,
+      "centroid": [-61.389, 10.462],
+      "bbox": [-61.9287, 10.0421, -60.5221, 11.3511],
+      "areaKm2": 5144,
+      "polygons": 2,
+      "rings": [
+        "lmfd@c~oErJaAjF~JjBtQU|PcK~d@qAnQbQhNKpPyJlu@kNhWeVdO`QdRzFj_@Hnc@qCv^lL{A`NpChc@fXfi@zJdNn@je@cEpt@|Gfp@iCnt@hCrXiCrVnGrXhCxGi@bRoJrJkB|aAq@xMt@nl@lWzIBlL_HcEmGcVyKcZyDkSuSsy@eR{YwK}QqON{Q}FcCwh@jDm`@g@mNkHkKqOq@eP~Ea^lFgFFmB}CcB|Fk]yJw^eCwVCqWjE}U|MwQqCyB|WyOn]wLfp@eE~EsI}g@qXsXbAw[sEkQDyFoB_G{GeBvFsC??qG{B?uCpGtCrCeDe@sFkFeL?}SuTqsBjBwNyJoc@iCgJwCapA}G}XbDpY~l@x_@`g@",
+        "pf}c@mu|EsCrCSpNxEt_@zIs@xBjHzP[pI`Nd[~OjTy@xd@vQ`JrAxOhMpIdClC}HjHrCtGm@bDeEm@mHaUgFwHeO{s@ea@wPwNmt@gRsFk@}HvDqCQuQuQ"
+      ]
+    },
+    {
+      "id": "ABW",
+      "iso": "AW",
+      "name": "Aruba",
+      "group": "Leeward Antilles",
+      "status": "Constituent country of the Netherlands",
+      "context": false,
+      "centroid": [-69.9844, 12.521],
+      "bbox": [-70.0624, 12.4177, -69.8768, 12.6321],
+      "areaKm2": 170,
+      "polygons": 1,
+      "rings": [
+        "`cvi@_ttFcl@nc@qDzLgUbZcAjO`F`E|KApLcDbH_HwK??gCdT_Idj@id@~Q}GtA_Eg@kEiFuOvFaYwFeCk_@`a@"
+      ]
+    },
+    {
+      "id": "CUW",
+      "iso": "CW",
+      "name": "Curaçao",
+      "group": "Leeward Antilles",
+      "status": "Constituent country of the Netherlands",
+      "context": false,
+      "centroid": [-68.9886, 12.2121],
+      "bbox": [-69.1717, 12.0413, -68.7397, 12.3915],
+      "areaKm2": 465,
+      "polygons": 1,
+      "rings": [
+        "~j~h@chkFuX~ZxQhEb[EnOuFr_@{T`_@mHtS{JnQwMjKeYb_@{GpZmg@~UgN~AoGIia@|CsIoBqDeEw@g]fMuUnO}EvJoE`\\wDpK_VlTuYtKwmA~QaHlDsDrS{CtFoM~J"
+      ]
+    },
+    {
+      "id": "NLY",
+      "iso": "BQ",
+      "name": "Caribbean Netherlands",
+      "group": "Leeward Antilles",
+      "status": "Special municipalities of the Netherlands",
+      "context": false,
+      "centroid": [-67.8215, 12.65],
+      "bbox": [-68.4174, 12.022, -62.9451, 17.6469],
+      "areaKm2": 296,
+      "polygons": 3,
+      "rings": [
+        "dgsh@qymFyIzGsAtDfFnAvDtEoCt_@`@fKjD~BlJTbCxBcGvZ`@|DbE|MfB~AhF_@nOk]dCqUeBg_@dBwKpHcMtJ{E`k@uGxJyFdCmIyGeKtC{BuEqL_EsBuGBmHzCoQvSsp@|SsXrC",
+        "dlme@ohuIiG|CaCnGcStJjAbGbEzC~L}@nGgNn@}S",
+        "~bre@itwIaDzAcCdGrBzEpDdA`GuDo@kIqEaC"
+      ]
+    }
+  ]
+}

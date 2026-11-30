@@ -1,0 +1,47 @@
+{
+  "name": "islegrid-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22 <23",
+    "npm": ">=10"
+  },
+  "packageManager": "npm@10.9.9",
+  "scripts": {
+    "dev": "npm run dev --workspace @islegrid/web",
+    "dev:web": "npm run dev --workspace @islegrid/web",
+    "dev:api": "uv run --package islegrid-api uvicorn islegrid_api.main:app --reload --host 127.0.0.1 --port 8000",
+    "build": "npm run build --workspace @islegrid/web",
+    "start:web": "npm run start --workspace @islegrid/web",
+    "lint": "eslint . --max-warnings 0",
+    "lint:python": "uv run ruff check . && uv run ruff format --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:python": "uv run pytest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm test && npm run format:check",
+    "db:start": "node scripts/supabase.mjs start",
+    "db:stop": "node scripts/supabase.mjs stop",
+    "db:status": "node scripts/supabase.mjs status",
+    "db:migrate": "node scripts/supabase.mjs migration up",
+    "db:test": "node scripts/supabase.mjs test db",
+    "pipeline:synthetic": "uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo.geojson"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.18.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.4.6",
+    "prettier": "^3.6.2",
+    "supabase": "3.4.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "5.1.2"
+  }
+}

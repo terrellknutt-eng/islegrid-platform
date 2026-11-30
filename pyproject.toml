@@ -1,0 +1,33 @@
+[project]
+name = "islegrid-workspace"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["apps/api", "pipelines"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+    "httpx>=0.28,<1",
+    "ruff>=0.14,<1",
+    "islegrid-api",
+    "islegrid-pipelines",
+    "httpx2>=2.16.2",
+]
+
+[tool.uv.sources]
+islegrid-api = { workspace = true }
+islegrid-pipelines = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

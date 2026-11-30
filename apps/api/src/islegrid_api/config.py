@@ -1,0 +1,18 @@
+from pathlib import Path
+from typing import Literal
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="ISLEGRID_",
+        env_file=Path(__file__).resolve().parents[2] / ".env",
+        extra="ignore",
+    )
+    environment: Literal["development", "test", "production"] = "development"
+    cors_origins: list[str] = ["http://127.0.0.1:3000", "http://localhost:3000"]
+    database_url: SecretStr | None = None
+    supabase_url: str | None = None
+    supabase_secret_key: SecretStr | None = None

@@ -1,0 +1,71 @@
+# ISLE GRID project status
+
+Updated: November 30, 2026 (America/Jamaica).
+
+## Frontend handoff
+
+**The foundation is ready for Antigravity to begin frontend development.** The existing monorepo, local database, API and website have been installed and verified. No development setup blockers remain. Read `AGENTS.md`, `docs/architecture.md` and `docs/data-governance.md` before making changes.
+
+This is a development foundation, not a deployed product. The website is still the original placeholder. The API exposes health/readiness endpoints and OpenAPI documentation only; business-data APIs, authentication UI, storage policies and product features remain future work. Browser access to dataset metadata is deliberately denied until reviewed authorization policies exist.
+
+## Installed software and dependencies
+
+| Component                        | Verified version |
+| -------------------------------- | ---------------- |
+| Node.js                          | 22.23.5          |
+| npm                              | 10.9.9           |
+| uv                               | 0.13.10          |
+| Workspace Python                 | 3.12.16          |
+| Docker CLI and engine            | 29.9.3           |
+| Supabase CLI (locked dependency) | 3.4.0            |
+| Local PostgreSQL                 | 17.12            |
+| Local PostGIS                    | 3.3              |
+
+Dependencies were installed with `npm ci` and `uv sync --locked --all-packages`; existing lockfiles and the technology stack were preserved. npm reported zero known vulnerabilities during installation.
+
+The generated `.venv` was recreated against the permanent uv-managed Python installation because it previously pointed into a temporary tooling directory. The `db:*` commands now use `scripts/supabase.mjs`, which locates Docker Desktop's bundled CLI on macOS if the shell PATH does not contain Docker. No global shell configuration was changed.
+
+## Local configuration and running services
+
+`apps/web/.env.local` and `apps/api/.env` were absent and were created from their templates. Only missing or blank connection values were populated from local Supabase; existing nonblank settings were preserved. Both files have owner-only permissions and are ignored by Git. The server secret-key field remains blank because no current endpoint requires privileged Supabase access. No credentials are recorded in this document.
+
+The following services were left running at handoff. They must be restarted after a machine reboot or process shutdown; this setup does not install an automatic startup service.
+
+| Service                    | Local address                      | Verification                               |
+| -------------------------- | ---------------------------------- | ------------------------------------------ |
+| Website development server | http://127.0.0.1:3000              | HTTP 200; ISLE GRID content                |
+| API documentation          | http://127.0.0.1:8000/docs         | HTTP 200; Swagger UI                       |
+| API schema                 | http://127.0.0.1:8000/openapi.json | HTTP 200; health route present             |
+| API liveness               | http://127.0.0.1:8000/health       | HTTP 200                                   |
+| API database readiness     | http://127.0.0.1:8000/ready        | HTTP 200; database/PostGIS query succeeded |
+| Supabase Studio            | http://127.0.0.1:54323             | HTTP 200                                   |
+| Supabase gateway           | http://127.0.0.1:54321             | Local stack running                        |
+| PostgreSQL                 | 127.0.0.1:54322                    | Direct connection and SQL checks passed    |
+
+The web and API development servers were started in background process groups. Their local logs and launcher PID files are `/private/tmp/islegrid-web-dev.log`, `/private/tmp/islegrid-web-dev.pid`, `/private/tmp/islegrid-api-dev.log` and `/private/tmp/islegrid-api-dev.pid`. These are temporary runtime files, not repository artifacts. Check whether ports 3000 and 8000 are occupied before starting duplicate servers. For future foreground sessions, use `npm run dev:web` and `npm run dev:api`, then Ctrl-C to stop. `npm run db:stop` stops the local Supabase stack while preserving data.
+
+## Database verification
+
+- Supabase startup applied `database/migrations/20261130000000_foundation.sql`.
+- `npm run db:migrate` completed successfully with no pending migrations.
+- A direct database query confirmed migration version `20261130000000` in `supabase_migrations.schema_migrations`.
+- PostgreSQL and PostGIS version queries succeeded through the API's configured connection.
+- `public.datasets` has RLS enabled, and the provenance enum contains exactly `observed`, `estimated` and `synthetic`.
+- All six pgTAP tests passed, covering PostGIS, the metadata table, RLS, denied anonymous/authenticated reads and required synthetic generation methods.
+
+No reset, hosted database operation, restricted dataset import or deployment was performed.
+
+## Automated checks
+
+| Check                    | Result                                                     |
+| ------------------------ | ---------------------------------------------------------- |
+| TypeScript tests         | 4 passed                                                   |
+| Python tests             | 8 passed                                                   |
+| Database pgTAP tests     | 6 passed                                                   |
+| ESLint                   | Passed                                                     |
+| TypeScript checks        | Passed                                                     |
+| Prettier                 | Passed                                                     |
+| Ruff lint and formatting | Passed                                                     |
+| Local HTTP checks        | Website, docs, schema, health, readiness and Studio passed |
+
+The production build was not rerun during this setup completion, as requested. The successful initial Webpack build remains documented in `docs/verification.md`. GitHub Actions was not triggered; the checks above were executed locally. No Git commit was created.
