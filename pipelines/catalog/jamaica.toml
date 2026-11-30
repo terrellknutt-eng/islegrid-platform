@@ -33,7 +33,7 @@ bbox = [-78.6, 16.7, -75.7, 18.7]
 "JM-14" = "Saint Catherine"
 
 [[sources]]
-key = "jm-adm0-geoboundaries"
+id = "jm-adm0-geoboundaries"
 title = "geoBoundaries gbOpen Jamaica ADM0 (national boundary)"
 format = "geojson"
 data_kind = "observed"
@@ -62,7 +62,7 @@ field_map = { shapeName = "name", shapeISO = "source_country_code" }
 target_table = "countries"
 
 [[sources]]
-key = "jm-adm1-geoboundaries"
+id = "jm-adm1-geoboundaries"
 title = "geoBoundaries gbOpen Jamaica ADM1 (parishes)"
 format = "geojson"
 data_kind = "observed"
@@ -92,7 +92,7 @@ admin_level = 1
 target_table = "administrative_boundaries"
 
 [[sources]]
-key = "jm-osm-geofabrik-pbf"
+id = "jm-osm-geofabrik-pbf"
 title = "OpenStreetMap Jamaica extract (Geofabrik, 2026-11-01 snapshot, PBF)"
 format = "osm_pbf"
 data_kind = "observed"
@@ -132,7 +132,7 @@ id_field = "osm_id"
 keep_fields = ["name", "place", "is_in", "other_tags"]
 
 [[sources]]
-key = "jm-osm-geofabrik-shp"
+id = "jm-osm-geofabrik-shp"
 title = "OpenStreetMap Jamaica free Shapefile layers (Geofabrik, 2026-11-01 snapshot)"
 format = "shapefile"
 data_kind = "observed"
@@ -163,7 +163,7 @@ numeric_fields = ["maxspeed", "layer"]
 keep_fields = ["code", "fclass", "name", "ref", "oneway", "maxspeed", "layer", "bridge", "tunnel"]
 
 [[sources]]
-key = "jm-osm-geofabrik-gpkg"
+id = "jm-osm-geofabrik-gpkg"
 title = "OpenStreetMap Jamaica free GeoPackage (Geofabrik, 2026-11-01 snapshot)"
 format = "gpkg"
 data_kind = "observed"
@@ -193,7 +193,7 @@ id_field = "osm_id"
 keep_fields = ["code", "fclass", "name"]
 
 [[sources]]
-key = "jm-airports-ourairports"
+id = "jm-airports-ourairports"
 title = "OurAirports airports (Jamaica rows)"
 format = "csv"
 data_kind = "observed"
@@ -227,7 +227,7 @@ numeric_fields = ["elevation_ft"]
 keep_fields = ["ident", "type", "name", "elevation_ft", "iso_country", "municipality", "scheduled_service", "icao_code", "iata_code", "gps_code", "local_code"]
 
 [[sources]]
-key = "jm-population-worldpop-2020"
+id = "jm-population-worldpop-2020"
 title = "WorldPop 2020 population counts, Jamaica (100 m, unconstrained)"
 format = "geotiff"
 data_kind = "estimated"
@@ -252,7 +252,7 @@ limitations = [
 
 # A database dataset needs its country and parishes together (composite foreign keys).
 [[loads]]
-key = "jm-admin-boundaries"
+id = "jm-admin-boundaries"
 name = "Jamaica national and parish boundaries (geoBoundaries gbOpen)"
 sources = ["jm-adm0-geoboundaries", "jm-adm1-geoboundaries"]
 sensitivity = "public"

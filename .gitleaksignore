@@ -1,0 +1,5 @@
+# False positives reviewed 2026-11-30: catalog source identifiers ("jm-adm0-geoboundaries",
+# "jm-adm1-geoboundaries") in a `key =` field matched gitleaks' generic-api-key rule. They are
+# public dataset names, not credentials. Catalog identifiers now use `id =`.
+b5776ee5a14157c7f8e243988c7da28b5df008f9:pipelines/catalog/jamaica.toml:generic-api-key:36
+b5776ee5a14157c7f8e243988c7da28b5df008f9:pipelines/catalog/jamaica.toml:generic-api-key:65

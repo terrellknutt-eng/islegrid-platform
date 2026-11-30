@@ -169,10 +169,10 @@ def _layer(entry: dict, where: str) -> LayerSpec:
 
 
 def _source(entry: dict) -> Source:
-    key = _text(entry, "key", "source")
+    key = _text(entry, "id", "source")
     where = f"source {key!r}"
     if not KEY_PATTERN.match(key):
-        raise CatalogError(f"{where}: key must be lowercase kebab-case")
+        raise CatalogError(f"{where}: id must be lowercase kebab-case")
     data_kind = _text(entry, "data_kind", where)
     if data_kind not in DATA_KINDS:
         raise CatalogError(f"{where}: data_kind must be exactly one of {sorted(DATA_KINDS)}")
@@ -265,10 +265,10 @@ def parse_catalog(data: dict, path: Path) -> Catalog:
     sources = tuple(_source(entry) for entry in data.get("sources", []))
     keys = [source.key for source in sources]
     if len(set(keys)) != len(keys):
-        raise CatalogError("source keys must be unique")
+        raise CatalogError("source ids must be unique")
     loads = []
     for entry in data.get("loads", []):
-        key = _text(entry, "key", "load")
+        key = _text(entry, "id", "load")
         where = f"load {key!r}"
         members = tuple(entry.get("sources", ()))
         unknown = set(members) - set(keys)

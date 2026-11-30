@@ -26,7 +26,7 @@ bbox = [-78.6, 16.7, -75.7, 18.7]
 "JM-02" = "Saint Andrew"
 
 [[sources]]
-key = "syn-country"
+id = "syn-country"
 title = "Synthetic country outline"
 format = "geojson"
 data_kind = "synthetic"
@@ -50,7 +50,7 @@ field_map = { shapeName = "name" }
 target_table = "countries"
 
 [[sources]]
-key = "syn-admin"
+id = "syn-admin"
 title = "Synthetic subdivisions"
 format = "geojson"
 data_kind = "synthetic"
@@ -75,7 +75,7 @@ admin_level = 1
 target_table = "administrative_boundaries"
 
 [[sources]]
-key = "syn-points"
+id = "syn-points"
 title = "Synthetic point register"
 format = "csv"
 data_kind = "synthetic"
@@ -102,7 +102,7 @@ field_map = { region = "iso_3166_2_source" }
 numeric_fields = ["height"]
 
 [[sources]]
-key = "syn-grid"
+id = "syn-grid"
 title = "Synthetic grid"
 format = "geotiff"
 data_kind = "synthetic"
@@ -120,7 +120,7 @@ raster_valid_min = 0
 limitations = ["Synthetic test data"]
 
 [[loads]]
-key = "syn-boundaries"
+id = "syn-boundaries"
 name = "Synthetic boundaries"
 sources = ["syn-country", "syn-admin"]
 sensitivity = "partner_confidential"
