@@ -96,6 +96,33 @@ Creates `data/synthetic/demo.geojson`: 12 deterministic, invented points labeled
 uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo-2.geojson --count 24 --seed 7
 ```
 
+### Python GIS stack
+
+uv is the only Python environment manager; do not create conda or pip virtualenvs alongside `.venv`. Dependencies live with the package that uses them:
+
+| Where                                      | Packages                                                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `pipelines` (`islegrid-pipelines`)         | GeoPandas, Pandas, NumPy, Shapely, Rasterio, SciPy, scikit-learn, SQLAlchemy, psycopg, requests, OSMnx, H3, SimPy |
+| Transitive through GeoPandas (locked)      | PyProj, pyogrio                                                                                                   |
+| `apps/api` (`islegrid-api`)                | psycopg (plus FastAPI and Supabase)                                                                               |
+| Root `notebooks` dependency group (opt-in) | JupyterLab, Matplotlib                                                                                            |
+
+`uv sync --locked --all-packages` installs everything except the `notebooks` group, which keeps CI and API installs lean. For exploratory work:
+
+```sh
+uv sync --locked --all-packages --group notebooks
+uv run --group notebooks jupyter lab
+```
+
+Notebooks must follow `docs/data-governance.md`; never commit outputs containing restricted or personal location data.
+
+To add a dependency, target the owning package and commit `uv.lock` with the change:
+
+```sh
+uv add --package islegrid-pipelines "<name>>=X.Y,<N"
+uv lock --check
+```
+
 ## Checks
 
 ```sh
