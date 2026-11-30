@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from islegrid_api.config import Settings
+from islegrid_api.internal import create_internal_router
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -53,6 +54,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             logger.warning("Database readiness check failed")
             raise HTTPException(status_code=503, detail="Database is unavailable") from None
         return {"status": "ready"}
+
+    app.include_router(create_internal_router(settings))
 
     return app
 

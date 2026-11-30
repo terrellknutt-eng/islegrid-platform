@@ -16,3 +16,4 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     supabase_url: str | None = None
     supabase_secret_key: SecretStr | None = None
+    internal_auth_secret: SecretStr = SecretStr("dev-only-change-in-production")
