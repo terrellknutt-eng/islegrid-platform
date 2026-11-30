@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CountryExplorerWorkspace } from '@/components/explorer/country-explorer-workspace';
+import { Suspense } from 'react';
+import { CountryExplorerRoute } from '@/components/explorer/country-explorer-route';
 import { SiteFooter } from '@/components/sections';
 import { Wordmark } from '@/components/site-header';
-import { resolveExplorerCountryId } from '@/lib/explorer/config';
 
 export const metadata: Metadata = {
   title: 'Country Explorer — ISLE GRID',
@@ -11,14 +11,7 @@ export const metadata: Metadata = {
     'Interactive Caribbean country explorer with licensed 1:10m boundaries, coverage metadata, maps and dataset availability.',
 };
 
-export default async function ExplorePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ country?: string }>;
-}) {
-  const params = await searchParams;
-  const initialCountryId = resolveExplorerCountryId(params.country) ?? 'JAM';
-
+export default function ExplorePage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <header className="sticky top-0 z-50 border-b border-white/10 bg-black/80 backdrop-blur-xl">
@@ -73,10 +66,9 @@ export default async function ExplorePage({
         </div>
 
         <div className="mt-12">
-          <CountryExplorerWorkspace
-            initialCountryId={initialCountryId}
-            syncUrl
-          />
+          <Suspense fallback={<p role="status">Loading country explorer…</p>}>
+            <CountryExplorerRoute />
+          </Suspense>
         </div>
       </main>
 

@@ -17,6 +17,7 @@
     "dev:web": "npm run dev --workspace @islegrid/web",
     "dev:api": "uv run --package islegrid-api uvicorn islegrid_api.main:app --reload --host 127.0.0.1 --port 8000",
     "build": "npm run build --workspace @islegrid/web",
+    "build:sandbox": "ISLEGRID_STATIC_EXPORT=1 npm run build",
     "start:web": "npm run start --workspace @islegrid/web",
     "lint": "eslint . --max-warnings 0",
     "lint:python": "uv run ruff check . && uv run ruff format --check .",

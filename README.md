@@ -53,6 +53,8 @@ Stopping preserves local data. Do not use destructive reset commands against sha
 
 ## Website
 
+For the public Cloudflare Pages sandbox and automatic updates from `main`, see [sandbox hosting](docs/sandbox-hosting.md). Build its static frontend with `npm run build:sandbox`.
+
 ```sh
 npm run dev:web
 ```
