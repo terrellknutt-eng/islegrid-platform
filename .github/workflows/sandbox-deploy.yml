@@ -1,0 +1,83 @@
+name: Sandbox deploy
+
+# Publishes the static frontend to the Cloudflare Pages sandbox on every push.
+#   main         -> https://islegrid-sandbox-preview.pages.dev (production URL)
+#   other branch -> https://<branch>.islegrid-sandbox-preview.pages.dev (preview URL)
+# Only `push` (not pull_request) runs this, so forks never receive the Cloudflare secrets.
+# Setup and safety notes: docs/sandbox-hosting.md.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandbox-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.repository == 'terrellknutt-eng/islegrid-platform'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check Cloudflare credentials
+        id: credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sandbox not deployed: add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/sandbox-hosting.md)."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.credentials.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.credentials.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.credentials.outputs.ready == 'true'
+        run: npm run check
+      - if: steps.credentials.outputs.ready == 'true'
+        run: npm run build:sandbox
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Publish to Cloudflare Pages
+        id: deploy
+        if: steps.credentials.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy apps/web/out
+            --project-name=islegrid-sandbox-preview
+            --branch=${{ github.ref_name }}
+            --commit-hash=${{ github.sha }}
+            --commit-dirty=false
+      - name: Summary
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          {
+            echo "### Sandbox updated"
+            echo ""
+            echo "- Branch: \`$BRANCH\`"
+            if [ "$BRANCH" = "main" ]; then
+              echo "- Site: https://islegrid-sandbox-preview.pages.dev"
+            else
+              echo "- Branch preview: ${ALIAS_URL:-$DEPLOYMENT_URL}"
+            fi
+            echo "- This deployment: $DEPLOYMENT_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

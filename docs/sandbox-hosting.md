@@ -12,26 +12,44 @@ The upload directory is `apps/web/out`. The normal `npm run dev:web` and `npm ru
 
 The sandbox serves the existing public frontend content, licensed map boundaries and labeled demonstration data. It is not a hosted FastAPI or Supabase deployment. Do not add database credentials, service-role keys, restricted partner data or personal locations to the build environment or public assets.
 
-## Automatic updates from main
+## Automatic updates on every push
 
-Create a Git-connected Cloudflare Pages project for `terrellknutt-eng/islegrid-platform` with:
+`.github/workflows/sandbox-deploy.yml` builds the static export and publishes it to the `islegrid-sandbox-preview` Cloudflare Pages project on every push:
 
-| Setting                        | Value                                    |
-| ------------------------------ | ---------------------------------------- |
-| Production branch              | `main`                                   |
-| Root directory                 | Repository root                          |
-| Build command                  | `npm run check && npm run build:sandbox` |
-| Output directory               | `apps/web/out`                           |
-| Node environment variable      | `NODE_VERSION=22.23.5`                   |
-| Telemetry environment variable | `NEXT_TELEMETRY_DISABLED=1`              |
-| Preview branches               | Disabled unless explicitly needed        |
+| Push to          | Updates                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `main`           | https://islegrid-sandbox-preview.pages.dev (the stable sandbox URL)                   |
+| Any other branch | `https://<branch>.islegrid-sandbox-preview.pages.dev`, e.g. `codex/foo` → `codex-foo` |
 
-After a successful push to `main`, Cloudflare builds and publishes a new version. Refreshing the stable URL then shows that version. Unsaved edits, unpushed commits and work on other branches do not update the hosted preview. A failed build leaves the previous successful deployment online.
+The workflow runs `npm run check` before building, so a failing check or build publishes nothing and the previous deployment stays online. The run summary in GitHub Actions links the new deployment.
 
-The `_headers` file asks browsers to revalidate documents and marks the preview `noindex, nofollow`. Content-hashed JavaScript assets remain cacheable. These are caching and indexing controls, not authentication; a Pages sandbox link is public.
+Only `push` events (and manual runs) deploy. Pull requests from forks never receive the Cloudflare secrets. Unsaved edits and unpushed commits do not update the sandbox. A branch must contain this workflow file for its pushes to deploy, so branches created before it reached `main` need `main` merged in first.
 
-## Current setup status
+### One-time setup (repository owner)
 
-The local static export and frontend checks pass. Cloudflare's existing Git integration belongs to a different GitHub owner, so creating the ISLE GRID Git-connected project returned error `8000011`. A repository owner must authorize Cloudflare Workers and Pages for `terrellknutt-eng/islegrid-platform` before the native automatic deployment connection can be completed.
+The workflow skips publishing, with a notice in the run, until these two repository secrets exist:
 
-`islegrid-sandbox-preview` is a separate direct-upload project for the initial preview. It does not automatically follow Git. Reserve the final `islegrid-sandbox` project for the Git-connected setup; Cloudflare does not support converting an existing direct-upload project into a Git-connected project. Do not modify or disconnect the existing Jamaica Hub projects.
+1. In the Cloudflare dashboard, open **My Profile → API Tokens → Create Token** and choose **Create Custom Token**.
+   - **Permissions:** Account · Cloudflare Pages · Edit.
+   - **Account resources:** only the account that owns `islegrid-sandbox-preview`.
+
+   Copy the token once; Cloudflare will not show it again.
+
+2. Add the secrets in GitHub (**Settings → Secrets and variables → Actions**), or with the GitHub CLI, which prompts for each value so it never appears in shell history:
+
+   ```sh
+   gh secret set CLOUDFLARE_API_TOKEN --repo terrellknutt-eng/islegrid-platform
+   gh secret set CLOUDFLARE_ACCOUNT_ID --repo terrellknutt-eng/islegrid-platform
+   ```
+
+   The account ID is shown on the Pages project's dashboard page and by `npx wrangler whoami`.
+
+3. Push any commit, or run **Actions → Sandbox deploy → Run workflow**, and check the run summary.
+
+Never put the token in the repository, workflow file, build environment or public assets. To revoke access, delete the token in Cloudflare; deployments then stop until a new token is added.
+
+The `_headers` file asks browsers to revalidate documents and marks the sandbox `noindex, nofollow`. Content-hashed JavaScript assets remain cacheable. These are caching and indexing controls, not authentication; a Pages sandbox link is public.
+
+## Alternative: Cloudflare Git integration
+
+Cloudflare can also build directly from GitHub, but its existing Git integration belongs to a different GitHub owner, so creating a Git-connected project returned error `8000011`. A repository owner would have to authorize Cloudflare Workers and Pages for `terrellknutt-eng/islegrid-platform`. A Git-connected project must be new (for example `islegrid-sandbox`), because Cloudflare cannot convert the existing direct-upload project. The GitHub Actions workflow above avoids that dependency. Do not modify or disconnect the existing Jamaica Hub projects.
