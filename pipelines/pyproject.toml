@@ -20,6 +20,7 @@ dependencies = [
 
 [project.scripts]
 islegrid-synthetic = "islegrid_pipelines.synthetic:main"
+islegrid-ingest = "islegrid_pipelines.ingest.cli:main"
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]

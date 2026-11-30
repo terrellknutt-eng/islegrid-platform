@@ -84,7 +84,24 @@ uv run --package islegrid-api uvicorn islegrid_api.main:app --host 127.0.0.1 --p
 
 Deployment still needs TLS termination, secret management, authorization, rate limits, monitoring and backup policies. Set `ISLEGRID_ENVIRONMENT=production` and explicit CORS origins in a deployed service. Interactive API docs are disabled in production mode.
 
-## Spatial pipeline
+## Spatial pipelines
+
+### Jamaica source ingestion
+
+```sh
+npm run pipeline:jamaica
+```
+
+Downloads the enabled public Jamaica sources (about 60 MB) from the catalog in `pipelines/catalog/jamaica.toml`:
+
+- **GeoJSON:** geoBoundaries national and parish boundaries.
+- **OSM PBF:** an OpenStreetMap extract.
+- **CSV:** OurAirports airports.
+- **GeoTIFF:** WorldPop population estimates.
+
+Shapefile and GeoPackage sources are listed but disabled by default. Each source keeps an immutable, checksummed raw copy and a manifest in ignored `data/raw`, and produces cleaned EPSG:4326 outputs with quality reports in `data/processed`. Approved bundles can then be loaded into local PostGIS. See [docs/data-pipelines.md](docs/data-pipelines.md) for sources, licenses, stages, approval and tests.
+
+### Synthetic demo points
 
 ```sh
 npm run pipeline:synthetic

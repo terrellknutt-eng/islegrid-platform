@@ -32,6 +32,7 @@
     "db:migrate": "node scripts/supabase.mjs migration up",
     "db:test": "node scripts/database-tests.mjs",
     "db:seed": "uv run python scripts/seed-development.py",
+    "pipeline:jamaica": "uv run --package islegrid-pipelines islegrid-ingest --catalog pipelines/catalog/jamaica.toml run",
     "pipeline:synthetic": "uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo.geojson"
   },
   "devDependencies": {
