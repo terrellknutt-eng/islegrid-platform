@@ -38,6 +38,8 @@
     "venues:caribbean": "uv run --package islegrid-pipelines islegrid-venues build --all",
     "intelligence:jamaica": "uv run --package islegrid-pipelines islegrid-intelligence",
     "intelligence:demo": "uv run --package islegrid-pipelines islegrid-intelligence --synthetic-demo",
+    "festival:jamaica-carnival": "uv run --package islegrid-pipelines islegrid-festival pipelines/festivals/jamaica_carnival_2026/festival.toml",
+    "simulate:demo": "uv run --package islegrid-pipelines islegrid-simulate pipelines/simulation/scenarios/demo_festival.toml",
     "sdk:pack": "node scripts/pack-sdk.mjs",
     "sdk:demo": "vite --config examples/sdk-demo/vite.config.ts",
     "pipeline:synthetic": "uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo.geojson"

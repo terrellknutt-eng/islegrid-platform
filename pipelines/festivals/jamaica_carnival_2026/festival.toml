@@ -1,0 +1,45 @@
+# Festival spatial intelligence configuration. Copy this folder for another festival
+# (e.g. Trinidad Carnival, Crop Over) and change the country, files and parameters.
+# Every record file lists its source; nothing here is invented.
+
+[festival]
+id = "jamaica-carnival-2026"
+name = "Jamaica Carnival 2026"
+country_iso3 = "JAM"
+timezone = "America/Jamaica"
+projected_crs = "EPSG:3448"           # metres; all distances and buffers use this CRS
+# Search area for street names and OSM infrastructure: [min_lon, min_lat, max_lon, max_lat]
+study_bbox = [-76.86, 17.95, -76.70, 18.07]  # Kingston and St Andrew
+
+[inputs]
+events = "events.csv"
+closures = "closures.csv"
+routes = "routes.csv"                 # verified parade routes; may be header-only
+osm_pbf = "data/raw/observed/jm/osm-geofabrik-jamaica/*/*.pbf"
+roads = "data/processed/observed/jm/jm-osm-geofabrik-pbf/*/jm-osm-geofabrik-pbf.gpkg"
+population = "data/processed/estimated/jm/jm-population-worldpop-2020/*/jm-population-worldpop-2020.tif"
+# Economic activity (spending, revenue) is analysed only if a sourced file is provided.
+economic = ""
+
+[parameters]
+buffers_m = [100, 250, 500]           # route/closure corridor buffers
+venue_catchment_m = [500, 1000]       # sponsor activation catchments around venues
+access_search_m = 2000                # max distance to look for parking / transit
+h3_resolution = 9                     # ~0.11 km² hexagons for event density
+network_snap_max_m = 150              # points farther than this from the road network are not routed
+
+# OSM tag groups used for infrastructure layers (exact key=value matches).
+[osm.accommodation]
+tourism = ["hotel", "guest_house", "hostel", "motel", "apartment"]
+
+[osm.transport]
+amenity = ["bus_station", "taxi", "ferry_terminal"]
+highway = ["bus_stop"]
+public_transport = ["station", "platform"]
+
+[osm.parking]
+amenity = ["parking"]
+
+[osm.commercial]
+amenity = ["restaurant", "fast_food", "bar", "pub", "cafe", "nightclub", "fuel"]
+shop = ["supermarket", "convenience", "alcohol", "beverages", "clothes", "mall"]

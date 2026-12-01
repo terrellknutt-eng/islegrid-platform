@@ -23,6 +23,8 @@ islegrid-synthetic = "islegrid_pipelines.synthetic:main"
 islegrid-ingest = "islegrid_pipelines.ingest.cli:main"
 islegrid-venues = "islegrid_pipelines.venues.cli:main"
 islegrid-intelligence = "islegrid_pipelines.intelligence.pipeline:main"
+islegrid-festival = "islegrid_pipelines.festivals.run:main"
+islegrid-simulate = "islegrid_pipelines.simulation.outputs:main"
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]

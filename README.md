@@ -123,6 +123,22 @@ npm run intelligence:demo
 
 Venue density, kernel density, H3, DBSCAN, parish and community distribution, event timing, ticket price geography, genre clusters, competition, population-weighted accessibility, road proximity, catchments and listing-based utilization. The engine uses verified venues and events only (`npm run intelligence:jamaica`). The demo uses clearly labeled synthetic records. An event listing is not evidence of a crowd. See [docs/entertainment-intelligence.md](docs/entertainment-intelligence.md).
 
+### Festival spatial intelligence (Jamaica Carnival 2026 and others)
+
+```sh
+npm run festival:jamaica-carnival
+```
+
+A reusable module for carnivals and festivals. It ingests sourced events, official road closures and verified routes. It then analyses corridor buffers, venue access (straight-line and road-network distance reported separately), sponsor catchments, event timing and overlap. Routes, spending, attendance and crowds are never invented. See [docs/festival-intelligence.md](docs/festival-intelligence.md).
+
+### Synthetic foot traffic and mobility simulation
+
+```sh
+npm run simulate:demo
+```
+
+A reproducible SimPy simulation of arrivals, path flows, gate queues, parking and parade progression. Outputs are written to `data/synthetic/simulations/`, labeled SYNTHETIC and aggregated only. They are never real counts. See [docs/synthetic-mobility.md](docs/synthetic-mobility.md) for configuration and calibration.
+
 ### Synthetic demo points
 
 ```sh
