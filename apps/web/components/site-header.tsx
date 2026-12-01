@@ -6,6 +6,7 @@ const LINKS = [
   { href: '#explore', label: 'Explore' },
   { href: '#datasets', label: 'Datasets' },
   { href: '#intelligence', label: 'Intelligence' },
+  { href: '/simulation', label: 'Simulation (synthetic)' },
   { href: '#developers', label: 'Developers' },
   { href: '#about', label: 'About' },
 ] as const;
@@ -52,9 +53,9 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    const sections = LINKS.map((l) => document.querySelector(l.href)).filter(
-      (el): el is Element => el !== null,
-    );
+    const sections = LINKS.filter((l) => l.href.startsWith('#'))
+      .map((l) => document.querySelector(l.href))
+      .filter((el): el is Element => el !== null);
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {

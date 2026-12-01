@@ -12,6 +12,7 @@ from islegrid_api.config import Settings
 from islegrid_api.festivals import create_festivals_router
 from islegrid_api.intelligence import create_intelligence_router
 from islegrid_api.internal import create_internal_router
+from islegrid_api.simulation import create_simulation_router
 from islegrid_api.v1 import create_v1_router
 
 logger = logging.getLogger(__name__)
@@ -85,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(create_internal_router(settings))
     app.include_router(create_intelligence_router())
     app.include_router(create_festivals_router())
+    app.include_router(create_simulation_router())
     app.include_router(create_v1_router(settings))
 
     return app

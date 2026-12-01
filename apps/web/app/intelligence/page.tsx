@@ -53,6 +53,12 @@ export default function IntelligencePage() {
             >
               Carnival
             </Link>
+            <Link
+              href="/simulation"
+              className="hidden text-neutral-400 transition-colors hover:text-white md:inline"
+            >
+              Simulation (synthetic)
+            </Link>
           </nav>
         </div>
       </header>

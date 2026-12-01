@@ -47,6 +47,12 @@ export default function CarnivalPage() {
             <span aria-current="page" className="text-white">
               Carnival
             </span>
+            <Link
+              href="/simulation"
+              className="hidden text-neutral-400 transition-colors hover:text-white md:inline"
+            >
+              Simulation (synthetic)
+            </Link>
           </nav>
         </div>
       </header>

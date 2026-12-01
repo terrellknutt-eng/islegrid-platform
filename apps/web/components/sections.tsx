@@ -502,7 +502,14 @@ export function About() {
 }
 
 export function SiteFooter() {
-  const links = ['Explore', 'Datasets', 'Intelligence', 'Developers', 'About'];
+  const links = [
+    { label: 'Explore', href: '/#explore' },
+    { label: 'Datasets', href: '/#datasets' },
+    { label: 'Intelligence', href: '/intelligence' },
+    { label: 'Simulation (synthetic)', href: '/simulation' },
+    { label: 'Developers', href: '/#developers' },
+    { label: 'About', href: '/#about' },
+  ];
   return (
     <footer className="bg-black text-white">
       <div className="container-page border-t border-white/12 pb-10 pt-14">
@@ -514,15 +521,15 @@ export function SiteFooter() {
             </p>
           </div>
           <nav aria-label="Footer">
-            <ul className="grid grid-cols-2 gap-x-12 gap-y-3 sm:flex sm:gap-8">
-              {links.map((label) => (
-                <li key={label}>
-                  <a
-                    href={`#${label.toLowerCase()}`}
+            <ul className="grid grid-cols-2 gap-x-12 gap-y-3 sm:flex sm:flex-wrap sm:gap-8">
+              {links.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
                     className="text-sm text-neutral-400 transition-colors hover:text-white"
                   >
-                    {label}
-                  </a>
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
