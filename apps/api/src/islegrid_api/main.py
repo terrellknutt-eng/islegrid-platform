@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from islegrid_api.config import Settings
+from islegrid_api.festivals import create_festivals_router
 from islegrid_api.intelligence import create_intelligence_router
 from islegrid_api.internal import create_internal_router
 
@@ -58,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(create_internal_router(settings))
     app.include_router(create_intelligence_router())
+    app.include_router(create_festivals_router())
 
     return app
 

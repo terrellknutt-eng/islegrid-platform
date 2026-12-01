@@ -35,3 +35,4 @@ export function createApiClient(
 
 export * from './internal';
 export * from './intelligence';
+export * from './festivals';

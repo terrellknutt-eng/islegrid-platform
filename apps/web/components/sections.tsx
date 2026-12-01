@@ -324,12 +324,18 @@ export function Intelligence() {
                 ))}
               </ul>
               {id === 'entertainment' && (
-                <div className="mt-6">
+                <div className="mt-6 flex flex-wrap gap-5">
                   <Link
                     href="/intelligence"
                     className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-black underline underline-offset-4 hover:text-neutral-600"
                   >
                     Open dashboard →
+                  </Link>
+                  <Link
+                    href="/carnival"
+                    className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-neutral-600 underline underline-offset-4 hover:text-black"
+                  >
+                    Carnival workspace →
                   </Link>
                 </div>
               )}

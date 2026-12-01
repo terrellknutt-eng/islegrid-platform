@@ -197,8 +197,26 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
+REQUIRED_RUN_FILES = (
+    "analysis.json",
+    "parishes.geojson",
+    "venues.geojson",
+    "h3_cells.geojson",
+)
+
+
+def _is_complete_run_dir(run_dir: Path) -> bool:
+    return all((run_dir / filename).is_file() for filename in REQUIRED_RUN_FILES)
+
+
+def _read_geojson_or_empty(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {"type": "FeatureCollection", "features": []}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def resolve_intelligence_run_dir(repo_root: Path | None = None) -> tuple[Path, str]:
-    """Locate the latest processed (verified) or synthetic intelligence run directory."""
+    """Locate the latest complete processed (verified) or synthetic intelligence run directory."""
     root = repo_root or _repo_root()
     candidates = [
         root / "data" / "processed" / "estimated" / "jm" / "intelligence",
@@ -209,11 +227,11 @@ def resolve_intelligence_run_dir(repo_root: Path | None = None) -> tuple[Path, s
         if latest_file.is_file():
             run_id = latest_file.read_text(encoding="utf-8").strip()
             run_dir = base / run_id
-            if (run_dir / "analysis.json").is_file():
+            if _is_complete_run_dir(run_dir):
                 return run_dir, run_id
         if base.is_dir():
             subdirs = sorted(
-                (p for p in base.iterdir() if p.is_dir() and (p / "analysis.json").is_file()),
+                (p for p in base.iterdir() if p.is_dir() and _is_complete_run_dir(p)),
                 reverse=True,
             )
             if subdirs:
@@ -271,10 +289,10 @@ def build_entertainment_payload(
     date_to: str | None = None,
 ) -> EntertainmentIntelligenceResponse:
     analysis = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
-    parishes_geo = json.loads((run_dir / "parishes.geojson").read_text(encoding="utf-8"))
-    h3_geo = json.loads((run_dir / "h3_cells.geojson").read_text(encoding="utf-8"))
-    dbscan_geo = json.loads((run_dir / "dbscan_clusters.geojson").read_text(encoding="utf-8"))
-    venues_geo = json.loads((run_dir / "venues.geojson").read_text(encoding="utf-8"))
+    parishes_geo = _read_geojson_or_empty(run_dir / "parishes.geojson")
+    h3_geo = _read_geojson_or_empty(run_dir / "h3_cells.geojson")
+    dbscan_geo = _read_geojson_or_empty(run_dir / "dbscan_clusters.geojson")
+    venues_geo = _read_geojson_or_empty(run_dir / "venues.geojson")
 
     accessibility_rows = _read_csv_rows(run_dir / "accessibility_by_parish.csv")
     price_rows = _read_csv_rows(run_dir / "ticket_price_by_parish.csv")
@@ -570,7 +588,9 @@ def build_entertainment_payload(
         mean_dist_km = round(_to_float(acc_row.get("population_weighted_mean_distance_km")), 2)
         share_10km = round(_to_float(acc_row.get("share_within_10km")) * 100, 1)
     else:
-        nat_acc = analysis.get("accessibility", {})
+        nat_acc = analysis.get("accessibility") or analysis.get("summary", {}).get(
+            "accessibility", {}
+        )
         mean_dist_km = round(_to_float(nat_acc.get("population_weighted_mean_distance_km")), 2)
         share_10km = round(_to_float(nat_acc.get("share_within_10km")) * 100, 1)
 

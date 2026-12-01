@@ -47,6 +47,12 @@ export default function IntelligencePage() {
             <span aria-current="page" className="text-white">
               Intelligence
             </span>
+            <Link
+              href="/carnival"
+              className="text-neutral-400 transition-colors hover:text-white"
+            >
+              Carnival
+            </Link>
           </nav>
         </div>
       </header>

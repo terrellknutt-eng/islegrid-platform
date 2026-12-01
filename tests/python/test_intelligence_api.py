@@ -259,3 +259,38 @@ def test_entertainment_intelligence_endpoint_and_filters(tmp_path: Path) -> None
         assert ok.status_code == 200
         assert "venues_per_100km2" in ok.text
         assert api.get("/intelligence/entertainment/jamaica/download/secret.csv").status_code == 404
+
+
+def test_resolve_skips_incomplete_processed_run_and_falls_back_to_synthetic(
+    tmp_path: Path,
+) -> None:
+    from islegrid_api.intelligence import build_entertainment_payload, resolve_intelligence_run_dir
+
+    # Create an incomplete 0-venue processed run (missing h3_cells.geojson & venues.geojson).
+    processed_base = tmp_path / "data" / "processed" / "estimated" / "jm" / "intelligence"
+    incomplete_dir = processed_base / "empty-run"
+    incomplete_dir.mkdir(parents=True)
+    (incomplete_dir / "analysis.json").write_text(
+        json.dumps({"data_kind": "estimated", "summary": {"venues": 0}}), encoding="utf-8"
+    )
+    (incomplete_dir / "parishes.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": []}), encoding="utf-8"
+    )
+    (processed_base / "LATEST").write_text("empty-run\n", encoding="utf-8")
+
+    # Create a complete synthetic demo run with nested summary.accessibility.
+    synthetic_base = tmp_path / "data" / "synthetic" / "jm" / "intelligence"
+    syn_dir, syn_id = _write_minimal_run(synthetic_base)
+    analysis = json.loads((syn_dir / "analysis.json").read_text(encoding="utf-8"))
+    acc = analysis.pop("accessibility")
+    analysis["summary"] = {"accessibility": acc}
+    (syn_dir / "analysis.json").write_text(json.dumps(analysis), encoding="utf-8")
+    (synthetic_base / "LATEST").write_text(f"{syn_id}\n", encoding="utf-8")
+
+    resolved_dir, resolved_id = resolve_intelligence_run_dir(repo_root=tmp_path)
+    assert resolved_dir == syn_dir
+    assert resolved_id == syn_id
+
+    payload = build_entertainment_payload(run_dir=resolved_dir, run_id=resolved_id)
+    assert payload.summary["population_weighted_mean_distance_km"] == 9.4
+    assert payload.summary["share_within_10km_pct"] == 62.0
