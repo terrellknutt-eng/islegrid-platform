@@ -129,3 +129,13 @@ A read-only audit was completed: see [DATA_INVENTORY.md](DATA_INVENTORY.md) and 
 - **Jamaica result:** 0 approved, 15 pending human review, 549 candidates; 27 merge proposals; all 16 evidence URLs reachable. The local intelligence run now has 0 venues.
 
 **Next:** a human reviewer completes `review_decisions.csv`, confirming coordinates on imagery or in the field, then re-runs `review`, `build` and `islegrid-intelligence`.
+
+## Real-data release (2026-12-01, branch `codex/real-data-release`)
+
+**Built:** `islegrid-release` assembles an approved, real-data-only Jamaica release with a QGIS GeoPackage, a manifest (licences, versions, checksums, attribution, limitations) and a QA report. OSM buildings (1,023,484) and parking (380 areas, 22 points) were added from the existing pinned Geofabrik extract; the ingest pipeline version is now 2026.12.01.
+
+**QA:** all base layers passed (0 invalid, 0 empty, 0 duplicate IDs).
+
+**Quarantine:** 21 superseded or unsupported outputs were moved to `data/quarantine`, including the 0-venue intelligence run. Its metrics are `unavailable`.
+
+See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff. That file links to `DATA_POLICY.md`, which currently exists only uncommitted on another agent's branch.
