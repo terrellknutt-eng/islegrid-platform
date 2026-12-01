@@ -51,6 +51,10 @@ npm run db:stop
 
 Stopping preserves local data. Do not use destructive reset commands against shared environments. Canonical SQL lives in `database/migrations`; `supabase/migrations` links to it. Create new files with `npx supabase migration new descriptive_name`, then apply using `npm run db:migrate`.
 
+## Mapping SDK
+
+`@islegrid/sdk` (TypeScript API client) and `@islegrid/maps` (React components, `<islegrid-map>` web component, iframe embed). Try them in the isolated demo with `npm run sdk:demo`, and build installable tarballs with `npm run sdk:pack`. See [docs/mapping-sdk.md](docs/mapping-sdk.md).
+
 ## Website
 
 For the public Cloudflare Pages sandbox and automatic updates from `main`, see [sandbox hosting](docs/sandbox-hosting.md). Build its static frontend with `npm run build:sandbox`.

@@ -1,12 +1,15 @@
 {
   "name": "@islegrid/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
-  }
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "description": "Framework-independent TypeScript client and typed contracts for the ISLE GRID Spatial API.",
+  "sideEffects": false
 }

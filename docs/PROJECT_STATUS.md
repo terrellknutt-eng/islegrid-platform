@@ -69,3 +69,33 @@ No reset, hosted database operation, restricted dataset import or deployment was
 | Local HTTP checks        | Website, docs, schema, health, readiness and Studio passed |
 
 The production build was not rerun during this setup completion, as requested. The successful initial Webpack build remains documented in `docs/verification.md`. GitHub Actions was not triggered; the checks above were executed locally. No Git commit was created.
+
+## Step 18: Mapping SDK (2026-12-01, branch `codex/mapping-sdk`)
+
+**Completed**
+
+- **`@islegrid/sdk` 0.2.0** (interface version 1.0) adds `createIsleGridClient`, which wraps the existing `/v1` client and refuses API keys in browser runtimes. It also adds layer contracts, `fetchLayer` (which never throws and returns `loading`, `ready`, `empty`, `restricted`, `unavailable` or `error`), GeoJSON helpers that preserve `data_kind`, and themes: `islegrid`, `jamaicahub`, and custom colours (for example CaribbeanHub).
+- **`@islegrid/maps` 0.2.0** adds:
+  - `./react`: `IsleGridMap`, `VenueMap`, `VenueLayout3D`, `EventHeatmap`, `CarnivalRouteMap`, `ParkingMap`, `SpatialAnalyticsMap`.
+  - `./embed`: `mountIsleGridMap`, the `<islegrid-map>` custom element and `configureIsleGridMaps`.
+
+  All of them share one MapLibre renderer. Existing exports are unchanged.
+
+- **Packaging:** `npm run sdk:pack` builds ESM and `.d.ts` files and writes npm tarballs. Both tarballs installed cleanly into an empty project.
+- **Isolated demo:** `examples/sdk-demo` (`npm run sdk:demo`) has the web component, the iframe embed and all seven React components. It was verified in a browser against the local API: the 12 verified venues render, labeled `estimated`.
+- **Docs:** [docs/mapping-sdk.md](mapping-sdk.md).
+
+**Checks:** `npm run check` passed (lint, typecheck, 38 TypeScript tests including 9 new SDK tests, Prettier), and `npm run build` passed. No Python or backend code changed.
+
+**Pending and limitations**
+
+- **Backend gaps** (documented in `docs/mapping-sdk.md`, not implemented):
+  - `/v1/venues/{id}/layout` lacks layout geometry, so `VenueLayout3D` uses a 2D fallback or iframe mode.
+  - `/v1/events` requires a key.
+  - Parking and Carnival routes return no Jamaica features.
+  - `/venues/3d` doesn't read `venueId`, `theme` or `embed` parameters.
+- **Not published:** nothing is on an npm registry, and Cloudflare deployment stays postponed.
+- **MapLibre worker:** each host must serve the MapLibre worker file and set `workerUrl`, as the website does with `/maplibre-worker.js`.
+- **Docs:** `CLAUDE.md` and `docs/AI_WORKFLOW.md` don't exist in the repository.
+
+**Next:** Step 19, the cofounder architecture request. Then Step 20: integrate one JamaicaHub event map using `VenueMap`, behind a feature flag.

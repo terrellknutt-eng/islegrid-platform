@@ -38,3 +38,4 @@ export * from './intelligence';
 export * from './festivals';
 export * from './venue-3d';
 export * from './v1';
+export * from './mapping';
