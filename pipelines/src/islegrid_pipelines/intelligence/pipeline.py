@@ -239,6 +239,11 @@ def write_outputs(results: Results, directory: Path, metadata: dict) -> None:
                 driver="GeoJSON",
                 layer_options={"RFC7946": "YES", "COORDINATE_PRECISION": "7"},
             )
+        else:
+            # Empty results (e.g. no DBSCAN clusters) still produce a valid, empty layer file.
+            (directory / f"{name}.geojson").write_text(
+                '{"type": "FeatureCollection", "features": []}\n', encoding="utf-8"
+            )
         _csv_safe(frame).to_csv(directory / f"{name}.csv", index=False)
     tables = {
         "event_frequency_weekday": results.temporal["weekday"],
