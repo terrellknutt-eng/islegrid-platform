@@ -121,3 +121,15 @@ def test_v1_venue_layout_and_rate_limiting() -> None:
     assert limited.status_code == 429
     assert "retry-after" in limited.headers
     assert limited.json()["detail"]["error"]["code"] == "rate_limit_exceeded"
+
+
+def test_v1_catalog_labels_match_sources() -> None:
+    api = TestClient(create_app(Settings(_env_file=None, environment="test")))
+    items = {d["dataset_id"]: d for d in api.get("/v1/datasets").json()["items"]}
+    adm1 = items["jm-admin-boundaries-adm1"]
+    assert "CC BY-SA 2.0" in adm1["license"] and "ODbL" in adm1["license"]
+    entertainment = items["jm-entertainment-intelligence"]
+    # Real (verified-venue) runs are estimated; only a served synthetic demo may say synthetic.
+    assert entertainment["data_kind"] in {"estimated", "synthetic"}
+    if entertainment["data_kind"] == "estimated":
+        assert "demo" not in entertainment["source"].lower()

@@ -462,6 +462,15 @@ def _compose(members, iso2, classification, pending_refs, flags_by_ref, today, m
         flags.append("verification_stale")
     if status in {"unverified", "disputed"}:
         flags.append(f"verification_{status}")
+    # Policy: only a named human reviewer can verify; automated checks never count as approval.
+    human_verified = bool(
+        governing
+        and status == "verified"
+        and governing.verified_by
+        and not governing.verified_by.lower().startswith("automated")
+    )
+    if status == "verified" and not human_verified:
+        flags.append("automated_verification_only")
     retain = classification.retain_tags
     website, _ = _first(tags, ("website", "contact:website", "url"))
     names = {m["name"] for m in members if m["name"]} - {name}
@@ -506,6 +515,7 @@ def _compose(members, iso2, classification, pending_refs, flags_by_ref, today, m
         else None,
         "capacity_source_url": governing.capacity_source_url if governing else None,
         "manual_record_id": governing.record_id if governing else None,
+        "human_verified": human_verified,
         "data_kind": "observed",
         "classification": "candidate (tag rule match)" if osm else "manually collected",
         "_point": point,
@@ -528,7 +538,7 @@ def _queue(candidates: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     status = candidates["verification_status"]
     flags = candidates["review_flags"].fillna("")
     needs = ~status.isin(["verified", "closed", "not_a_venue"]) | flags.str.contains(
-        "verification_stale|merge_review_pending|multiple_manual_records"
+        "verification_stale|merge_review_pending|multiple_manual_records|automated_verification_only"
     )
     queue = candidates[needs].copy()
     named = queue["name"].notna()

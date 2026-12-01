@@ -100,6 +100,36 @@ The production build was not rerun during this setup completion, as requested. T
 
 **Next:** Step 19, the cofounder architecture request. Then Step 20: integrate one JamaicaHub event map using `VenueMap`, behind a feature flag.
 
+## Data inventory audit (2026-12-01)
+
+A read-only audit was completed: see [DATA_INVENTORY.md](DATA_INVENTORY.md) and [data-remediation-manifest.json](data-remediation-manifest.json). It found:
+
+- **Release-ready:** boundaries, OSM roads and places, WorldPop and the Carnival 2026 retrospective.
+- **Venues:** the 12 pilot venues need human verification, because they were checked by automated web research only.
+- **Must stay unavailable:** events, crowds, prices, capacity, routes and gates.
+- **Problems to fix:**
+  - the `/v1` catalog mislabels the entertainment dataset as synthetic, and gives the ADM1 licence as CC BY 4.0 (the source states CC BY-SA 2.0, derived from OSM);
+  - the intelligence API falls back to synthetic output;
+  - the admin fixtures use real place names.
+
+**Blocker:** the local database was offline, so live counts are unverified. No data was modified.
+
+## Data label and fallback fixes (2026-12-01, branch `codex/fix-data-labels`)
+
+- **Parish licence:** `/v1/datasets` now gives the parish (ADM1) licence as CC BY-SA 2.0, as published by geoBoundaries, and notes the upstream OpenStreetMap ODbL 1.0. It was CC BY 4.0, which was wrong.
+- **Entertainment label:** `jm-entertainment-intelligence` now defaults to `estimated`, with real sources and licences. The catalog takes its label from the run actually being served, so it can't call real data synthetic, or synthetic data real.
+- **Synthetic fallback:** the intelligence and festival APIs no longer fall back to `data/synthetic` silently. Synthetic demos are served only with `ISLEGRID_ALLOW_SYNTHETIC_DEMO=1`, and never when `ISLEGRID_ENVIRONMENT=production`. Without the opt-in, a missing real run returns 503.
+
+**Checks:** Python lint and tests passed, with the database tests skipped because the database is offline. New tests cover the default-off fallback, blocking in production, and the catalog labels.
+
+## Venue verification review (2026-12-01, branch `codex/venue-verification`)
+
+- **New command:** `islegrid-venues review` produces a field-level evidence ledger (source, method, date, licence, reviewer, accuracy and limitations, URL reachability), review flags and a restricted QGIS GeoPackage/CSV review queue with merge proposals. See [venue-verification.md](venue-verification.md).
+- **Policy:** only a named human reviewer can approve. The loader and intelligence engine now require `human_verified`, so the 12 automated pilot venues are excluded until a person reviews them. The venue pipeline version was bumped to `2026.12.01`.
+- **Jamaica result:** 0 approved, 15 pending human review, 549 candidates; 27 merge proposals; all 16 evidence URLs reachable. The local intelligence run now has 0 venues.
+
+**Next:** a human reviewer completes `review_decisions.csv`, confirming coordinates on imagery or in the field, then re-runs `review`, `build` and `islegrid-intelligence`.
+
 ## Synthetic Mobility Simulation Page & API (2026-12-01, branch `codex/simulation-page`, merged to `main`)
 
 **Completed**

@@ -6,4 +6,4 @@ coordinates, capacities, contacts, attendance and prices are only ever copied fr
 missing values stay null.
 """
 
-VENUE_PIPELINE_VERSION = "2026.11.30"
+VENUE_PIPELINE_VERSION = "2026.12.01"
