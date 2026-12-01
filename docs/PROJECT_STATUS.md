@@ -99,3 +99,17 @@ The production build was not rerun during this setup completion, as requested. T
 - **Docs:** `CLAUDE.md` and `docs/AI_WORKFLOW.md` don't exist in the repository.
 
 **Next:** Step 19, the cofounder architecture request. Then Step 20: integrate one JamaicaHub event map using `VenueMap`, behind a feature flag.
+
+## Data inventory audit (2026-12-01)
+
+A read-only audit was completed: see [DATA_INVENTORY.md](DATA_INVENTORY.md) and [data-remediation-manifest.json](data-remediation-manifest.json). It found:
+
+- **Release-ready:** boundaries, OSM roads and places, WorldPop and the Carnival 2026 retrospective.
+- **Venues:** the 12 pilot venues need human verification, because they were checked by automated web research only.
+- **Must stay unavailable:** events, crowds, prices, capacity, routes and gates.
+- **Problems to fix:**
+  - the `/v1` catalog mislabels the entertainment dataset as synthetic, and gives the ADM1 licence as CC BY 4.0 (the source states CC BY-SA 2.0, derived from OSM);
+  - the intelligence API falls back to synthetic output;
+  - the admin fixtures use real place names.
+
+**Blocker:** the local database was offline, so live counts are unverified. No data was modified.
