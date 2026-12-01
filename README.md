@@ -109,6 +109,14 @@ npm run venues:jamaica
 
 Builds `jamaica_venue_candidates.csv` and `.geojson`, a verification queue, a merge-review list, a QGIS GeoPackage and a quality report. It reads the latest Geofabrik OpenStreetMap extract using configurable tag rules, deduplicates by name similarity and distance, and supports manually verified records. Only verified, approved records can be loaded into local PostGIS. `npm run venues:caribbean` builds all configured territories. See [docs/venue-repository.md](docs/venue-repository.md).
 
+### Entertainment spatial intelligence
+
+```sh
+npm run intelligence:demo
+```
+
+Venue density, kernel density, H3, DBSCAN, parish and community distribution, event timing, ticket price geography, genre clusters, competition, population-weighted accessibility, road proximity, catchments and listing-based utilization. The engine uses verified venues and events only (`npm run intelligence:jamaica`). The demo uses clearly labeled synthetic records. An event listing is not evidence of a crowd. See [docs/entertainment-intelligence.md](docs/entertainment-intelligence.md).
+
 ### Synthetic demo points
 
 ```sh

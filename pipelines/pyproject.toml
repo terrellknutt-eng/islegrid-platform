@@ -22,6 +22,7 @@ dependencies = [
 islegrid-synthetic = "islegrid_pipelines.synthetic:main"
 islegrid-ingest = "islegrid_pipelines.ingest.cli:main"
 islegrid-venues = "islegrid_pipelines.venues.cli:main"
+islegrid-intelligence = "islegrid_pipelines.intelligence.pipeline:main"
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]
