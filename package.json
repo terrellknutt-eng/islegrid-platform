@@ -39,6 +39,7 @@
     "intelligence:jamaica": "uv run --package islegrid-pipelines islegrid-intelligence",
     "intelligence:demo": "uv run --package islegrid-pipelines islegrid-intelligence --synthetic-demo",
     "festival:jamaica-carnival": "uv run --package islegrid-pipelines islegrid-festival pipelines/festivals/jamaica_carnival_2026/festival.toml",
+    "simulate:demo": "uv run --package islegrid-pipelines islegrid-simulate pipelines/simulation/scenarios/demo_festival.toml",
     "pipeline:synthetic": "uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo.geojson"
   },
   "devDependencies": {

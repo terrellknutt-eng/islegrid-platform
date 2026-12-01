@@ -1,0 +1,116 @@
+# SYNTHETIC demonstration scenario. Every number and shape below is invented.
+# The site sits near 0°N 0°E (the repository's convention for synthetic fixtures) so it can never
+# be mistaken for a real venue. Coordinates are local metres east (x) / north (y) of `origin`.
+# To model a real site, supply surveyed walkable paths and obstacles in the same structure and
+# calibrate parameters against verified field measurements (docs/synthetic-mobility.md).
+
+[scenario]
+id = "demo-festival"
+name = "Synthetic demo festival (invented site)"
+origin_lon = 0.01
+origin_lat = 0.01
+seed = 20261201
+start = "2026-04-12T08:00:00-05:00"  # simulated clock start (labels only)
+duration_min = 480
+bin_min = 15
+h3_resolution = 11                    # ~0.002 km² cells for aggregated density
+walk_speed_mps = [1.3, 0.25]          # mean, sd (clipped to 0.5-2.0)
+
+# Arrival rate (people/min) is piecewise constant; arrivals are a non-homogeneous Poisson process.
+[[arrivals.schedule]]
+from_min = 0
+to_min = 60
+rate_per_min = 10
+[[arrivals.schedule]]
+from_min = 60
+to_min = 180
+rate_per_min = 40
+[[arrivals.schedule]]
+from_min = 180
+to_min = 300
+rate_per_min = 25
+[[arrivals.schedule]]
+from_min = 300
+to_min = 420
+rate_per_min = 8
+
+[arrivals]
+car_share = 0.35            # share arriving by car (they need a parking space)
+people_per_car = 2.5
+dwell_min = [150, 60]       # lognormal mean, sd of time inside before leaving
+
+# Walkable paths: the only geometry people may move on. Endpoints closer than 0.5 m join.
+[[paths]]
+id = "approach-west"
+coords = [[0, 0], [150, 0]]
+[[paths]]
+id = "approach-south"
+coords = [[300, -200], [300, 0]]
+[[paths]]
+id = "plaza"
+coords = [[150, 0], [300, 0]]
+[[paths]]
+id = "to-gate-a"
+coords = [[300, 0], [300, 80]]
+[[paths]]
+id = "to-gate-b"
+coords = [[300, 0], [420, 0], [420, 80]]
+[[paths]]
+id = "lot-1-link"
+coords = [[150, -120], [150, 0]]
+[[paths]]
+id = "lot-2-link"
+coords = [[420, -150], [420, 0]]
+
+# Areas people cannot enter (buildings, water). Paths crossing them are rejected.
+[[obstacles]]
+id = "building-1"
+kind = "building"
+coords = [[180, 20], [280, 20], [280, 90], [180, 90], [180, 20]]
+[[obstacles]]
+id = "pond"
+kind = "water"
+coords = [[320, -120], [400, -120], [400, -40], [320, -40], [320, -120]]
+
+[[origins]]           # where walk-in arrivals appear
+id = "west-street"
+at = [0, 0]
+weight = 0.6
+[[origins]]
+id = "south-street"
+at = [300, -200]
+weight = 0.4
+
+[[gates]]
+id = "gate-a"
+at = [300, 80]
+servers = 4
+service_rate_per_min = 6     # per server; exponential service times
+[[gates]]
+id = "gate-b"
+at = [420, 80]
+servers = 3
+service_rate_per_min = 6
+
+[[parking]]
+id = "lot-1"
+at = [150, -120]
+capacity_cars = 300
+[[parking]]
+id = "lot-2"
+at = [420, -150]
+capacity_cars = 200
+
+# Parade route progression (one line, bands moving at a constant speed).
+[route]
+coords = [[0, -300], [600, -300], [600, 300], [0, 300]]
+[[route.bands]]
+id = "band-1"
+start_min = 30
+speed_m_per_min = 12
+length_m = 150
+[[route.bands]]
+id = "band-2"
+start_min = 75
+speed_m_per_min = 10
+length_m = 200
