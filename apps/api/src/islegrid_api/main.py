@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from islegrid_api.config import Settings
+from islegrid_api.intelligence import create_intelligence_router
 from islegrid_api.internal import create_internal_router
 
 logger = logging.getLogger(__name__)
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ready"}
 
     app.include_router(create_internal_router(settings))
+    app.include_router(create_intelligence_router())
 
     return app
 

@@ -323,6 +323,16 @@ export function Intelligence() {
                   </li>
                 ))}
               </ul>
+              {id === 'entertainment' && (
+                <div className="mt-6">
+                  <Link
+                    href="/intelligence"
+                    className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-black underline underline-offset-4 hover:text-neutral-600"
+                  >
+                    Open dashboard →
+                  </Link>
+                </div>
+              )}
             </article>
           ))}
         </div>

@@ -2,6 +2,7 @@ package-lock.json
 uv.lock
 .venv
 .next
+out
 node_modules
 **/next-env.d.ts
 data
