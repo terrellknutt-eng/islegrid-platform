@@ -17,3 +17,8 @@ class Settings(BaseSettings):
     supabase_url: str | None = None
     supabase_secret_key: SecretStr | None = None
     internal_auth_secret: SecretStr = SecretStr("dev-only-change-in-production")
+    # Optional JSON array of commercial API key records:
+    # [{"client_id":"...","name":"...","key_sha256":"...",
+    #   "role":"developer|partner|enterprise","rate_limit_per_min":120}]
+    api_keys_json: SecretStr | None = None
+    rate_limit_per_minute: int = 60

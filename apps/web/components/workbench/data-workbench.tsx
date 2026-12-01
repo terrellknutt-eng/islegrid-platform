@@ -17,6 +17,7 @@ import {
   filterDatasetPoints,
   getWorkbenchDataset,
 } from '@/lib/workbench/datasets';
+import { CollapsiblePanel } from '@/components/collapsible-panel';
 import { AttributeTable } from './attribute-table';
 import { DownloadPanel } from './download-panel';
 import { CategoryBreakdownChart, TimeSeriesChart } from './echarts-panel';
@@ -319,9 +320,8 @@ export function DataWorkbench() {
           </div>
 
           {/* Layer toggles */}
-          <fieldset className="border-t border-white/12 pt-5">
-            <legend className="eyebrow text-neutral-500">Map layers</legend>
-            <div className="mt-3 space-y-2.5">
+          <CollapsiblePanel title="Map layers" compact defaultOpen={true}>
+            <div className="space-y-2.5">
               {(
                 [
                   ['clusters', 'Point clustering'],
@@ -345,64 +345,65 @@ export function DataWorkbench() {
                 </label>
               ))}
             </div>
-          </fieldset>
+          </CollapsiblePanel>
 
           {/* Geographic & Category filters */}
-          <div className="space-y-4 border-t border-white/12 pt-5">
-            <p className="eyebrow text-neutral-500">
-              Geographic &amp; attribute filters
-            </p>
+          <CollapsiblePanel
+            title="Geographic & attribute filters"
+            compact
+            defaultOpen={false}
+          >
+            <div className="space-y-4">
+              <label className="flex cursor-pointer items-center justify-between gap-3 text-xs text-neutral-300">
+                <span>Restrict to map viewport</span>
+                <input
+                  type="checkbox"
+                  checked={withinViewport}
+                  onChange={(e) => setWithinViewport(e.target.checked)}
+                  className="h-4 w-4 accent-white"
+                />
+              </label>
 
-            <label className="flex cursor-pointer items-center justify-between gap-3 text-xs text-neutral-300">
-              <span>Restrict to map viewport</span>
-              <input
-                type="checkbox"
-                checked={withinViewport}
-                onChange={(e) => setWithinViewport(e.target.checked)}
-                className="h-4 w-4 accent-white"
-              />
-            </label>
+              <label className="block">
+                <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                  Region / Parish
+                </span>
+                <select
+                  value={region}
+                  onChange={(e) => setRegion(e.target.value)}
+                  className="select-minimal w-full py-2 text-xs"
+                >
+                  <option value="ALL">All regions</option>
+                  {availableRegions.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label className="block">
-              <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                Region / Parish
-              </span>
-              <select
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                className="select-minimal w-full py-2 text-xs"
-              >
-                <option value="ALL">All regions</option>
-                {availableRegions.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                Category
-              </span>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="select-minimal w-full py-2 text-xs"
-              >
-                <option value="ALL">All categories</option>
-                {availableCategories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+              <label className="block">
+                <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                  Category
+                </span>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="select-minimal w-full py-2 text-xs"
+                >
+                  <option value="ALL">All categories</option>
+                  {availableCategories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </CollapsiblePanel>
 
           {/* Date range */}
-          <div className="space-y-3 border-t border-white/12 pt-5">
-            <p className="eyebrow text-neutral-500">Date range</p>
+          <CollapsiblePanel title="Date range" compact defaultOpen={false}>
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
                 <span className="mb-1 block font-mono text-[10px] uppercase text-neutral-500">
@@ -427,7 +428,7 @@ export function DataWorkbench() {
                 />
               </label>
             </div>
-          </div>
+          </CollapsiblePanel>
 
           <button
             type="button"
@@ -462,7 +463,15 @@ export function DataWorkbench() {
             </div>
           )}
 
-          {mode === 'explore' && <ProvenanceCard dataset={dataset} />}
+          {mode === 'explore' && (
+            <CollapsiblePanel
+              title="Dataset provenance & methodology"
+              badge={dataset.dataKind}
+              defaultOpen={false}
+            >
+              <ProvenanceCard dataset={dataset} />
+            </CollapsiblePanel>
+          )}
 
           {mode === 'analyze' && (
             <div className="space-y-6">
@@ -523,23 +532,26 @@ export function DataWorkbench() {
               </div>
 
               {/* Attribute table */}
-              <div>
-                <div className="mb-3 flex items-baseline justify-between gap-4">
-                  <p className="eyebrow text-neutral-400">
-                    Attribute table (click row to locate on map)
-                  </p>
-                  <span className="font-mono text-[11px] text-neutral-500">
-                    {filteredPoints.length} rows
-                  </span>
-                </div>
+              <CollapsiblePanel
+                title="Attribute table"
+                subtitle="Click any row to locate on map"
+                badge={`${filteredPoints.length} rows`}
+                defaultOpen={false}
+              >
                 <AttributeTable
                   features={filteredPoints}
                   selectedId={selectedFeature?.id ?? null}
                   onSelect={(feature) => setSelectedFeature(feature)}
                 />
-              </div>
+              </CollapsiblePanel>
 
-              <ProvenanceCard dataset={dataset} />
+              <CollapsiblePanel
+                title="Dataset provenance & methodology"
+                badge={dataset.dataKind}
+                defaultOpen={false}
+              >
+                <ProvenanceCard dataset={dataset} />
+              </CollapsiblePanel>
             </div>
           )}
 

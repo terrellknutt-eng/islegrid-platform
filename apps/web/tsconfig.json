@@ -10,6 +10,7 @@
   },
   "include": [
     "next-env.d.ts",
+    "../../packages/maps/src/three-shim.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",

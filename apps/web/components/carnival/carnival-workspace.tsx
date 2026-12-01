@@ -7,6 +7,7 @@ import {
   type FestivalIntelligenceResponse,
   type FestivalSummary,
 } from '@islegrid/sdk';
+import { CollapsiblePanel } from '@/components/collapsible-panel';
 import { EChartCanvas } from '@/components/workbench/echarts-panel';
 import { CarnivalMap, type CarnivalLayerToggles } from './carnival-map';
 
@@ -443,152 +444,148 @@ export function CarnivalWorkspace() {
 
       {/* Commercial Catchments & Sponsorship Opportunity Indicators */}
       {data && (
-        <div className="grid gap-6 xl:grid-cols-12">
-          <section className="border border-white/15 bg-black p-5 xl:col-span-7">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <p className="eyebrow text-neutral-300">
-                  Commercial catchments along closure corridors
-                </p>
-                <p className="mt-1 text-xs text-neutral-500">
-                  OSM features within 100 m, 250 m and 500 m buffers (EPSG:3448)
-                </p>
-              </div>
-              <span className="border border-sky-400/60 px-1.5 py-0.5 font-mono text-[9px] uppercase text-sky-300">
-                estimated
-              </span>
-            </div>
-            <EChartCanvas
-              option={bufferChartOption}
-              label="Corridor buffer infrastructure breakdown chart"
-              height={250}
-            />
-            <div className="mt-4 overflow-x-auto border-t border-white/12 pt-3">
-              <table className="w-full text-left font-mono text-[11px]">
-                <thead className="text-[10px] uppercase text-neutral-500">
-                  <tr>
-                    <th className="py-1.5 pr-3">Buffer</th>
-                    <th className="py-1.5 pr-3 text-right">Area (km²)</th>
-                    <th className="py-1.5 pr-3 text-right">Commercial</th>
-                    <th className="py-1.5 pr-3 text-right">Parking</th>
-                    <th className="py-1.5 pr-3 text-right">Transport</th>
-                    <th className="py-1.5 text-right">WorldPop Est.</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/8 text-neutral-300">
-                  {data.corridor_buffer_summary.map((row) => (
-                    <tr
-                      key={row.buffer_m}
-                      className={
-                        row.buffer_m === bufferMeters
-                          ? 'bg-white/10 text-white'
-                          : ''
-                      }
-                    >
-                      <td className="py-1.5 pr-3">{row.buffer_m} m</td>
-                      <td className="py-1.5 pr-3 text-right">
-                        {row.area_km2.toFixed(2)}
-                      </td>
-                      <td className="py-1.5 pr-3 text-right">
-                        {row.commercial_total}
-                      </td>
-                      <td className="py-1.5 pr-3 text-right text-sky-300">
-                        {row.parking_total}
-                      </td>
-                      <td className="py-1.5 pr-3 text-right">
-                        {row.transport_total}
-                      </td>
-                      <td className="py-1.5 text-right">
-                        {nf.format(Math.round(row.population_estimate))}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section className="border border-white/15 bg-black p-5 xl:col-span-5">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <p className="eyebrow text-neutral-300">
-                  Sponsorship opportunity indicators ({catchmentMeters} m)
-                </p>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Potential commercial &amp; resident reach near mapped venues —
-                  not visitors or sales
-                </p>
-              </div>
-              <span className="border border-sky-400/60 px-1.5 py-0.5 font-mono text-[9px] uppercase text-sky-300">
-                estimated
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              {activeSponsorCatchments.map((item) => (
-                <div
-                  key={`${item.venue_name}-${item.radius_m}`}
-                  className="border border-white/12 p-4"
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-sm font-medium text-white">
-                      {item.venue_name}
-                    </h3>
-                    <span className="font-mono text-[10px] text-neutral-500">
-                      {item.radius_m} m radius
-                    </span>
-                  </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-3 border-y border-white/10 py-3 font-mono text-xs">
-                    <div>
-                      <dt className="text-[10px] uppercase text-neutral-500">
-                        Commercial POIs
-                      </dt>
-                      <dd className="mt-0.5 text-base text-white">
-                        {item.commercial_establishments}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[10px] uppercase text-neutral-500">
-                        WorldPop Residents
-                      </dt>
-                      <dd className="mt-0.5 text-base text-amber-400">
-                        {nf.format(item.population_estimate)}
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="mt-2.5 font-mono text-[10px] leading-relaxed text-neutral-400">
-                    Restaurants: {item.restaurants} · Bars: {item.bars} · Fuel:{' '}
-                    {item.fuel} · Supermarkets: {item.supermarkets} ·
-                    Convenience: {item.convenience} · Alcohol:{' '}
-                    {item.alcohol_shops}
+        <CollapsiblePanel
+          title="Commercial catchments & sponsorship indicators"
+          subtitle={`Corridor buffers (${bufferMeters} m) and venue catchments (${catchmentMeters} m)`}
+          badge="estimated"
+          defaultOpen={true}
+        >
+          <div className="grid gap-6 xl:grid-cols-12">
+            <section className="border border-white/15 bg-black p-5 xl:col-span-7">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <p className="eyebrow text-neutral-300">
+                    Commercial catchments along closure corridors
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    OSM features within 100 m, 250 m and 500 m buffers
+                    (EPSG:3448)
                   </p>
                 </div>
-              ))}
-            </div>
-          </section>
-        </div>
+                <span className="border border-sky-400/60 px-1.5 py-0.5 font-mono text-[9px] uppercase text-sky-300">
+                  estimated
+                </span>
+              </div>
+              <EChartCanvas
+                option={bufferChartOption}
+                label="Corridor buffer infrastructure breakdown chart"
+                height={250}
+              />
+              <div className="mt-4 overflow-x-auto border-t border-white/12 pt-3">
+                <table className="w-full text-left font-mono text-[11px]">
+                  <thead className="text-[10px] uppercase text-neutral-500">
+                    <tr>
+                      <th className="py-1.5 pr-3">Buffer</th>
+                      <th className="py-1.5 pr-3 text-right">Area (km²)</th>
+                      <th className="py-1.5 pr-3 text-right">Commercial</th>
+                      <th className="py-1.5 pr-3 text-right">Parking</th>
+                      <th className="py-1.5 pr-3 text-right">Transport</th>
+                      <th className="py-1.5 text-right">WorldPop Est.</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/8 text-neutral-300">
+                    {data.corridor_buffer_summary.map((row) => (
+                      <tr
+                        key={row.buffer_m}
+                        className={
+                          row.buffer_m === bufferMeters
+                            ? 'bg-white/10 text-white'
+                            : ''
+                        }
+                      >
+                        <td className="py-1.5 pr-3">{row.buffer_m} m</td>
+                        <td className="py-1.5 pr-3 text-right">
+                          {row.area_km2.toFixed(2)}
+                        </td>
+                        <td className="py-1.5 pr-3 text-right">
+                          {row.commercial_total}
+                        </td>
+                        <td className="py-1.5 pr-3 text-right text-sky-300">
+                          {row.parking_total}
+                        </td>
+                        <td className="py-1.5 pr-3 text-right">
+                          {row.transport_total}
+                        </td>
+                        <td className="py-1.5 text-right">
+                          {nf.format(Math.round(row.population_estimate))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="border border-white/15 bg-black p-5 xl:col-span-5">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <p className="eyebrow text-neutral-300">
+                    Sponsorship opportunity indicators ({catchmentMeters} m)
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    Potential commercial &amp; resident reach near mapped venues
+                    — not visitors or sales
+                  </p>
+                </div>
+                <span className="border border-sky-400/60 px-1.5 py-0.5 font-mono text-[9px] uppercase text-sky-300">
+                  estimated
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                {activeSponsorCatchments.map((item) => (
+                  <div
+                    key={`${item.venue_name}-${item.radius_m}`}
+                    className="border border-white/12 p-4"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-sm font-medium text-white">
+                        {item.venue_name}
+                      </h3>
+                      <span className="font-mono text-[10px] text-neutral-500">
+                        {item.radius_m} m radius
+                      </span>
+                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-3 border-y border-white/10 py-3 font-mono text-xs">
+                      <div>
+                        <dt className="text-[10px] uppercase text-neutral-500">
+                          Commercial POIs
+                        </dt>
+                        <dd className="mt-0.5 text-base text-white">
+                          {item.commercial_establishments}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10px] uppercase text-neutral-500">
+                          WorldPop Residents
+                        </dt>
+                        <dd className="mt-0.5 text-base text-amber-400">
+                          {nf.format(item.population_estimate)}
+                        </dd>
+                      </div>
+                    </dl>
+                    <p className="mt-2.5 font-mono text-[10px] leading-relaxed text-neutral-400">
+                      Restaurants: {item.restaurants} · Bars: {item.bars} ·
+                      Fuel: {item.fuel} · Supermarkets: {item.supermarkets} ·
+                      Convenience: {item.convenience} · Alcohol:{' '}
+                      {item.alcohol_shops}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        </CollapsiblePanel>
       )}
 
       {/* Accessibility & Parking (Straight-line vs Road-Network separately) */}
       {data && (
-        <section className="border border-white/15 bg-black p-5">
-          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="eyebrow text-neutral-300">
-                Venue accessibility &amp; parking (straight-line vs. road
-                network)
-              </p>
-              <p className="mt-1 text-xs text-neutral-500">
-                Euclidean and OSM road-graph distances are reported separately
-                in EPSG:3448 metres. Network paths ignore one-way rules and
-                closures and are not travel time.
-              </p>
-            </div>
-            <span className="border border-sky-400/60 px-1.5 py-0.5 font-mono text-[9px] uppercase text-sky-300">
-              estimated
-            </span>
-          </div>
-
+        <CollapsiblePanel
+          title="Venue accessibility & parking (straight-line vs. road network)"
+          subtitle="Euclidean and OSM road-graph distances in EPSG:3448 metres"
+          badge={`${data.venue_accessibility.length} venues`}
+          defaultOpen={false}
+        >
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] border-collapse text-left text-xs">
               <thead className="border-b border-white/20 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
@@ -639,226 +636,244 @@ export function CarnivalWorkspace() {
               </tbody>
             </table>
           </div>
-        </section>
+        </CollapsiblePanel>
       )}
 
       {/* Sourced Events, Pricing & Scheduling Overlap */}
       {data && (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <section className="border border-white/15 bg-black p-5 lg:col-span-7">
-            <div className="mb-4 flex items-center justify-between gap-2 border-b border-white/12 pb-3">
-              <p className="eyebrow text-neutral-300">
-                Sourced historical events ({data.events.length})
-              </p>
-              <span className="border border-white bg-white px-1.5 py-0.5 font-mono text-[9px] uppercase text-black">
-                observed
-              </span>
-            </div>
-            <ul className="divide-y divide-white/10 text-xs">
-              {data.events.map((ev) => (
-                <li key={ev.event_id} className="space-y-1.5 py-3.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="font-medium text-white">{ev.name}</span>
-                    <span className="font-mono text-[10px] text-neutral-400">
-                      {ev.local_date} · {ev.event_type} ·{' '}
-                      {ev.mapped
-                        ? 'Mapped'
-                        : 'Unmapped (no published location)'}
-                    </span>
-                  </div>
-                  <p className="font-mono text-[11px] text-neutral-400">
-                    Venue: {ev.venue_name} · {ev.location_source}
-                  </p>
-                  <p className="text-neutral-400">{ev.notes}</p>
-                  {ev.source_url && (
-                    <p className="truncate font-mono text-[10px] text-neutral-500">
-                      Source:{' '}
-                      <a
-                        href={ev.source_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-neutral-300 underline underline-offset-2 hover:text-white"
-                      >
-                        {ev.source_url}
-                      </a>
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <div className="space-y-6 lg:col-span-5">
-            {/* Ticket Pricing */}
-            <section className="border border-white/15 bg-black p-5">
-              <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
+        <CollapsiblePanel
+          title="Sourced events, ticket pricing & scheduling overlap"
+          subtitle="Verified event dates, published prices, and same-day overlaps"
+          badge={`${data.events.length} events`}
+          defaultOpen={false}
+        >
+          <div className="grid gap-6 lg:grid-cols-12">
+            <section className="border border-white/15 bg-black p-5 lg:col-span-7">
+              <div className="mb-4 flex items-center justify-between gap-2 border-b border-white/12 pb-3">
                 <p className="eyebrow text-neutral-300">
-                  Ticket price geography
+                  Sourced historical events ({data.events.length})
                 </p>
-                <span className="font-mono text-[10px] uppercase text-neutral-400">
-                  {data.ticket_prices.length > 0 ? 'observed' : 'not available'}
+                <span className="border border-white bg-white px-1.5 py-0.5 font-mono text-[9px] uppercase text-black">
+                  observed
                 </span>
               </div>
-              {data.ticket_prices.length === 0 ? (
-                <div className="mt-4 space-y-2 text-xs text-neutral-400">
-                  <p className="font-medium text-white">
-                    No sourced organizer prices with currency published.
-                  </p>
-                  <p className="font-mono text-[11px] text-neutral-500">
-                    Backend status: {data.status.ticket_price_geography}
-                  </p>
-                </div>
-              ) : (
-                <ul className="mt-3 divide-y divide-white/10 font-mono text-xs">
-                  {data.ticket_prices.map((p) => (
-                    <li
-                      key={p.event_id}
-                      className="flex justify-between gap-2 py-2"
-                    >
-                      <span className="font-sans text-white">{p.name}</span>
-                      <span className="text-sky-300">
-                        {p.currency} {p.price_min}–{p.price_max}
+              <ul className="divide-y divide-white/10 text-xs">
+                {data.events.map((ev) => (
+                  <li key={ev.event_id} className="space-y-1.5 py-3.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-medium text-white">{ev.name}</span>
+                      <span className="font-mono text-[10px] text-neutral-400">
+                        {ev.local_date} · {ev.event_type} ·{' '}
+                        {ev.mapped
+                          ? 'Mapped'
+                          : 'Unmapped (no published location)'}
                       </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                    </div>
+                    <p className="font-mono text-[11px] text-neutral-400">
+                      Venue: {ev.venue_name} · {ev.location_source}
+                    </p>
+                    <p className="text-neutral-400">{ev.notes}</p>
+                    {ev.source_url && (
+                      <p className="truncate font-mono text-[10px] text-neutral-500">
+                        Source:{' '}
+                        <a
+                          href={ev.source_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-neutral-300 underline underline-offset-2 hover:text-white"
+                        >
+                          {ev.source_url}
+                        </a>
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </section>
 
-            {/* Scheduling Overlap */}
-            <section className="border border-white/15 bg-black p-5">
-              <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
-                <p className="eyebrow text-neutral-300">
-                  Scheduling overlap &amp; daily concentration
-                </p>
-                <span className="font-mono text-[10px] uppercase text-neutral-400">
-                  {data.scheduling_overlap.length} pairs
-                </span>
-              </div>
-              {data.scheduling_overlap.length === 0 ? (
-                <p className="mt-4 text-xs text-neutral-400">
-                  No same-date overlapping event pairs detected in the active
-                  season/year filter.
-                </p>
-              ) : (
-                <ul className="mt-3 divide-y divide-white/10 font-mono text-[11px]">
-                  {data.scheduling_overlap.map((ov) => (
-                    <li
-                      key={`${ov.event_a}-${ov.event_b}-${ov.local_date}`}
-                      className="py-2 text-neutral-300"
-                    >
-                      {ov.local_date}: {ov.event_a} ↔ {ov.event_b} ({ov.overlap}
-                      )
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="mt-4 border-t border-white/10 pt-3">
-                <p className="eyebrow text-neutral-500">Events per date</p>
-                <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px]">
-                  {data.events_per_day.map((d) => (
-                    <span
-                      key={d.local_date}
-                      className="border border-white/15 px-2 py-1 text-neutral-300"
-                    >
-                      {d.local_date}: {d.events}
-                    </span>
-                  ))}
+            <div className="space-y-6 lg:col-span-5">
+              {/* Ticket Pricing */}
+              <section className="border border-white/15 bg-black p-5">
+                <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
+                  <p className="eyebrow text-neutral-300">
+                    Ticket price geography
+                  </p>
+                  <span className="font-mono text-[10px] uppercase text-neutral-400">
+                    {data.ticket_prices.length > 0
+                      ? 'observed'
+                      : 'not available'}
+                  </span>
                 </div>
-              </div>
-            </section>
+                {data.ticket_prices.length === 0 ? (
+                  <div className="mt-4 space-y-2 text-xs text-neutral-400">
+                    <p className="font-medium text-white">
+                      No sourced organizer prices with currency published.
+                    </p>
+                    <p className="font-mono text-[11px] text-neutral-500">
+                      Backend status: {data.status.ticket_price_geography}
+                    </p>
+                  </div>
+                ) : (
+                  <ul className="mt-3 divide-y divide-white/10 font-mono text-xs">
+                    {data.ticket_prices.map((p) => (
+                      <li
+                        key={p.event_id}
+                        className="flex justify-between gap-2 py-2"
+                      >
+                        <span className="font-sans text-white">{p.name}</span>
+                        <span className="text-sky-300">
+                          {p.currency} {p.price_min}–{p.price_max}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              {/* Scheduling Overlap */}
+              <section className="border border-white/15 bg-black p-5">
+                <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
+                  <p className="eyebrow text-neutral-300">
+                    Scheduling overlap &amp; daily concentration
+                  </p>
+                  <span className="font-mono text-[10px] uppercase text-neutral-400">
+                    {data.scheduling_overlap.length} pairs
+                  </span>
+                </div>
+                {data.scheduling_overlap.length === 0 ? (
+                  <p className="mt-4 text-xs text-neutral-400">
+                    No same-date overlapping event pairs detected in the active
+                    season/year filter.
+                  </p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-white/10 font-mono text-[11px]">
+                    {data.scheduling_overlap.map((ov) => (
+                      <li
+                        key={`${ov.event_a}-${ov.event_b}-${ov.local_date}`}
+                        className="py-2 text-neutral-300"
+                      >
+                        {ov.local_date}: {ov.event_a} ↔ {ov.event_b} (
+                        {ov.overlap})
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="mt-4 border-t border-white/10 pt-3">
+                  <p className="eyebrow text-neutral-500">Events per date</p>
+                  <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px]">
+                    {data.events_per_day.map((d) => (
+                      <span
+                        key={d.local_date}
+                        className="border border-white/15 px-2 py-1 text-neutral-300"
+                      >
+                        {d.local_date}: {d.events}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            </div>
           </div>
-        </div>
+        </CollapsiblePanel>
       )}
 
       {/* Source, Date, Methodology, Provenance Matrix & Permitted Downloads */}
       {data && (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <section className="space-y-5 border border-white/15 bg-black p-6 lg:col-span-7">
-            <p className="eyebrow border-b border-white/12 pb-3 text-neutral-400">
-              Provenance (observed / estimated / synthetic) &amp; methodology
-            </p>
-            <ul className="divide-y divide-white/10 text-xs">
-              {data.provenance_layers.map((item) => (
-                <li key={item.layer} className="py-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium text-white">{item.layer}</span>
-                    <span
-                      className={`border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] ${
-                        item.data_kind === 'observed'
-                          ? 'border-white bg-white text-black'
-                          : item.data_kind === 'estimated'
-                            ? 'border-sky-400/70 text-sky-300'
-                            : 'border-dashed border-white/30 text-neutral-400'
-                      }`}
-                    >
-                      {item.data_kind}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-neutral-300">{item.source}</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-neutral-500">
-                    Date: {item.date} · {item.notes}
-                  </p>
-                </li>
-              ))}
-            </ul>
-
-            <div className="border-t border-white/12 pt-4">
-              <p className="eyebrow text-neutral-500">Methodology</p>
-              <dl className="mt-3 space-y-3 text-xs">
-                {data.methodology.map((m) => (
-                  <div key={m.topic}>
-                    <dt className="font-medium text-white">{m.topic}</dt>
-                    <dd className="mt-0.5 leading-relaxed text-neutral-400">
-                      {m.detail}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </section>
-
-          <section className="border border-white/15 bg-black p-6 lg:col-span-5">
-            <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
-              <p className="eyebrow text-neutral-400">Permitted downloads</p>
-              <span className="font-mono text-[10px] uppercase text-neutral-400">
-                {data.downloads.length} files
-              </span>
-            </div>
-            <ul className="mt-3 max-h-[380px] divide-y divide-white/8 overflow-y-auto text-xs">
-              {data.downloads.map((dl) => (
-                <li
-                  key={dl.filename}
-                  className="flex items-center justify-between gap-3 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-mono text-[11px] text-white">
-                      {dl.filename}
+        <CollapsiblePanel
+          title="Provenance, methodology & permitted downloads"
+          subtitle="Observed / estimated / synthetic layer lineage and downloadable files"
+          badge={`${data.downloads.length} files`}
+          defaultOpen={false}
+        >
+          <div className="grid gap-6 lg:grid-cols-12">
+            <section className="space-y-5 border border-white/15 bg-black p-6 lg:col-span-7">
+              <p className="eyebrow border-b border-white/12 pb-3 text-neutral-400">
+                Provenance (observed / estimated / synthetic) &amp; methodology
+              </p>
+              <ul className="divide-y divide-white/10 text-xs">
+                {data.provenance_layers.map((item) => (
+                  <li key={item.layer} className="py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium text-white">
+                        {item.layer}
+                      </span>
+                      <span
+                        className={`border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] ${
+                          item.data_kind === 'observed'
+                            ? 'border-white bg-white text-black'
+                            : item.data_kind === 'estimated'
+                              ? 'border-sky-400/70 text-sky-300'
+                              : 'border-dashed border-white/30 text-neutral-400'
+                        }`}
+                      >
+                        {item.data_kind}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-neutral-300">{item.source}</p>
+                    <p className="mt-0.5 font-mono text-[10px] text-neutral-500">
+                      Date: {item.date} · {item.notes}
                     </p>
-                    <p className="truncate text-[11px] text-neutral-500">
-                      {dl.description}
-                    </p>
-                  </div>
-                  <a
-                    href={client.downloadUrl(dl.url)}
-                    download
-                    className="shrink-0 border border-white/25 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-200 transition-colors hover:border-white hover:bg-white hover:text-black"
-                  >
-                    Download
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5 border-t border-white/12 pt-4">
-              <p className="eyebrow text-neutral-500">Key caveats</p>
-              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-neutral-400">
-                {data.caveats.map((c) => (
-                  <li key={c}>• {c}</li>
+                  </li>
                 ))}
               </ul>
-            </div>
-          </section>
-        </div>
+
+              <div className="border-t border-white/12 pt-4">
+                <p className="eyebrow text-neutral-500">Methodology</p>
+                <dl className="mt-3 space-y-3 text-xs">
+                  {data.methodology.map((m) => (
+                    <div key={m.topic}>
+                      <dt className="font-medium text-white">{m.topic}</dt>
+                      <dd className="mt-0.5 leading-relaxed text-neutral-400">
+                        {m.detail}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </section>
+
+            <section className="border border-white/15 bg-black p-6 lg:col-span-5">
+              <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-3">
+                <p className="eyebrow text-neutral-400">Permitted downloads</p>
+                <span className="font-mono text-[10px] uppercase text-neutral-400">
+                  {data.downloads.length} files
+                </span>
+              </div>
+              <ul className="mt-3 max-h-[380px] divide-y divide-white/8 overflow-y-auto text-xs">
+                {data.downloads.map((dl) => (
+                  <li
+                    key={dl.filename}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-mono text-[11px] text-white">
+                        {dl.filename}
+                      </p>
+                      <p className="truncate text-[11px] text-neutral-500">
+                        {dl.description}
+                      </p>
+                    </div>
+                    <a
+                      href={client.downloadUrl(dl.url)}
+                      download
+                      className="shrink-0 border border-white/25 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-200 transition-colors hover:border-white hover:bg-white hover:text-black"
+                    >
+                      Download
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 border-t border-white/12 pt-4">
+                <p className="eyebrow text-neutral-500">Key caveats</p>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-neutral-400">
+                  {data.caveats.map((c) => (
+                    <li key={c}>• {c}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          </div>
+        </CollapsiblePanel>
       )}
     </div>
   );

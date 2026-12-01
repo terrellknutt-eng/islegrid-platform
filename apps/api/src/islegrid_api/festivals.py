@@ -145,6 +145,17 @@ def _discover_festival_dirs(repo_root: Path | None = None) -> dict[str, tuple[Pa
     return found
 
 
+def resolve_festival_run_dir(
+    festival_id: str,
+    repo_root: Path | None = None,
+) -> tuple[Path, str]:
+    """Return `(run_dir, run_id)` for a festival ID or raise HTTP 404."""
+    found = _discover_festival_dirs(repo_root)
+    if festival_id not in found:
+        raise HTTPException(status_code=404, detail=f"Festival '{festival_id}' not found")
+    return found[festival_id]
+
+
 def _read_csv(path: Path) -> list[dict[str, str]]:
     if not path.is_file():
         return []

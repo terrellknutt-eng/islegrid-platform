@@ -31,3 +31,13 @@ export {
   type PointCluster,
   type SpatialPointFeature,
 } from './spatial';
+export {
+  detectWebGLSupport,
+  FICTIONAL_DEMO_VENUE,
+  getVenueThemePalette,
+  loadThreeModules,
+  localMetersToWgs84,
+  wgs84ToLocalMeters,
+  type LocalMeterPoint,
+  type VenueThemePalette,
+} from './venue-3d';

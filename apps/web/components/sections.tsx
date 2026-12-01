@@ -337,6 +337,12 @@ export function Intelligence() {
                   >
                     Carnival workspace →
                   </Link>
+                  <Link
+                    href="/venues/3d"
+                    className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-neutral-600 underline underline-offset-4 hover:text-black"
+                  >
+                    3D venue demo →
+                  </Link>
                 </div>
               )}
             </article>
