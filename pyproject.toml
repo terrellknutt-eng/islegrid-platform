@@ -16,6 +16,10 @@ dev = [
     "islegrid-pipelines",
     "httpx2>=2.16.2",
 ]
+notebooks = [
+    "jupyterlab>=4.6,<5",
+    "matplotlib>=3.11,<4",
+]
 
 [tool.uv.sources]
 islegrid-api = { workspace = true }

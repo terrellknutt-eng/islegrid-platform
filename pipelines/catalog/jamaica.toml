@@ -1,0 +1,263 @@
+# Jamaica source catalog. Metadata only: no data, credentials or personal locations.
+#
+# Source URLs, licenses and versions were verified against each publisher on 2026-11-30.
+# URLs are pinned to immutable snapshots where the publisher offers them so reruns are
+# reproducible; every acquisition still records its own checksum in a manifest.
+# `observed_at` is the reference instant written to the database. Where a source only states
+# a year or snapshot date, the comment explains the convention used. A source without a
+# documented reference instant leaves it unset and cannot be loaded.
+
+[country]
+iso3 = "JAM"
+# JAD2001 / Jamaica Metric Grid (metres). Used only for length/area QA; outputs stay EPSG:4326.
+# Its area of use is onshore Jamaica; measurements on the outlying cays are less accurate.
+projected_crs = "EPSG:3448"
+# [min_lon, min_lat, max_lon, max_lat]: plausibility envelope including Pedro and Morant Cays.
+bbox = [-78.6, 16.7, -75.7, 18.7]
+
+# ISO 3166-2:JM parish codes, the only subdivision codes accepted by normalization.
+[country.admin_codes]
+"JM-01" = "Kingston"
+"JM-02" = "Saint Andrew"
+"JM-03" = "Saint Thomas"
+"JM-04" = "Portland"
+"JM-05" = "Saint Mary"
+"JM-06" = "Saint Ann"
+"JM-07" = "Trelawny"
+"JM-08" = "Saint James"
+"JM-09" = "Hanover"
+"JM-10" = "Westmoreland"
+"JM-11" = "Saint Elizabeth"
+"JM-12" = "Manchester"
+"JM-13" = "Clarendon"
+"JM-14" = "Saint Catherine"
+
+[[sources]]
+id = "jm-adm0-geoboundaries"
+title = "geoBoundaries gbOpen Jamaica ADM0 (national boundary)"
+format = "geojson"
+data_kind = "observed"
+url = "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/JAM/ADM0/geoBoundaries-JAM-ADM0.geojson"
+landing_page = "https://www.geoboundaries.org/api/current/gbOpen/JAM/ADM0/"
+license = "Public Domain"
+license_url = "https://commons.wikimedia.org/wiki/File:Jm-map.png"
+attribution = "geoBoundaries (Runfola et al. 2020), source: Wikimedia Commons"
+coverage = "Jamaica national outline (ADM0), 1 feature"
+reference_period = "boundaryYearRepresented 2014"
+# Start of the represented year; the source gives no finer instant.
+observed_at = 2014-01-01T00:00:00Z
+method = "Published geoBoundaries gbOpen boundary JAM-ADM0-78483674 (build 2026-11-02), digitized by geoBoundaries from a Wikimedia Commons map image"
+max_bytes = 20_000_000
+limitations = [
+  "Digitized from a map image (Jm-map.png); positional accuracy is not documented.",
+  "Not an authoritative legal or maritime boundary.",
+  "Year represented is 2014; observed_at uses 2014-01-01 as a convention.",
+]
+
+[[sources.layers]]
+output = "country"
+geometry = "polygon"
+id_field = "shapeID"
+field_map = { shapeName = "name", shapeISO = "source_country_code" }
+target_table = "countries"
+
+[[sources]]
+id = "jm-adm1-geoboundaries"
+title = "geoBoundaries gbOpen Jamaica ADM1 (parishes)"
+format = "geojson"
+data_kind = "observed"
+url = "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/JAM/ADM1/geoBoundaries-JAM-ADM1.geojson"
+landing_page = "https://www.geoboundaries.org/api/current/gbOpen/JAM/ADM1/"
+license = "CC BY-SA 2.0"
+license_url = "https://www.openstreetmap.org/copyright"
+attribution = "geoBoundaries (Runfola et al. 2020), source: OpenStreetMap contributors via Wambacher"
+coverage = "Jamaica first-level subdivisions (14 parishes)"
+reference_period = "boundaryYearRepresented 2011"
+# Start of the represented year; the source gives no finer instant.
+observed_at = 2011-01-01T00:00:00Z
+method = "Published geoBoundaries gbOpen boundary JAM-ADM1-11528761 (build 2026-11-02), derived from OpenStreetMap boundaries extracted by Wambacher"
+max_bytes = 50_000_000
+limitations = [
+  "geoBoundaries states CC BY-SA 2.0 although the upstream OpenStreetMap data is ODbL 1.0; confirm license obligations before redistribution.",
+  "Year represented is 2011; observed_at uses 2011-01-01 as a convention.",
+  "Parish edges are not guaranteed to align with the ADM0 outline from a different source.",
+]
+
+[[sources.layers]]
+output = "parishes"
+geometry = "polygon"
+id_field = "shapeID"
+field_map = { shapeName = "name", shapeISO = "iso_3166_2_source" }
+admin_level = 1
+target_table = "administrative_boundaries"
+
+[[sources]]
+id = "jm-osm-geofabrik-pbf"
+title = "OpenStreetMap Jamaica extract (Geofabrik, 2026-11-01 snapshot, PBF)"
+format = "osm_pbf"
+data_kind = "observed"
+url = "https://download.geofabrik.de/central-america/jamaica-261101.osm.pbf"
+landing_page = "https://download.geofabrik.de/central-america/jamaica.html"
+license = "ODbL 1.0"
+license_url = "https://opendatacommons.org/licenses/odbl/"
+attribution = "© OpenStreetMap contributors, extract by Geofabrik GmbH"
+coverage = "Jamaica OSM extract (Geofabrik region polygon)"
+reference_period = "Geofabrik daily-to-monthly snapshot dated 2026-11-01"
+# Snapshot date published in the file name; edits up to roughly this instant.
+observed_at = 2026-11-01T00:00:00Z
+expected_md5 = "4ee118f61b3855c55994e7d00b697d64"
+method = "Geofabrik regional OSM extract read with the GDAL OSM driver"
+max_bytes = 120_000_000
+limitations = [
+  "Crowd-sourced; completeness and attribute coverage vary by area.",
+  "Highways and places only; buildings, land use and POIs are not processed yet.",
+  "Lines are OSM ways, not a routable topology; intersections are not split.",
+  "ODbL share-alike applies to derived databases.",
+]
+
+[[sources.layers]]
+output = "roads"
+geometry = "line"
+layer = "lines"
+where = "highway IS NOT NULL"
+id_field = "osm_id"
+keep_fields = ["name", "highway", "z_order", "other_tags"]
+
+[[sources.layers]]
+output = "places"
+geometry = "point"
+layer = "points"
+where = "place IS NOT NULL"
+id_field = "osm_id"
+keep_fields = ["name", "place", "is_in", "other_tags"]
+
+[[sources]]
+id = "jm-osm-geofabrik-shp"
+title = "OpenStreetMap Jamaica free Shapefile layers (Geofabrik, 2026-11-01 snapshot)"
+format = "shapefile"
+data_kind = "observed"
+# Disabled by default: same OSM content as the PBF in Geofabrik's simplified schema (~100 MB).
+enabled = false
+url = "https://download.geofabrik.de/central-america/jamaica-261101-free.shp.zip"
+landing_page = "https://download.geofabrik.de/central-america/jamaica.html"
+license = "ODbL 1.0"
+license_url = "https://opendatacommons.org/licenses/odbl/"
+attribution = "© OpenStreetMap contributors, extract by Geofabrik GmbH"
+coverage = "Jamaica OSM extract (Geofabrik region polygon)"
+reference_period = "Geofabrik snapshot dated 2026-11-01"
+observed_at = 2026-11-01T00:00:00Z
+method = "Geofabrik free Shapefile layers read in place from the ZIP archive"
+max_bytes = 150_000_000
+limitations = [
+  "Geofabrik simplified schema: only selected tags are retained as fixed columns.",
+  "Shapefile limits: 10-character field names and 2 GB per file.",
+  "Duplicates the PBF source content; do not load both into one dataset.",
+]
+
+[[sources.layers]]
+output = "roads"
+geometry = "line"
+layer = "gis_osm_roads_free_1"
+id_field = "osm_id"
+numeric_fields = ["maxspeed", "layer"]
+keep_fields = ["code", "fclass", "name", "ref", "oneway", "maxspeed", "layer", "bridge", "tunnel"]
+
+[[sources]]
+id = "jm-osm-geofabrik-gpkg"
+title = "OpenStreetMap Jamaica free GeoPackage (Geofabrik, 2026-11-01 snapshot)"
+format = "gpkg"
+data_kind = "observed"
+# Disabled by default: same OSM content as the PBF in Geofabrik's simplified schema (~104 MB).
+enabled = false
+url = "https://download.geofabrik.de/central-america/jamaica-261101-free.gpkg.zip"
+landing_page = "https://download.geofabrik.de/central-america/jamaica.html"
+license = "ODbL 1.0"
+license_url = "https://opendatacommons.org/licenses/odbl/"
+attribution = "© OpenStreetMap contributors, extract by Geofabrik GmbH"
+coverage = "Jamaica OSM extract (Geofabrik region polygon)"
+reference_period = "Geofabrik snapshot dated 2026-11-01"
+observed_at = 2026-11-01T00:00:00Z
+method = "Geofabrik free GeoPackage read in place from the ZIP archive"
+max_bytes = 150_000_000
+archive_member = "jamaica.gpkg"
+limitations = [
+  "Geofabrik simplified schema: only selected tags are retained as fixed columns.",
+  "Duplicates the PBF source content; do not load both into one dataset.",
+]
+
+[[sources.layers]]
+output = "pois"
+geometry = "point"
+layer = "gis_osm_pois_free"
+id_field = "osm_id"
+keep_fields = ["code", "fclass", "name"]
+
+[[sources]]
+id = "jm-airports-ourairports"
+title = "OurAirports airports (Jamaica rows)"
+format = "csv"
+data_kind = "observed"
+url = "https://raw.githubusercontent.com/davidmegginson/ourairports-data/a72143c0bce3040286c5fef33d944bb083277d21/airports.csv"
+landing_page = "https://ourairports.com/data/"
+license = "Unlicense (public domain dedication)"
+license_url = "https://github.com/davidmegginson/ourairports-data"
+attribution = "OurAirports (ourairports.com)"
+coverage = "Global CSV streamed and filtered to iso_country = JM"
+reference_period = "Repository commit a72143c (2026-11-30T02:53:12Z)"
+# Commit time of the pinned data snapshot.
+observed_at = 2026-11-30T02:53:12Z
+method = "Community-maintained airport register; global CSV filtered to Jamaica in chunks"
+max_bytes = 40_000_000
+limitations = [
+  "Community-edited; includes closed facilities and heliports (see `type`).",
+  "Coordinates are reference points, not aerodrome boundaries.",
+  "Elevation is in feet as published.",
+]
+
+[[sources.layers]]
+output = "airports"
+geometry = "point"
+id_field = "id"
+longitude_field = "longitude_deg"
+latitude_field = "latitude_deg"
+filter_field = "iso_country"
+filter_value = "JM"
+field_map = { iso_region = "iso_3166_2_source" }
+numeric_fields = ["elevation_ft"]
+keep_fields = ["ident", "type", "name", "elevation_ft", "iso_country", "municipality", "scheduled_service", "icao_code", "iata_code", "gps_code", "local_code"]
+
+[[sources]]
+id = "jm-population-worldpop-2020"
+title = "WorldPop 2020 population counts, Jamaica (100 m, unconstrained)"
+format = "geotiff"
+data_kind = "estimated"
+url = "https://data.worldpop.org/GIS/Population/Global_2000_2020/2020/JAM/jam_ppp_2020.tif"
+landing_page = "https://hub.worldpop.org/geodata/summary?id=6491"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "WorldPop, University of Southampton (doi:10.5258/SOTON/WP00645)"
+coverage = "Jamaica, 3 arc-second (~100 m) grid"
+reference_period = "Modelled for 2020; released 2018-11"
+# No reference instant is stated, so none is invented. This raster is not loaded to PostGIS.
+method = "WorldPop top-down unconstrained random-forest dasymetric disaggregation of census totals"
+max_bytes = 50_000_000
+raster_units = "estimated people per grid cell"
+raster_valid_min = 0
+limitations = [
+  "Modelled estimates, not observations or a census count.",
+  "Unconstrained method distributes people into some unsettled cells.",
+  "Not UN-adjusted; totals differ from the UN-adjusted variant.",
+  "Cell values are counts: do not resample without a sum-preserving method.",
+]
+
+# A database dataset needs its country and parishes together (composite foreign keys).
+[[loads]]
+id = "jm-admin-boundaries"
+name = "Jamaica national and parish boundaries (geoBoundaries gbOpen)"
+sources = ["jm-adm0-geoboundaries", "jm-adm1-geoboundaries"]
+sensitivity = "public"
+
+[loads.approval]
+# A human reviewer sets status = "approved" with reviewer, reviewed_on, confidence (0-1)
+# and rationale after reading the quality reports and license terms.
+status = "pending"

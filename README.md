@@ -86,7 +86,40 @@ uv run --package islegrid-api uvicorn islegrid_api.main:app --host 127.0.0.1 --p
 
 Deployment still needs TLS termination, secret management, authorization, rate limits, monitoring and backup policies. Set `ISLEGRID_ENVIRONMENT=production` and explicit CORS origins in a deployed service. Interactive API docs are disabled in production mode.
 
-## Spatial pipeline
+## Spatial pipelines
+
+### Jamaica source ingestion
+
+```sh
+npm run pipeline:jamaica
+```
+
+Downloads the enabled public Jamaica sources (about 60 MB) from the catalog in `pipelines/catalog/jamaica.toml`:
+
+- **GeoJSON:** geoBoundaries national and parish boundaries.
+- **OSM PBF:** an OpenStreetMap extract.
+- **CSV:** OurAirports airports.
+- **GeoTIFF:** WorldPop population estimates.
+
+Shapefile and GeoPackage sources are listed but disabled by default. Each source keeps an immutable, checksummed raw copy and a manifest in ignored `data/raw`, and produces cleaned EPSG:4326 outputs with quality reports in `data/processed`. Approved bundles can then be loaded into local PostGIS. See [docs/data-pipelines.md](docs/data-pipelines.md) for sources, licenses, stages, approval and tests.
+
+### Caribbean entertainment venue candidates
+
+```sh
+npm run venues:jamaica
+```
+
+Builds `jamaica_venue_candidates.csv` and `.geojson`, a verification queue, a merge-review list, a QGIS GeoPackage and a quality report. It reads the latest Geofabrik OpenStreetMap extract using configurable tag rules, deduplicates by name similarity and distance, and supports manually verified records. Only verified, approved records can be loaded into local PostGIS. `npm run venues:caribbean` builds all configured territories. See [docs/venue-repository.md](docs/venue-repository.md).
+
+### Entertainment spatial intelligence
+
+```sh
+npm run intelligence:demo
+```
+
+Venue density, kernel density, H3, DBSCAN, parish and community distribution, event timing, ticket price geography, genre clusters, competition, population-weighted accessibility, road proximity, catchments and listing-based utilization. The engine uses verified venues and events only (`npm run intelligence:jamaica`). The demo uses clearly labeled synthetic records. An event listing is not evidence of a crowd. See [docs/entertainment-intelligence.md](docs/entertainment-intelligence.md).
+
+### Synthetic demo points
 
 ```sh
 npm run pipeline:synthetic
@@ -96,6 +129,33 @@ Creates `data/synthetic/demo.geojson`: 12 deterministic, invented points labeled
 
 ```sh
 uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo-2.geojson --count 24 --seed 7
+```
+
+### Python GIS stack
+
+uv is the only Python environment manager; do not create conda or pip virtualenvs alongside `.venv`. Dependencies live with the package that uses them:
+
+| Where                                      | Packages                                                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `pipelines` (`islegrid-pipelines`)         | GeoPandas, Pandas, NumPy, Shapely, Rasterio, SciPy, scikit-learn, SQLAlchemy, psycopg, requests, OSMnx, H3, SimPy |
+| Transitive through GeoPandas (locked)      | PyProj, pyogrio                                                                                                   |
+| `apps/api` (`islegrid-api`)                | psycopg (plus FastAPI and Supabase)                                                                               |
+| Root `notebooks` dependency group (opt-in) | JupyterLab, Matplotlib                                                                                            |
+
+`uv sync --locked --all-packages` installs everything except the `notebooks` group, which keeps CI and API installs lean. For exploratory work:
+
+```sh
+uv sync --locked --all-packages --group notebooks
+uv run --group notebooks jupyter lab
+```
+
+Notebooks must follow `docs/data-governance.md`; never commit outputs containing restricted or personal location data.
+
+To add a dependency, target the owning package and commit `uv.lock` with the change:
+
+```sh
+uv add --package islegrid-pipelines "<name>>=X.Y,<N"
+uv lock --check
 ```
 
 ## Checks
