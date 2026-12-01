@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ISLE GRID SDK demo — widget and iframe</title>
+    <style>
+      body {
+        font: 14px system-ui;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      islegrid-map {
+        height: 380px;
+      }
+      pre {
+        font-size: 11px;
+        max-height: 120px;
+        overflow: auto;
+        background: #f4f4f5;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ISLE GRID SDK demo</h1>
+    <p>Isolated example app. <a href="/react.html">React components →</a></p>
+    <h2>&lt;islegrid-map&gt; web component</h2>
+    <islegrid-map
+      id="w1"
+      api-base-url="/islegrid-api"
+      country="JM"
+      layers="venues,events"
+    ></islegrid-map>
+    <pre id="w1-state">waiting…</pre>
+    <h2>iframe integration</h2>
+    <iframe
+      title="ISLE GRID map"
+      src="/embed.html?country=JM&layers=venues&theme=jamaicahub"
+      style="width: 100%; height: 360px; border: 0"
+    ></iframe>
+    <script type="module" src="./widget.ts"></script>
+  </body>
+</html>

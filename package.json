@@ -38,6 +38,8 @@
     "venues:caribbean": "uv run --package islegrid-pipelines islegrid-venues build --all",
     "intelligence:jamaica": "uv run --package islegrid-pipelines islegrid-intelligence",
     "intelligence:demo": "uv run --package islegrid-pipelines islegrid-intelligence --synthetic-demo",
+    "sdk:pack": "node scripts/pack-sdk.mjs",
+    "sdk:demo": "vite --config examples/sdk-demo/vite.config.ts",
     "pipeline:synthetic": "uv run --package islegrid-pipelines islegrid-synthetic --output data/synthetic/demo.geojson"
   },
   "devDependencies": {
