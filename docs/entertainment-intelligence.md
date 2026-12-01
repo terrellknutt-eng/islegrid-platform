@@ -16,6 +16,8 @@ What each command does:
 - `npm run intelligence:jamaica` runs on verified records only. Outputs go to `data/processed/estimated/jm/intelligence/`.
 - `--event-template` creates the empty CSV at `data/raw/observed/jm/events/verified_events.csv`.
 
+> **Synthetic previews are opt-in.** The API serves only real (verified) runs by default; if none exists it returns 503. To preview the synthetic demo locally, run `npm run intelligence:demo` and start the API with `ISLEGRID_ALLOW_SYNTHETIC_DEMO=1`. This setting is ignored in production.
+
 ## Inputs
 
 | Input       | Source                                                                                                                         | Class     |

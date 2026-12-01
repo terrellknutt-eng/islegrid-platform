@@ -196,8 +196,8 @@ DATASETS_CATALOG: list[dict[str, Any]] = [
         "data_kind": "observed",
         "version": CATALOG_VERSION,
         "last_updated": CATALOG_UPDATED_AT,
-        "source": "geoBoundaries ADM1",
-        "license": "CC BY 4.0",
+        "source": "geoBoundaries gbOpen ADM1 (OpenStreetMap-derived via Wambacher)",
+        "license": "CC BY-SA 2.0 as published by geoBoundaries; upstream OpenStreetMap ODbL 1.0",
         "crs": "EPSG:4326",
         "restricted": False,
     },
@@ -206,11 +206,13 @@ DATASETS_CATALOG: list[dict[str, Any]] = [
         "name": "Jamaica Entertainment Spatial Intelligence",
         "country_iso": "JM",
         "category": "entertainment",
-        "data_kind": "synthetic",
+        # Default for real runs; list_datasets() overrides it with the served run's data_kind.
+        "data_kind": "estimated",
         "version": CATALOG_VERSION,
         "last_updated": CATALOG_UPDATED_AT,
-        "source": "ISLE GRID Entertainment Intelligence Pipeline (seeded demo)",
-        "license": "Internal demonstration fixture",
+        "source": "ISLE GRID venue repository (manually verified venues) and entertainment "
+        "intelligence pipeline; WorldPop 2020",
+        "license": "ODbL 1.0 (OpenStreetMap-derived venues); CC BY 4.0 (WorldPop)",
         "crs": "EPSG:4326",
         "restricted": False,
     },
@@ -463,6 +465,19 @@ def _safe_load_festival_payload() -> Any | None:
         return None
 
 
+def _catalog_with_served_labels() -> list[dict[str, Any]]:
+    """Catalog rows whose classification matches the data actually being served."""
+    rows = [dict(d) for d in DATASETS_CATALOG]
+    payload = _safe_load_intelligence_payload()
+    served = getattr(payload, "data_kind", None)
+    for row in rows:
+        if row["dataset_id"] == "jm-entertainment-intelligence" and served == "synthetic":
+            row["data_kind"] = "synthetic"
+            row["source"] = "ISLE GRID Entertainment Intelligence Pipeline (synthetic demo)"
+            row["license"] = "Internal demonstration fixture"
+    return rows
+
+
 def create_v1_router(settings: Settings) -> APIRouter:
     router = APIRouter(prefix="/v1", tags=["spatial-v1"])
     resolve_client, require_scope = make_v1_dependencies(settings)
@@ -548,7 +563,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
         can_see_restricted = "mobility:read" in client.scopes or "gates:read" in client.scopes
         rows = [
             d
-            for d in DATASETS_CATALOG
+            for d in _catalog_with_served_labels()
             if (can_see_restricted or not d["restricted"])
             and (not iso or d["country_iso"] == iso)
             and (not category or d["category"].lower() == category.lower())

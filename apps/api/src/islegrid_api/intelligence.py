@@ -8,6 +8,7 @@ on every response and enforces an explicit download allowlist.
 
 import csv
 import json
+import os
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -215,13 +216,24 @@ def _read_geojson_or_empty(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def synthetic_demo_allowed() -> bool:
+    """Synthetic demo outputs are served only when explicitly enabled, and never in production.
+
+    Without this opt-in, a missing or incomplete real run returns 503 instead of silently
+    substituting invented data.
+    """
+    return (
+        os.environ.get("ISLEGRID_ALLOW_SYNTHETIC_DEMO") == "1"
+        and os.environ.get("ISLEGRID_ENVIRONMENT", "development") != "production"
+    )
+
+
 def resolve_intelligence_run_dir(repo_root: Path | None = None) -> tuple[Path, str]:
-    """Locate the latest complete processed (verified) or synthetic intelligence run directory."""
+    """Locate the latest complete processed (verified) run; synthetic demo only if opted in."""
     root = repo_root or _repo_root()
-    candidates = [
-        root / "data" / "processed" / "estimated" / "jm" / "intelligence",
-        root / "data" / "synthetic" / "jm" / "intelligence",
-    ]
+    candidates = [root / "data" / "processed" / "estimated" / "jm" / "intelligence"]
+    if synthetic_demo_allowed():
+        candidates.append(root / "data" / "synthetic" / "jm" / "intelligence")
     for base in candidates:
         latest_file = base / "LATEST"
         if latest_file.is_file():
@@ -239,8 +251,9 @@ def resolve_intelligence_run_dir(repo_root: Path | None = None) -> tuple[Path, s
     raise HTTPException(
         status_code=503,
         detail=(
-            "Entertainment intelligence outputs not found. "
-            "Run `npm run intelligence:demo` or `npm run intelligence:jamaica`."
+            "Entertainment intelligence outputs not found. Run `npm run intelligence:jamaica` "
+            "(verified data). For a labelled synthetic preview, run `npm run intelligence:demo` "
+            "and set ISLEGRID_ALLOW_SYNTHETIC_DEMO=1 (development only)."
         ),
     )
 

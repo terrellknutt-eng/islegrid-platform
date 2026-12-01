@@ -99,3 +99,11 @@ The production build was not rerun during this setup completion, as requested. T
 - **Docs:** `CLAUDE.md` and `docs/AI_WORKFLOW.md` don't exist in the repository.
 
 **Next:** Step 19, the cofounder architecture request. Then Step 20: integrate one JamaicaHub event map using `VenueMap`, behind a feature flag.
+
+## Data label and fallback fixes (2026-12-01, branch `codex/fix-data-labels`)
+
+- **Parish licence:** `/v1/datasets` now gives the parish (ADM1) licence as CC BY-SA 2.0, as published by geoBoundaries, and notes the upstream OpenStreetMap ODbL 1.0. It was CC BY 4.0, which was wrong.
+- **Entertainment label:** `jm-entertainment-intelligence` now defaults to `estimated`, with real sources and licences. The catalog takes its label from the run actually being served, so it can't call real data synthetic, or synthetic data real.
+- **Synthetic fallback:** the intelligence and festival APIs no longer fall back to `data/synthetic` silently. Synthetic demos are served only with `ISLEGRID_ALLOW_SYNTHETIC_DEMO=1`, and never when `ISLEGRID_ENVIRONMENT=production`. Without the opt-in, a missing real run returns 503.
+
+**Checks:** Python lint and tests passed, with the database tests skipped because the database is offline. New tests cover the default-off fallback, blocking in production, and the catalog labels.

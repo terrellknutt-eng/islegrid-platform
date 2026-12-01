@@ -262,8 +262,11 @@ def test_entertainment_intelligence_endpoint_and_filters(tmp_path: Path) -> None
 
 
 def test_resolve_skips_incomplete_processed_run_and_falls_back_to_synthetic(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch
 ) -> None:
+    # The synthetic fallback is opt-in only (development previews).
+    monkeypatch.setenv("ISLEGRID_ALLOW_SYNTHETIC_DEMO", "1")
+    monkeypatch.setenv("ISLEGRID_ENVIRONMENT", "development")
     from islegrid_api.intelligence import build_entertainment_payload, resolve_intelligence_run_dir
 
     # Create an incomplete 0-venue processed run (missing h3_cells.geojson & venues.geojson).
@@ -294,3 +297,26 @@ def test_resolve_skips_incomplete_processed_run_and_falls_back_to_synthetic(
     payload = build_entertainment_payload(run_dir=resolved_dir, run_id=resolved_id)
     assert payload.summary["population_weighted_mean_distance_km"] == 9.4
     assert payload.summary["share_within_10km_pct"] == 62.0
+
+
+def test_synthetic_fallback_is_off_by_default_and_never_in_production(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import pytest
+    from fastapi import HTTPException
+    from islegrid_api.intelligence import resolve_intelligence_run_dir
+
+    synthetic_base = tmp_path / "data" / "synthetic" / "jm" / "intelligence"
+    _, syn_id = _write_minimal_run(synthetic_base)
+    (synthetic_base / "LATEST").write_text(f"{syn_id}\n", encoding="utf-8")
+
+    monkeypatch.delenv("ISLEGRID_ALLOW_SYNTHETIC_DEMO", raising=False)
+    with pytest.raises(HTTPException) as default_error:
+        resolve_intelligence_run_dir(repo_root=tmp_path)
+    assert default_error.value.status_code == 503
+
+    monkeypatch.setenv("ISLEGRID_ALLOW_SYNTHETIC_DEMO", "1")
+    monkeypatch.setenv("ISLEGRID_ENVIRONMENT", "production")
+    with pytest.raises(HTTPException) as production_error:
+        resolve_intelligence_run_dir(repo_root=tmp_path)
+    assert production_error.value.status_code == 503
