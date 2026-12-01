@@ -24,6 +24,8 @@ type AdminTab = 'venues' | 'upload' | 'review' | 'datasets' | 'quality';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000';
 
+const SUPABASE_AUTH = process.env.NEXT_PUBLIC_INTERNAL_AUTH_MODE === 'supabase';
+
 const TABS: readonly { id: AdminTab; label: string }[] = [
   { id: 'venues', label: 'Venues & Pins' },
   { id: 'upload', label: 'Upload CSV / GeoJSON' },
@@ -87,6 +89,8 @@ function formatDate(iso: string): string {
 }
 
 export function AdminConsole() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const client = useMemo(
     () => createInternalClient(API_BASE_URL, () => token),
@@ -143,6 +147,7 @@ export function AdminConsole() {
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
 
   // Publish state
+  const [datasetId, setDatasetId] = useState('');
   const [publishCountry, setPublishCountry] = useState('JAM');
   const [publishVersion, setPublishVersion] = useState('0.2.0-fixture');
   const [publishNotes, setPublishNotes] = useState(
@@ -210,7 +215,25 @@ export function AdminConsole() {
       setBannerError(null);
       setBannerNotice(null);
       try {
-        const session = await client.createDevSession(role);
+        const session = SUPABASE_AUTH
+          ? await (async () => {
+              const response = await fetch(
+                `${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=password`,
+                {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    apikey:
+                      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
+                  },
+                  body: JSON.stringify({ email, password }),
+                },
+              );
+              if (!response.ok) throw new Error('Sign-in failed');
+              return (await response.json()) as { access_token: string };
+            })()
+          : await client.createDevSession(role);
+        setPassword('');
         const authedClient = createInternalClient(
           API_BASE_URL,
           () => session.access_token,
@@ -236,7 +259,7 @@ export function AdminConsole() {
         setAuthLoading(false);
       }
     },
-    [client, refreshAll, loadVenueIntoEditor],
+    [client, refreshAll, loadVenueIntoEditor, email, password],
   );
 
   const signOut = () => {
@@ -283,6 +306,7 @@ export function AdminConsole() {
         );
       } else {
         const created = await client.createVenue({
+          dataset_id: datasetId || undefined,
           name: formName,
           country_id: formCountry,
           region: formRegion,
@@ -316,6 +340,7 @@ export function AdminConsole() {
     setBannerNotice(null);
     try {
       const result = await client.uploadBatch({
+        dataset_id: datasetId || undefined,
         format: uploadFormat,
         country_id: uploadCountry,
         default_source_url: uploadSourceUrl,
@@ -474,8 +499,8 @@ export function AdminConsole() {
           Every endpoint under{' '}
           <code className="text-neutral-200">/internal/*</code> requires a
           signed bearer token verified by FastAPI against the role-permission
-          matrix. In local development mode, issue a signed session token below
-          for one of the three roles.
+          matrix. Sign in with your assigned account; dataset access is granted
+          by an administrator.
         </p>
 
         {bannerError && (
@@ -496,23 +521,60 @@ export function AdminConsole() {
         )}
 
         <div className="mt-8 space-y-3">
-          {ROLES.map((role) => (
-            <button
-              key={role.id}
-              type="button"
-              disabled={authLoading}
-              onClick={() => void signInAs(role.id)}
-              className="flex w-full items-center justify-between gap-4 border border-white/20 p-4 text-left transition-colors hover:border-white hover:bg-white/5 disabled:opacity-50"
+          {SUPABASE_AUTH ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void signInAs('reviewer');
+              }}
+              className="space-y-3"
             >
-              <div>
-                <p className="text-sm font-medium text-white">{role.label}</p>
-                <p className="mt-1 text-xs text-neutral-400">{role.summary}</p>
-              </div>
-              <span className="shrink-0 font-mono text-xs uppercase tracking-[0.12em] text-neutral-300">
-                Sign in →
-              </span>
-            </button>
-          ))}
+              <input
+                aria-label="Email"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="w-full border border-white/20 bg-black p-3 text-white"
+              />
+              <input
+                aria-label="Password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className="w-full border border-white/20 bg-black p-3 text-white"
+              />
+              <button
+                disabled={authLoading}
+                className="border border-white/20 p-3 text-white"
+              >
+                Sign in
+              </button>
+            </form>
+          ) : (
+            ROLES.map((role) => (
+              <button
+                key={role.id}
+                type="button"
+                disabled={authLoading}
+                onClick={() => void signInAs(role.id)}
+                className="flex w-full items-center justify-between gap-4 border border-white/20 p-4 text-left transition-colors hover:border-white hover:bg-white/5 disabled:opacity-50"
+              >
+                <div>
+                  <p className="text-sm font-medium text-white">{role.label}</p>
+                  <p className="mt-1 text-xs text-neutral-400">
+                    {role.summary}
+                  </p>
+                </div>
+                <span className="shrink-0 font-mono text-xs uppercase tracking-[0.12em] text-neutral-300">
+                  Sign in →
+                </span>
+              </button>
+            ))
+          )}
         </div>
 
         <p className="mt-6 font-mono text-[11px] text-neutral-500">
@@ -544,24 +606,25 @@ export function AdminConsole() {
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-            Switch dev role:
+            {SUPABASE_AUTH ? 'Supabase identity' : 'Switch dev role:'}
           </span>
-          {ROLES.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              disabled={authLoading}
-              aria-pressed={user.role === r.id}
-              onClick={() => void signInAs(r.id)}
-              className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
-                user.role === r.id
-                  ? 'border-white bg-white text-black'
-                  : 'border-white/20 text-neutral-400 hover:border-white hover:text-white'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
+          {!SUPABASE_AUTH &&
+            ROLES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                disabled={authLoading}
+                aria-pressed={user.role === r.id}
+                onClick={() => void signInAs(r.id)}
+                className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+                  user.role === r.id
+                    ? 'border-white bg-white text-black'
+                    : 'border-white/20 text-neutral-400 hover:border-white hover:text-white'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
           <button
             type="button"
             onClick={signOut}
@@ -1346,6 +1409,28 @@ export function AdminConsole() {
                       <button
                         type="button"
                         disabled={!hasPermission('datasets:manage')}
+                        className="mr-2 border border-white/25 px-2 py-1 text-xs"
+                        onClick={async () => {
+                          try {
+                            await client.updateDataset(ds.id, {
+                              verification_status: 'approved',
+                            });
+                            await refreshAll();
+                            setBannerNotice('Dataset metadata approved.');
+                          } catch (error) {
+                            setBannerError(
+                              error instanceof Error
+                                ? error.message
+                                : 'Approval failed',
+                            );
+                          }
+                        }}
+                      >
+                        Approve metadata
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!hasPermission('datasets:manage')}
                         onClick={() => void handleToggleDatasetMarket(ds)}
                         className="border border-white/25 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-200 hover:border-white hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                       >
@@ -1363,6 +1448,111 @@ export function AdminConsole() {
         </div>
       )}
 
+      <label className="block border border-white/15 p-4 text-sm text-neutral-300">
+        Dataset for new candidates and uploads
+        <select
+          aria-label="Candidate dataset"
+          value={datasetId}
+          onChange={(event) => setDatasetId(event.target.value)}
+          className="ml-3 border border-white/20 bg-black p-2"
+        >
+          <option value="">Unassigned (administrators only)</option>
+          {datasets.map((dataset) => (
+            <option key={dataset.id} value={dataset.id}>
+              {dataset.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      {tab === 'quality' && hasPermission('versions:publish') && (
+        <form
+          className="space-y-3 border border-white/15 bg-black p-6"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const values = new FormData(event.currentTarget);
+            try {
+              const result = await client.promoteRelease({
+                country_code: publishCountry,
+                version: publishVersion,
+                dataset_id: String(values.get('dataset_id')),
+                country_id: String(values.get('country_id')),
+                source_id: String(values.get('source_id')),
+                observed_at: new Date(
+                  String(values.get('observed_at')),
+                ).toISOString(),
+                confidence: Number(values.get('confidence')),
+                method: String(values.get('method')),
+              });
+              setBannerNotice(
+                `Promoted ${result.promoted_count} approved records to the internal canonical dataset.`,
+              );
+              setBannerError(null);
+            } catch (error) {
+              setBannerError(
+                error instanceof Error ? error.message : 'Promotion failed',
+              );
+            }
+          }}
+        >
+          <h3 className="text-white">
+            Promote approved release to canonical dataset
+          </h3>
+          <p className="text-xs text-neutral-400">
+            Uses the country and version selected below. Target source and
+            country must already exist. Data remains private.
+          </p>
+          {[
+            'dataset_id',
+            'country_id',
+            'source_id',
+            'observed_at',
+            'confidence',
+            'method',
+          ].map((field) => (
+            <label key={field} className="block text-xs text-neutral-300">
+              {field.replaceAll('_', ' ')}
+              <input
+                name={field}
+                required
+                type={
+                  field === 'confidence'
+                    ? 'number'
+                    : field === 'observed_at'
+                      ? 'datetime-local'
+                      : 'text'
+                }
+                min={field === 'confidence' ? 0 : undefined}
+                max={field === 'confidence' ? 1 : undefined}
+                step={field === 'confidence' ? 0.01 : undefined}
+                className="ml-2 border border-white/20 bg-black p-2 text-white"
+              />
+            </label>
+          ))}
+          <button className="border border-white/20 px-4 py-2 text-white">
+            Promote reviewed snapshot
+          </button>
+        </form>
+      )}
+
+      {tab === 'venues' && editingId && hasPermission('venues:write') && (
+        <button
+          className="border border-white/20 px-4 py-2 text-sm"
+          onClick={async () => {
+            try {
+              await client.archiveVenue(editingId);
+              setEditingId(null);
+              await refreshAll();
+              setBannerNotice('Venue archived; audit history retained.');
+            } catch (error) {
+              setBannerError(
+                error instanceof Error ? error.message : 'Archive failed',
+              );
+            }
+          }}
+        >
+          Archive selected venue
+        </button>
+      )}
       {/* SCREEN 5: QUALITY REPORTS & PUBLISHING */}
       {tab === 'quality' && (
         <div className="grid gap-6 lg:grid-cols-12">

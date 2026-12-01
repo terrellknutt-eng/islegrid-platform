@@ -1,9 +1,7 @@
 name: Deploy Sandbox
 
+# Paused by user: no push trigger; manual runs also skip the deploy job.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -16,6 +14,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ false }} # Deployment paused
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

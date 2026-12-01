@@ -12,6 +12,9 @@ import json
 import time
 from collections.abc import Callable
 from typing import Annotated, Literal
+from urllib.error import HTTPError, URLError
+from urllib.request import Request as URLRequest
+from urllib.request import urlopen
 
 from fastapi import Depends, HTTPException, Request, status
 from pydantic import BaseModel
@@ -72,6 +75,7 @@ class AuthenticatedUser(BaseModel):
     name: str
     role: InternalRole
     permissions: list[Permission]
+    dataset_ids: list[str] = []
 
 
 def _b64url_encode(data: bytes) -> str:
@@ -182,6 +186,36 @@ def get_auth_secret(settings: Settings) -> str:
     return secret
 
 
+def verify_supabase_token(token: str, settings: Settings) -> AuthenticatedUser:
+    if not settings.supabase_url or not settings.supabase_publishable_key:
+        raise HTTPException(503, "Supabase authentication is not configured")
+    request = URLRequest(
+        settings.supabase_url.rstrip("/") + "/auth/v1/user",
+        headers={"apikey": settings.supabase_publishable_key, "Authorization": "Bearer " + token},
+    )
+    try:
+        with urlopen(request, timeout=5) as response:
+            identity = json.load(response)
+    except HTTPError as error:
+        raise HTTPException(
+            401 if error.code in (401, 403) else 503, "Authentication unavailable or invalid"
+        ) from None
+    except (URLError, TimeoutError, ValueError):
+        raise HTTPException(503, "Authentication service unavailable") from None
+    # Only server-managed app_metadata grants access; user_metadata is never trusted.
+    role = identity.get("app_metadata", {}).get("islegrid_role")
+    if role not in ROLE_PERMISSIONS or not identity.get("id"):
+        raise HTTPException(403, "No internal administration role assigned")
+    return AuthenticatedUser(
+        subject=identity["id"],
+        email=identity.get("email") or "",
+        name=identity.get("email") or identity["id"],
+        role=role,
+        permissions=sorted(ROLE_PERMISSIONS[role]),
+        dataset_ids=identity.get("app_metadata", {}).get("islegrid_dataset_ids", []),
+    )
+
+
 def make_auth_dependencies(
     settings: Settings,
 ) -> tuple[
@@ -199,6 +233,8 @@ def make_auth_dependencies(
                 detail="Authentication required",
                 headers={"WWW-Authenticate": "Bearer"},
             )
+        if settings.internal_auth_mode == "supabase" or settings.environment == "production":
+            return verify_supabase_token(token.strip(), settings)
         return verify_signed_token(token.strip(), get_auth_secret(settings))
 
     def require_permission(

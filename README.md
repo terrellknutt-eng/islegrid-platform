@@ -1,8 +1,8 @@
 # ISLE GRID
 
-Production-oriented monorepo foundation for independent Caribbean geospatial data and intelligence. This is a verified scaffold, not a production deployment or completed website.
+ISLE GRID is a local full-stack Caribbean geospatial application under development. The monochrome website, maps and administration portal are implemented; Step 12 local administration integration is complete.
 
-Local setup is complete as of November 30, 2026: Supabase/PostGIS, migration verification, all 18 automated tests, and website/API HTTP checks passed. The foundation is ready for Antigravity frontend development. See [project status](docs/PROJECT_STATUS.md) for the running services, setup fixes and handoff boundaries.
+See [project status](docs/PROJECT_STATUS.md) for verified local functionality and [AI workflow](docs/AI_WORKFLOW.md) for agent ownership. Cloudflare deployment is paused; CI remains enabled.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ cp -n apps/web/.env.example apps/web/.env.local
 cp -n apps/api/.env.example apps/api/.env
 ```
 
-The copy commands preserve existing environment files; merge new variables into existing files without replacing configured values. Environment files are ignored. The web placeholder and API `/health` work without credentials. The API reads `apps/api/.env` regardless of working directory. Shell environment variables take precedence. Never copy a secret/service-role key into a `NEXT_PUBLIC_*` variable.
+The copy commands preserve existing environment files; merge new variables into existing files without replacing configured values. Environment files are ignored. The website and API `/health` work without credentials. The API reads `apps/api/.env` regardless of working directory. Shell environment variables take precedence. Never copy a secret/service-role key into a `NEXT_PUBLIC_*` variable.
 
 `uv run python --version` verifies the workspace interpreter even when `python3.12` is not on the shell PATH. If an old `.venv` points to a temporary interpreter, recreate only that generated environment with `uv venv --clear --python <permanent-python-path> .venv`, then rerun the locked sync.
 
@@ -43,7 +43,7 @@ The `db:*` commands automatically locate Docker Desktop's bundled CLI on macOS w
 
 Copy the database URL from `db:status` into `ISLEGRID_DATABASE_URL` in `apps/api/.env`. Copy the local publishable key (or legacy anon key) into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `apps/web/.env.local`. The server secret template is reserved for future privileged integrations; no key is required for current health endpoints. Restart processes after environment changes.
 
-Datasets remain private by default. Browser roles have read-only grants on selected tables, with RLS permitting only explicitly reviewed public datasets. Source details, quality reports, API clients, ticket-price observations and traffic aggregates remain server-only. There are no business-data API endpoints, storage buckets or sign-up flows. Managed Supabase uses the same migrations; remote deployment and credentials are intentionally not configured.
+Datasets remain private by default. Browser roles have read-only grants on selected tables, with RLS permitting only explicitly reviewed public datasets. Source details, quality reports, API clients, ticket-price observations and traffic aggregates remain server-only. Private `/internal/*` administration endpoints use PostGIS editorial staging and development sessions. Supabase sign-in and private canonical promotion are implemented; storage workflows and deployment are separate work. Managed Supabase uses the same migrations; remote deployment and credentials are intentionally not configured.
 
 ```sh
 npm run db:stop
@@ -53,20 +53,20 @@ Stopping preserves local data. Do not use destructive reset commands against sha
 
 ## Website
 
-For the public Cloudflare Pages sandbox and automatic updates from `main`, see [sandbox hosting](docs/sandbox-hosting.md). Build its static frontend with `npm run build:sandbox`.
+Cloudflare publishing is paused. For retained configuration, see [sandbox hosting](docs/sandbox-hosting.md). Build its static frontend with `npm run build:sandbox`.
 
 ```sh
 npm run dev:web
 ```
 
-Open **http://127.0.0.1:3000**. The page is intentionally minimal and makes no external service calls. Production build and local serving:
+Open **http://127.0.0.1:3000**. Open `/admin` for administration. Set `NEXT_PUBLIC_API_URL` to the local API URL; match its origin in `ISLEGRID_CORS_ORIGINS`. Production build and local serving:
 
 ```sh
 npm run build
 npm run start:web
 ```
 
-Public environment variables are embedded at build time. Development and builds explicitly use Next.js's supported Webpack mode for compatibility with restricted build environments. MapLibre/deck.gl live in `packages/maps`, ECharts in the web workspace, and Three.js is installed for future use. No map tiles, third-party tracking or 3D scene is loaded by the placeholder.
+Public environment variables are embedded at build time. Development and builds explicitly use Next.js's supported Webpack mode for compatibility with restricted build environments. MapLibre/deck.gl live in `packages/maps`, ECharts in the web workspace, and Three.js is installed for future use. The current explorer includes licensed Natural Earth boundaries; real venue ingestion remains pending.
 
 ## API
 
@@ -112,3 +112,14 @@ npm run db:test
 `npm run format` formats JS/TS/CSS/Markdown; `uv run ruff format .` formats Python. GitHub Actions runs JS checks/build, Python checks/tests, and local Supabase migration/policy tests. CI uses synthetic data and requires no hosted credentials. Workspace packages are private TypeScript source packages, consumed through Next.js transpilation; they have no separate server to start.
 
 See [current project status](docs/PROJECT_STATUS.md), [architecture](docs/architecture.md), [data governance](docs/data-governance.md), [initial verification results](docs/verification.md), and the mandatory [agent rules](AGENTS.md).
+
+## Local administration persistence
+
+Apply migrations before starting the API. Development uses the configured local PostGIS database; only test mode uses synthetic in-memory fixtures. The configured portal uses Supabase sign-in. Server-managed app metadata assigns administrator/editor/reviewer roles and explicit dataset IDs for non-administrators. Development sessions are disabled in Supabase mode.
+
+```sh
+uv run python scripts/test-admin-postgres.py
+uv run python scripts/register-local-boundaries.py
+```
+
+The first command creates and removes a uniquely named disposable local database, applies all migrations and tests persistence/access control. It does not reset the shared database. The second idempotently registers the existing licensed Natural Earth boundary metadata, pending review; it imports no venue records or PostGIS boundary geometries. Releases are private immutable snapshots. The Quality & Publish promotion form can insert an approved snapshot into a prepared canonical dataset with explicit provenance; it never changes public-access grants.

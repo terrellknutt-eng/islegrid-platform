@@ -7,6 +7,7 @@ const config = [
       '**/.next/**',
       '**/node_modules/**',
       '**/dist/**',
+      'apps/web/out/**',
       '.venv/**',
       '**/next-env.d.ts',
       'supabase/.temp/**',

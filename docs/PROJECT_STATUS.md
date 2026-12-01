@@ -1,71 +1,52 @@
 # ISLE GRID project status
 
-Updated: November 30, 2026 (America/Jamaica).
+Updated November 30, 2026 (America/Jamaica).
 
-## Frontend handoff
+## Step 12 / Prompt 09: local implementation complete
 
-**The foundation is ready for Antigravity to begin frontend development.** The existing monorepo, local database, API and website have been installed and verified. No development setup blockers remain. Read `AGENTS.md`, `docs/architecture.md` and `docs/data-governance.md` before making changes.
+The existing administration portal is connected to FastAPI and local Supabase/PostGIS. Cloudflare remains postponed. This completion covers the requested local administration workflow, not production deployment or availability of factual venue datasets.
 
-This is a development foundation, not a deployed product. The website is still the original placeholder. The API exposes health/readiness endpoints and OpenAPI documentation only; business-data APIs, authentication UI, storage policies and product features remain future work. Browser access to dataset metadata is deliberately denied until reviewed authorization policies exist.
+- Real Supabase email/password sign-in and per-request server identity verification. Roles and dataset grants come only from server-managed app metadata. Production and Supabase mode disable development sessions.
+- Authenticated create/read/update/archive operations. Archive preserves audit evidence and excludes candidates from review and new releases; existing snapshots remain immutable.
+- Administrators manage the internal workspace. Editors/reviewers see only explicitly granted dataset IDs; missing grants mean no dataset access. Hidden records cannot be modified by guessing IDs. Cross-dataset release histories are administrator-only. Browser database roles remain governed by existing RLS.
+- CSV/GeoJSON candidate validation, bounded batches, source attribution, WGS84 checks, manual review, dataset metadata approval, duplicate checks and quality reporting. Failed rows are reported; accepted rows in a partial batch persist.
+- Private versioned snapshots reject mixed classifications and duplicate versions. Dataset version metadata only updates for datasets actually represented in the snapshot.
+- Canonical promotion is available through the SDK, API `/internal/releases/promote` and Quality & Publish form. It requires an existing internal target dataset, source and country; explicit timestamp/confidence/method; matching source/classification; and spatial containment. It inserts stable venue IDs and an audit receipt atomically. Repeated promotion and incompatible targets fail without partial writes. Promotion never grants public access or imports raw ticketing/personal movement.
+- Persistent before/after audit records include mutation/review actors. Dataset edits include stable actor IDs; promotion receipts include the authenticated subject. Source/license edits invalidate dataset metadata approval.
 
-## Installed software and dependencies
+## Verification
 
-| Component                        | Verified version |
-| -------------------------------- | ---------------- |
-| Node.js                          | 22.23.5          |
-| npm                              | 10.9.9           |
-| uv                               | 0.13.10          |
-| Workspace Python                 | 3.12.16          |
-| Docker CLI and engine            | 29.9.3           |
-| Supabase CLI (locked dependency) | 3.4.0            |
-| Local PostgreSQL                 | 17.12            |
-| Local PostGIS                    | 3.3              |
+- Browser acceptance: real Supabase sign-in, synthetic CSV upload, manual approval and private snapshot publication succeeded in the existing portal. The labeled synthetic acceptance candidate and immutable release remain local, private test artifacts; no real venue was invented.
+- Two disposable-PostGIS integration tests pass: upload/persistence/review/release/audit/RLS, and scoped dataset denials/canonical promotion/duplicate rejection/archive behavior. All migrations are applied to a newly created disposable test database, then only that database is removed.
+- Python suite: 14 passed; two opt-in database tests run separately as above. Ruff passes.
+- JavaScript checks: 20 tests, strict TypeScript, lint and formatting pass. Production Next.js build passes. Canonical promotion form compiles; its transactional behavior is verified through the real database API test rather than a browser-driven canonical import.
+- Existing 276 pgTAP schema/policy checks passed during recovery; no additional schema migration was needed for the final integration.
 
-Dependencies were installed with `npm ci` and `uv sync --locked --all-packages`; existing lockfiles and the technology stack were preserved. npm reported zero known vulnerabilities during installation.
+## Running locally
 
-The generated `.venv` was recreated against the permanent uv-managed Python installation because it previously pointed into a temporary tooling directory. The `db:*` commands now use `scripts/supabase.mjs`, which locates Docker Desktop's bundled CLI on macOS if the shell PATH does not contain Docker. No global shell configuration was changed.
+- Portal: http://127.0.0.1:3101/admin
+- FastAPI docs: http://127.0.0.1:8101/docs
+- Supabase Studio: http://127.0.0.1:54323
+- PostgreSQL/PostGIS: 127.0.0.1:54322
 
-## Local configuration and running services
+The recovery worktree uses ports 3101/8101; other agents' ports 3000/8000 were preserved. Environment files remain ignored. Never copy service-role/database secrets into frontend variables. The API must restart after backend code changes; log/PID files are `/private/tmp/islegrid-recovery-{api,web}.{log,pid}`.
 
-`apps/web/.env.local` and `apps/api/.env` were absent and were created from their templates. Only missing or blank connection values were populated from local Supabase; existing nonblank settings were preserved. Both files have owner-only permissions and are ignored by Git. The server secret-key field remains blank because no current endpoint requires privileged Supabase access. No credentials are recorded in this document.
+## Data and operational boundaries
 
-The following services were left running at handoff. They must be restarted after a machine reboot or process shutdown; this setup does not install an automatic startup service.
+The frontend contains licensed observed Natural Earth geometry, with 28 private pending-review catalog entries. Factual venue/attendance datasets are not loaded. Canonical promotion requires reviewed source and country records already imported into its target dataset; it does not fabricate missing geography or provenance. Internal publication is distinct from public website release. Public distribution requires separate dataset clearance and existing RLS publication rules.
 
-| Service                    | Local address                      | Verification                               |
-| -------------------------- | ---------------------------------- | ------------------------------------------ |
-| Website development server | http://127.0.0.1:3000              | HTTP 200; ISLE GRID content                |
-| API documentation          | http://127.0.0.1:8000/docs         | HTTP 200; Swagger UI                       |
-| API schema                 | http://127.0.0.1:8000/openapi.json | HTTP 200; health route present             |
-| API liveness               | http://127.0.0.1:8000/health       | HTTP 200                                   |
-| API database readiness     | http://127.0.0.1:8000/ready        | HTTP 200; database/PostGIS query succeeded |
-| Supabase Studio            | http://127.0.0.1:54323             | HTTP 200                                   |
-| Supabase gateway           | http://127.0.0.1:54321             | Local stack running                        |
-| PostgreSQL                 | 127.0.0.1:54322                    | Direct connection and SQL checks passed    |
+Assign `app_metadata.islegrid_role` and, for non-administrators, `app_metadata.islegrid_dataset_ids` using trusted Supabase administration only. IDs refer to editorial catalog IDs used by candidate `dataset_id`; roles alone do not grant all datasets. Administrators are trusted internal staff, never partner accounts. Never grant client write access to app metadata. Partner user provisioning is an administrative operation, not an open signup flow.
 
-The web and API development servers were started in background process groups. Their local logs and launcher PID files are `/private/tmp/islegrid-web-dev.log`, `/private/tmp/islegrid-web-dev.pid`, `/private/tmp/islegrid-api-dev.log` and `/private/tmp/islegrid-api-dev.pid`. These are temporary runtime files, not repository artifacts. Check whether ports 3000 and 8000 are occupied before starting duplicate servers. For future foreground sessions, use `npm run dev:web` and `npm run dev:api`, then Ctrl-C to stop. `npm run db:stop` stops the local Supabase stack while preserving data.
+No automatic token refresh: expired sessions require sign-in again. The editorial transaction lock/store is intended for modest administration batches, not bulk pipeline ingestion. Production still requires dedicated database credentials, deployment, monitoring and operational hardening. These are not claims of a deployed production service.
 
-## Database verification
+## Repository reconciliation
 
-- Supabase startup applied `database/migrations/20261130000000_foundation.sql`.
-- `npm run db:migrate` completed successfully with no pending migrations.
-- A direct database query confirmed migration version `20261130000000` in `supabase_migrations.schema_migrations`.
-- PostgreSQL and PostGIS version queries succeeded through the API's configured connection.
-- `public.datasets` has RLS enabled, and the provenance enum contains exactly `observed`, `estimated` and `synthetic`.
-- All six pgTAP tests passed, covering PostGIS, the metadata table, RLS, denied anonymous/authenticated reads and required synthetic generation methods.
+Recovery branch: `codex/recovery-step12`, based on main `12ca26b`. Main and recovery had no unresolved merge conflicts or lockfile conflicts. Existing frontend, SDK, API and pipeline work was preserved; no destructive reset, commit or push was performed. `package-lock.json`, `uv.lock` and CI remain unchanged.
 
-No reset, hosted database operation, restricted dataset import or deployment was performed.
+The Desktop main checkout and Claude scratch worktree were left untouched. Claude's staged Step 12 copies and unstaged ESLint ignore remain in its worktree. The useful export-directory ESLint ignore was incorporated here. Pipeline work on `codex/jamaica-ingestion-pipelines` and `codex/caribbean-venue-repository` is preserved but not yet integrated; those branches require a scoped handoff, not wholesale replacement of main. See [AI workflow](AI_WORKFLOW.md).
 
-## Automated checks
+## Deployment and next handoff
 
-| Check                    | Result                                                     |
-| ------------------------ | ---------------------------------------------------------- |
-| TypeScript tests         | 4 passed                                                   |
-| Python tests             | 8 passed                                                   |
-| Database pgTAP tests     | 6 passed                                                   |
-| ESLint                   | Passed                                                     |
-| TypeScript checks        | Passed                                                     |
-| Prettier                 | Passed                                                     |
-| Ruff lint and formatting | Passed                                                     |
-| Local HTTP checks        | Website, docs, schema, health, readiness and Studio passed |
+Both GitHub Pages deployment workflows remain disabled; CI is preserved. No commits, pushes, purchases or deployments occurred. All recovery and Step 12 changes remain uncommitted on `codex/recovery-step12`.
 
-The production build was not rerun during this setup completion, as requested. The successful initial Webpack build remains documented in `docs/verification.md`. GitHub Actions was not triggered; the checks above were executed locally. No Git commit was created.
+Next: review and integrate this branch before starting the next manual step. Codex owns API/database integration; Antigravity retains design/maps/browser ownership; Claude Code should hand off licensed Jamaica ingestion outputs and pipeline branches for reviewed canonical data loading. Use separate worktrees and one writer per shared file/lockfile.

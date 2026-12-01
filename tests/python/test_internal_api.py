@@ -6,7 +6,7 @@ from islegrid_api.main import create_app
 def make_client(**overrides: object) -> TestClient:
     defaults = {
         "environment": "test",
-        "internal_auth_secret": "test-signing-secret-0123456789",
+        "internal_auth_secret": "test-signing-secret-0123456789",  # gitleaks:allow
     }
     defaults.update(overrides)
     return TestClient(create_app(Settings(_env_file=None, **defaults)))
@@ -228,3 +228,54 @@ def test_csv_and_geojson_uploads_detect_duplicates_and_update_quality_report() -
     assert report["total_records"] >= 7
     assert report["missing_source_url_count"] == 0
     assert len(report["checks"]) == 4
+
+
+def test_upload_rejects_invalid_sources_and_malformed_collection():
+    api = make_client()
+    editor = auth_headers(api, "data_editor")
+    payload = {
+        "format": "csv",
+        "country_id": "JAM",
+        "data_kind": "synthetic",
+        "default_source_url": "https://example.invalid/synthetic",
+        "content": "name,longitude,latitude,source_url\nSynthetic test,-76.8,18,javascript:bad",
+    }
+    result = api.post("/internal/uploads", headers=editor, json=payload)
+    assert result.status_code == 201
+    assert result.json()["imported_count"] == 0
+    assert result.json()["rejected_rows"]
+    payload.update(format="geojson", content='{"features": []}')
+    assert api.post("/internal/uploads", headers=editor, json=payload).status_code == 400
+
+
+def test_supabase_roles_are_server_owned(monkeypatch):
+    import io
+    import json
+
+    from islegrid_api import auth
+
+    identity = {
+        "id": "test-identity",
+        "email": "test@example.invalid",
+        "user_metadata": {"islegrid_role": "administrator"},
+        "app_metadata": {},
+    }
+    monkeypatch.setattr(auth, "urlopen", lambda *args, **kwargs: io.StringIO(json.dumps(identity)))
+    api = make_client(
+        internal_auth_mode="supabase",
+        supabase_url="http://127.0.0.1:54321",
+        supabase_publishable_key="test-public-key",
+    )
+    headers = {"Authorization": "Bearer test-token"}
+    assert api.post("/internal/auth/dev-session", json={"role": "administrator"}).status_code == 403
+    assert api.get("/internal/auth/me", headers=headers).status_code == 403
+    identity["app_metadata"] = {"islegrid_role": "reviewer"}
+    assert api.get("/internal/auth/me", headers=headers).json()["role"] == "reviewer"
+    assert (
+        api.post(
+            "/internal/releases/publish",
+            headers=headers,
+            json={"country_id": "JAM", "version": "test", "notes": "test"},
+        ).status_code
+        == 403
+    )

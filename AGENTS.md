@@ -3,6 +3,18 @@
 ISLE GRID is an independent Caribbean geospatial data and intelligence company.
 This file applies to the entire repository and every AI coding agent working here.
 
+## Concurrent agent ownership and handoff
+
+- Codex owns `apps/api`, `database`, `supabase`, `packages/sdk`, deployment workflows/scripts and integration.
+- Antigravity owns `apps/web`, `packages/maps`, monochrome design, map interfaces and browser tests.
+- Claude Code owns `pipelines`, `gis`, geographic dataset processing, spatial analysis and simulations. Data payloads remain ignored and subject to the rules below.
+- Each agent must use a separate branch AND separate worktree while working concurrently. Never switch branches, stage, reset, clean or edit files in another agent's worktree. Keep the shared `main` checkout for integration; never perform development in it concurrently.
+- Shared files require a single declared owner before edits: root manifests, `package-lock.json`, `uv.lock`, root test/lint configuration, `AGENTS.md`, `CLAUDE.md`, status docs and CI. Codex coordinates these changes; other agents propose the exact dependency/config change in their handoff. Never regenerate either lockfile in parallel.
+- Only Codex allocates database migration filenames and applies migrations. Worktrees do not isolate databases, ports or containers: use separate configured services or coordinate exclusive access. Never reset or stop a shared service without authorization.
+- Hand off branch, base commit, worktree, commits, changed files, tests, uncommitted work, API/schema assumptions and remaining blockers. A receiving agent reviews the diff before merging; never replace a newer tree with an older branch or cherry-pick unrelated work wholesale.
+- Integrate one handoff at a time, fetching current `main` first. Resolve real conflicts while preserving both features; run targeted checks. Push to auto-deploying `main` only with explicit user approval. Both Pages workflows are paused by user request; do not enable or troubleshoot deployment. Preserve `CI`. On an explicitly authorized resumption, consolidate on `Sandbox deploy`.
+- Full process and next-agent responsibilities: `docs/AI_WORKFLOW.md`. All agents must read it and `docs/PROJECT_STATUS.md` at task start.
+
 ## Architecture
 
 - `apps/web`: Next.js App Router, TypeScript, Tailwind CSS. Keep the initial site a foundation until product work is requested.
@@ -22,7 +34,7 @@ This file applies to the entire repository and every AI coding agent working her
 3. Keep TypeScript strict. Keep dependencies in their owning workspace. Commit lockfile updates with dependency changes.
 4. Keep UI, API, SDK, map rendering and offline processing boundaries explicit. Do not introduce infrastructure or product features speculatively.
 5. Validate external inputs. Use parameterized SQL, bounded requests and explicit CORS origins. Never log credentials, tokens, precise personal locations or sensitive payloads.
-6. Browser code may only use Supabase publishable/anon keys. Secret/service-role keys bypass RLS and must remain server-only. Authorization is required before any business-data endpoint ships; health endpoints are the only public API in this scaffold.
+6. Browser code may only use Supabase publishable/anon keys. Secret/service-role keys bypass RLS and must remain server-only. Step 12 `/internal/*` routes use private PostGIS editorial storage outside tests, with development-only session issuance and server-enforced RBAC. Never expose development session issuance or represent it as production authentication. Supabase identity verification and private canonical promotion are implemented. Only server-managed app metadata grants roles/dataset access; never auto-publish restricted data.
 7. New database tables require RLS, least-privilege grants and tested policies. Never edit an applied migration; add another. Never reset or migrate a remote database without explicit authorization.
 8. Use small, reviewable changes and `codex/` branches when creating a branch. Do not commit or push unless requested. Never change global Git configuration.
 9. Run `npm run check`, `npm run build`, `npm run lint:python`, and `npm run test:python` for relevant changes. For schema changes run `npm run db:test` on local Supabase. Report checks that cannot run; never describe unrun checks as passing.

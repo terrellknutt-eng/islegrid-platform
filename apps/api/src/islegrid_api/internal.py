@@ -9,8 +9,8 @@ Provides server-enforced RBAC endpoints for:
 - Computing data quality reports
 - Publishing versioned snapshots of approved records
 
-All seeded development records are explicitly classified `synthetic` and carry
-source URLs, verification status, and last-updated timestamps.
+Development uses private PostGIS staging; only test mode seeds synthetic records.
+Records carry source URLs, verification status, and last-updated timestamps.
 """
 
 import csv
@@ -22,8 +22,9 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import AnyHttpUrl, BaseModel, Field, field_validator
+from pydantic import AnyHttpUrl, BaseModel, Field, ValidationError, field_validator
 
+from islegrid_api.admin_store import PostgresAdminStore
 from islegrid_api.auth import (
     AuthenticatedUser,
     InternalRole,
@@ -75,6 +76,8 @@ class SessionResponse(BaseModel):
 
 
 class VenueRecord(BaseModel):
+    archived: bool = False
+    dataset_id: str | None = None
     id: str
     name: str
     country_id: str
@@ -92,6 +95,7 @@ class VenueRecord(BaseModel):
 
 
 class VenueCreate(BaseModel):
+    dataset_id: str | None = None
     name: str = Field(min_length=2, max_length=160)
     country_id: str = Field(min_length=2, max_length=4)
     region: str = Field(min_length=2, max_length=120)
@@ -135,6 +139,7 @@ class ReviewDecision(BaseModel):
 
 
 class UploadBatchRequest(BaseModel):
+    dataset_id: str | None = None
     format: Literal["csv", "geojson"]
     country_id: str = Field(min_length=2, max_length=4)
     default_source_url: AnyHttpUrl
@@ -158,6 +163,7 @@ class DuplicatePair(BaseModel):
 
 
 class CountryDatasetRecord(BaseModel):
+    updated_by: str | None = None
     id: str
     country_id: str
     country_name: str
@@ -503,12 +509,21 @@ DEV_ACCOUNTS: dict[InternalRole, tuple[str, str, str]] = {
 def create_internal_router(settings: Settings) -> APIRouter:
     router = APIRouter(prefix="/internal", tags=["internal"])
     get_current_user, require_permission = make_auth_dependencies(settings)
-    store = InternalStore()
+    if settings.environment == "test":
+        store = InternalStore()
+    else:
+        store = PostgresAdminStore(
+            settings.database_url.get_secret_value() if settings.database_url else "",
+            VenueRecord,
+            CountryDatasetRecord,
+            PublishedRelease,
+            InternalStore.find_duplicates,
+        )
 
     @router.post("/auth/dev-session", response_model=SessionResponse)
     def create_dev_session(payload: DevSessionRequest) -> SessionResponse:
         """Issue a signed bearer token for local development/testing only."""
-        if settings.environment == "production":
+        if settings.environment == "production" or settings.internal_auth_mode == "supabase":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Development session issuance is disabled in production",
@@ -549,7 +564,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
         search: Annotated[str | None, Query()] = None,
     ) -> list[VenueRecord]:
         with store._lock:
-            records = list(store.venues.values())
+            records = [v for v in store.venues.values() if not v.archived]
         if country_id:
             records = [r for r in records if r.country_id.upper() == country_id.upper()]
         if verification_status:
@@ -571,6 +586,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
     ) -> VenueRecord:
         venue = VenueRecord(
             id=store.next_venue_id(payload.country_id),
+            dataset_id=payload.dataset_id,
             name=payload.name.strip(),
             country_id=payload.country_id.upper(),
             region=payload.region.strip(),
@@ -595,7 +611,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
     ) -> VenueRecord:
         with store._lock:
             existing = store.venues.get(venue_id)
-            if not existing:
+            if not existing or existing.archived:
                 raise HTTPException(status_code=404, detail="Venue record not found")
             updated = existing.model_copy(
                 update={
@@ -618,8 +634,21 @@ def create_internal_router(settings: Settings) -> APIRouter:
                     # Editing coordinates or evidence moves approved records back to pending review.
                     "verification_status": "pending"
                     if (
-                        payload.coordinates is not None
-                        and payload.coordinates != existing.coordinates
+                        payload.name is not None
+                        or payload.region is not None
+                        or payload.category is not None
+                        or (
+                            payload.coordinates is not None
+                            and payload.coordinates != existing.coordinates
+                        )
+                        or (
+                            payload.source_url is not None
+                            and str(payload.source_url) != existing.source_url
+                        )
+                        or (
+                            payload.evidence_notes is not None
+                            and payload.evidence_notes.strip() != existing.evidence_notes
+                        )
                     )
                     else existing.verification_status,
                     "last_updated": _now_iso(),
@@ -628,6 +657,24 @@ def create_internal_router(settings: Settings) -> APIRouter:
             )
             store.venues[venue_id] = updated
         return updated
+
+    @router.delete("/venues/{venue_id}", status_code=204)
+    def archive_venue(
+        venue_id: str,
+        user: Annotated[AuthenticatedUser, Depends(require_permission("venues:write"))],
+    ):
+        with store._lock:
+            existing = store.venues.get(venue_id)
+            if existing is None:
+                raise HTTPException(404, "Venue record not found")
+            store.venues[venue_id] = existing.model_copy(
+                update={
+                    "archived": True,
+                    "verification_status": "rejected",
+                    "last_updated": _now_iso(),
+                    "updated_by": user.subject,
+                }
+            )
 
     @router.post("/uploads", response_model=UploadBatchResult, status_code=status.HTTP_201_CREATED)
     def upload_candidates(
@@ -662,6 +709,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
                     continue
                 venue = VenueRecord(
                     id=store.next_venue_id(payload.country_id),
+                    dataset_id=payload.dataset_id,
                     name=name,
                     country_id=payload.country_id.upper(),
                     region=region,
@@ -674,6 +722,11 @@ def create_internal_router(settings: Settings) -> APIRouter:
                     last_updated=_now_iso(),
                     updated_by=user.email,
                 )
+                try:
+                    VenueCreate.model_validate(venue.model_dump())
+                except ValidationError:
+                    rejected_rows.append(f"Record {idx}: invalid source or venue fields")
+                    continue
                 with store._lock:
                     store.venues[venue.id] = venue
                 created.append(venue)
@@ -683,7 +736,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
             except json.JSONDecodeError:
                 raise HTTPException(status_code=400, detail="Invalid GeoJSON payload") from None
             features = parsed.get("features") if isinstance(parsed, dict) else None
-            if not isinstance(features, list):
+            if not isinstance(features, list) or parsed.get("type") != "FeatureCollection":
                 raise HTTPException(
                     status_code=400, detail="GeoJSON must be a FeatureCollection with features"
                 )
@@ -718,6 +771,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
                     continue
                 venue = VenueRecord(
                     id=store.next_venue_id(payload.country_id),
+                    dataset_id=payload.dataset_id,
                     name=name,
                     country_id=payload.country_id.upper(),
                     region=str(props_dict.get("region") or "Unspecified").strip(),
@@ -732,6 +786,11 @@ def create_internal_router(settings: Settings) -> APIRouter:
                     last_updated=_now_iso(),
                     updated_by=user.email,
                 )
+                try:
+                    VenueCreate.model_validate(venue.model_dump())
+                except ValidationError:
+                    rejected_rows.append(f"Record {idx}: invalid source or venue fields")
+                    continue
                 with store._lock:
                     store.venues[venue.id] = venue
                 created.append(venue)
@@ -765,7 +824,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
         }
         with store._lock:
             existing = store.venues.get(venue_id)
-            if not existing:
+            if not existing or existing.archived:
                 raise HTTPException(status_code=404, detail="Candidate record not found")
             updated = existing.model_copy(
                 update={
@@ -789,7 +848,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
     def update_dataset(
         dataset_id: str,
         payload: CountryDatasetUpdate,
-        _user: Annotated[AuthenticatedUser, Depends(require_permission("datasets:manage"))],
+        user: Annotated[AuthenticatedUser, Depends(require_permission("datasets:manage"))],
     ) -> CountryDatasetRecord:
         with store._lock:
             existing = store.datasets.get(dataset_id)
@@ -800,9 +859,9 @@ def create_internal_router(settings: Settings) -> APIRouter:
                     "market_status": payload.market_status
                     if payload.market_status is not None
                     else existing.market_status,
-                    "verification_status": payload.verification_status
-                    if payload.verification_status is not None
-                    else existing.verification_status,
+                    "verification_status": "pending"
+                    if payload.source_url is not None or payload.license is not None
+                    else payload.verification_status or existing.verification_status,
                     "source_url": str(payload.source_url)
                     if payload.source_url is not None
                     else existing.source_url,
@@ -810,6 +869,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
                     if payload.license is not None
                     else existing.license,
                     "last_updated": _now_iso(),
+                    "updated_by": user.subject,
                 }
             )
             store.datasets[dataset_id] = updated
@@ -907,6 +967,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
                 for v in store.venues.values()
                 if v.country_id == payload.country_id.upper()
                 and v.verification_status == "approved"
+                and not v.archived
             ]
             if not approved:
                 raise HTTPException(
@@ -916,13 +977,15 @@ def create_internal_router(settings: Settings) -> APIRouter:
                         "cannot publish an empty release"
                     ),
                 )
-            data_kind: DataKind = (
-                "synthetic"
-                if any(v.data_kind == "synthetic" for v in approved)
-                else "estimated"
-                if any(v.data_kind == "estimated" for v in approved)
-                else "observed"
-            )
+            kinds = {v.data_kind for v in approved}
+            if len(kinds) != 1:
+                raise HTTPException(409, "Separate observed, estimated and synthetic releases")
+            if any(
+                r.country_id == payload.country_id.upper() and r.version == payload.version.strip()
+                for r in store.releases
+            ):
+                raise HTTPException(409, "Release version already exists")
+            data_kind: DataKind = approved[0].data_kind
             release = PublishedRelease(
                 version=payload.version.strip(),
                 country_id=payload.country_id.upper(),
@@ -934,7 +997,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
             )
             store.releases.append(release)
             for ds_id, ds in store.datasets.items():
-                if ds.country_id == release.country_id and ds.data_kind == release.data_kind:
+                if ds_id in {v.dataset_id for v in approved}:
                     store.datasets[ds_id] = ds.model_copy(
                         update={
                             "published_version": release.version,

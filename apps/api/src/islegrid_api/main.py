@@ -4,10 +4,14 @@ from typing import Literal
 import psycopg
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from islegrid_api.access import dataset_scope
+from islegrid_api.auth import verify_supabase_token
 from islegrid_api.config import Settings
 from islegrid_api.internal import create_internal_router
+from islegrid_api.publication import publication_router
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +37,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
 
+    @app.middleware("http")
+    async def editorial_scope(request, call_next):
+        scope = None
+        if (
+            request.url.path.startswith("/internal/")
+            and request.url.path != "/internal/auth/dev-session"
+            and (settings.internal_auth_mode == "supabase" or settings.environment == "production")
+            and request.method != "OPTIONS"
+        ):
+            scheme, _, token = request.headers.get("authorization", "").partition(" ")
+            if scheme.lower() != "bearer" or not token:
+                return JSONResponse({"detail": "Authentication required"}, status_code=401)
+            try:
+                from starlette.concurrency import run_in_threadpool
+
+                identity = await run_in_threadpool(verify_supabase_token, token, settings)
+            except HTTPException as error:
+                return JSONResponse({"detail": error.detail}, status_code=error.status_code)
+            if identity.role != "administrator":
+                scope = frozenset(identity.dataset_ids)
+        marker = dataset_scope.set(scope)
+        try:
+            return await call_next(request)
+        finally:
+            dataset_scope.reset(marker)
+
     @app.get("/health", response_model=HealthResponse, tags=["operations"])
     def health() -> HealthResponse:
         """Liveness only: does not require external services."""
@@ -56,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ready"}
 
     app.include_router(create_internal_router(settings))
+    app.include_router(publication_router(settings))
 
     return app
 

@@ -1,0 +1,93 @@
+name: Sandbox deploy
+
+# Retained configuration for a future authorized resumption: main publishes the
+# stable sandbox and other branches publish previews. Publishing is disabled.
+# Setup notes: docs/sandbox-hosting.md.
+
+# Paused by user: no push trigger; manual runs also skip the deploy job.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandbox-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: ${{ false }} # Deployment paused
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing Cloudflare repository secrets. See docs/sandbox-hosting.md."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Validate branch name
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$BRANCH" =~ ^[a-zA-Z0-9_./-]+$ ]]; then
+            echo "::error::Unsupported deployment branch name"
+            exit 1
+          fi
+      - name: Verify Cloudflare project access
+        run: node scripts/sandbox-deployment.mjs preflight
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: npm ci
+      - run: node --test tests/deployment.test.mjs
+      - run: npm run check
+      - run: npm run build:sandbox
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Stamp exported commit
+        run: node scripts/sandbox-deployment.mjs stamp
+      - name: Publish to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: '4.169.1'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy apps/web/out
+            --project-name=islegrid-sandbox-preview
+            --branch="${{ github.ref_name }}"
+            --commit-hash=${{ github.sha }}
+            --commit-dirty=false
+      - name: Verify published commit
+        run: node scripts/sandbox-deployment.mjs verify
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+      - name: Summary
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          {
+            echo "### Sandbox updated"
+            echo ""
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Branch: \`$BRANCH\`"
+            if [ "$BRANCH" = "main" ]; then
+              echo "- Site: https://islegrid-sandbox-preview.pages.dev"
+            else
+              echo "- Branch preview: ${ALIAS_URL:-$DEPLOYMENT_URL}"
+            fi
+            echo "- This deployment: $DEPLOYMENT_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

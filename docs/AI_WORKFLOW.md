@@ -1,0 +1,17 @@
+# AI development workflow
+
+| Agent       | Owned areas                                                              | Next task                                                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Codex       | API, database/migrations, Supabase, SDK, deployment and integration      | Review and integrate completed Step 12; coordinate reviewed canonical data imports for the next manual step.                                                                                    |
+| Antigravity | Web UI, monochrome design, maps and browser tests                        | Test existing `/admin` flows against the local PostGIS-backed API; hand off loading/error/auth/CORS findings and required SDK contracts. Do not redesign or create another deployment workflow. |
+| Claude Code | Python pipelines, source catalogs, spatial analysis, GIS and simulations | Hand off the existing Jamaica ingestion and venue-candidate branches with test results, source licenses and dataset inventory; do not regenerate or merge lockfiles independently.              |
+
+1. Start from a fetched base on a named branch and separate worktree. Check `git status`, the worktree list and existing handoffs first. A clean branch is not proof another checkout is clean.
+2. Record ownership of shared files in the handoff before editing. Root manifests/lockfiles/configuration, CI, shared docs and migration sequencing have one writer at a time (Codex coordinates). Separate worktrees still share Docker, database and network ports.
+3. Work within owned paths. Coordinate interface changes through a concrete request/response/schema contract. Do not remove another agent's feature because it is absent from your older branch.
+4. Validate only relevant changes. Report tests not run and separate mock results from live database/browser verification. Never call a static Pages upload a backend deployment.
+5. Handoff: branch + base SHA + commit SHAs; worktree; modified paths; unstaged/staged work; test commands/results; API and migration assumptions; data provenance; blockers; exact next action.
+6. Integrate serially in an isolated integration worktree. Fetch, inspect each commit, merge only the requested scope, resolve conflicts and preserve unrelated work. Do not use destructive reset/clean or force pushes. Ask before pushing `main` under the repository approval rule.
+7. Both deployment workflows are disabled in GitHub and have no push trigger plus a false job condition locally. Do not troubleshoot Cloudflare or re-enable deployment until requested. Preserve CI. Future consolidation should use `Sandbox deploy`; static Pages does not run FastAPI, authentication or PostGIS.
+
+Recovery inventory: Desktop `main` was clean at `12ca26b`. The Claude scratch worktree on `codex/sandbox-auto-deploy` contained staged Step 12 copies plus an unstaged ESLint export-directory ignore; it was left untouched. Pipeline work remains on `codex/jamaica-ingestion-pipelines` and `codex/caribbean-venue-repository`, not lost and not yet integrated into main. Recovery imports only the preferred deployment workflow and the necessary ESLint ignore, not an older tree wholesale.

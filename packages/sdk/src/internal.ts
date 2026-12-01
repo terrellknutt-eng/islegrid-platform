@@ -30,6 +30,7 @@ export interface SessionResponse {
 }
 
 export interface VenueRecord {
+  dataset_id?: string | null;
   id: string;
   name: string;
   country_id: string;
@@ -47,6 +48,7 @@ export interface VenueRecord {
 }
 
 export interface VenueCreatePayload {
+  dataset_id?: string;
   name: string;
   country_id: string;
   region: string;
@@ -72,6 +74,7 @@ export interface ReviewDecisionPayload {
 }
 
 export interface UploadBatchPayload {
+  dataset_id?: string;
   format: 'csv' | 'geojson';
   country_id: string;
   default_source_url: string;
@@ -193,6 +196,7 @@ export function createInternalClient(
       }
       throw new ApiHttpError(response.status, detail);
     }
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   }
 
@@ -293,6 +297,26 @@ export function createInternalClient(
       return request<PublishedRelease[]>('/internal/releases');
     },
 
+    archiveVenue(id: string): Promise<void> {
+      return request(`/internal/venues/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+    },
+    promoteRelease(payload: {
+      country_code: string;
+      version: string;
+      dataset_id: string;
+      country_id: string;
+      source_id: string;
+      observed_at: string;
+      confidence: number;
+      method: string;
+    }): Promise<{ promoted_count: number; access_level: string }> {
+      return request('/internal/releases/promote', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
     publishRelease(payload: PublishReleasePayload): Promise<PublishedRelease> {
       return request<PublishedRelease>('/internal/releases/publish', {
         method: 'POST',
