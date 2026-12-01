@@ -1,0 +1,7 @@
+closure_id,street_name,from_street,to_street,starts_at,ends_at,band,extent,source_url,notes
+JC26-C1,Hope Road,,,2026-04-12T08:00:00-05:00,,Xodus,street_named_only,https://www.jamaicaobserver.com/2026/04/10/major-road-closures-announced-across-kingston-carnival/,Closed at intervals; exact section not published
+JC26-C2,Waterloo Road,,,2026-04-12T08:00:00-05:00,,Xodus,street_named_only,https://www.jamaicaobserver.com/2026/04/10/major-road-closures-announced-across-kingston-carnival/,Closed at intervals; exact section not published
+JC26-C3,Trafalgar Road,,,2026-04-12T08:00:00-05:00,,Xodus,street_named_only,https://www.jamaicaobserver.com/2026/04/10/major-road-closures-announced-across-kingston-carnival/,Closed at intervals; exact section not published
+JC26-C4,Lady Musgrave Road,,,2026-04-12T08:00:00-05:00,,Xodus,street_named_only,https://www.jamaicaobserver.com/2026/04/10/major-road-closures-announced-across-kingston-carnival/,Closed at intervals; exact section not published
+JC26-C5,Arthur Wint Drive,,,2026-04-12T08:00:00-05:00,,,street_named_only,https://www.jamaicaobserver.com/2026/04/10/major-road-closures-announced-across-kingston-carnival/,Closed at intervals; exact section not published
+JC26-C6,Knutsford Boulevard,Dominica Drive,Oxford Road,2026-04-12T08:00:00-05:00,,Gen X,between_cross_streets,https://www.jamaicaobserver.com/2026/04/10/major-road-closures-announced-across-kingston-carnival/,Early closure between Dominica Drive and Oxford Road
