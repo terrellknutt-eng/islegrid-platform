@@ -16,6 +16,8 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from islegrid_api.intelligence import synthetic_demo_allowed
+
 DataKind = Literal["observed", "estimated", "synthetic"]
 
 ALLOWED_FESTIVAL_DOWNLOADS: dict[str, tuple[str, str]] = {
@@ -106,10 +108,9 @@ def _repo_root() -> Path:
 def _discover_festival_dirs(repo_root: Path | None = None) -> dict[str, tuple[Path, str]]:
     root = repo_root or _repo_root()
     found: dict[str, tuple[Path, str]] = {}
-    search_bases = [
-        root / "data" / "processed" / "estimated",
-        root / "data" / "synthetic",
-    ]
+    search_bases = [root / "data" / "processed" / "estimated"]
+    if synthetic_demo_allowed():
+        search_bases.append(root / "data" / "synthetic")
     for base in search_bases:
         if not base.is_dir():
             continue
