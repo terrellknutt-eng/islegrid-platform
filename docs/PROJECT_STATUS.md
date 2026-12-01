@@ -121,3 +121,11 @@ A read-only audit was completed: see [DATA_INVENTORY.md](DATA_INVENTORY.md) and 
 - **Synthetic fallback:** the intelligence and festival APIs no longer fall back to `data/synthetic` silently. Synthetic demos are served only with `ISLEGRID_ALLOW_SYNTHETIC_DEMO=1`, and never when `ISLEGRID_ENVIRONMENT=production`. Without the opt-in, a missing real run returns 503.
 
 **Checks:** Python lint and tests passed, with the database tests skipped because the database is offline. New tests cover the default-off fallback, blocking in production, and the catalog labels.
+
+## Venue verification review (2026-12-01, branch `codex/venue-verification`)
+
+- **New command:** `islegrid-venues review` produces a field-level evidence ledger (source, method, date, licence, reviewer, accuracy and limitations, URL reachability), review flags and a restricted QGIS GeoPackage/CSV review queue with merge proposals. See [venue-verification.md](venue-verification.md).
+- **Policy:** only a named human reviewer can approve. The loader and intelligence engine now require `human_verified`, so the 12 automated pilot venues are excluded until a person reviews them. The venue pipeline version was bumped to `2026.12.01`.
+- **Jamaica result:** 0 approved, 15 pending human review, 549 candidates; 27 merge proposals; all 16 evidence URLs reachable. The local intelligence run now has 0 venues.
+
+**Next:** a human reviewer completes `review_decisions.csv`, confirming coordinates on imagery or in the field, then re-runs `review`, `build` and `islegrid-intelligence`.

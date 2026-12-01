@@ -23,7 +23,12 @@ from . import VENUE_PIPELINE_VERSION
 from .config import CountryEntry, Registry
 
 LOAD_NAMESPACE = uuid.UUID("3a4e8c1d-6b2f-5e9a-8c7d-1f0e2d3c4b5a")
-BLOCKING_FLAGS = ("merge_review_pending", "verification_stale", "multiple_manual_records")
+BLOCKING_FLAGS = (
+    "merge_review_pending",
+    "verification_stale",
+    "multiple_manual_records",
+    "automated_verification_only",
+)
 
 
 @dataclass(frozen=True)
@@ -43,6 +48,11 @@ def approved_records(candidates):
         & candidates["name"].notna()
         & candidates.geometry.notna()
     )
+    # Records from builds before the human-review policy have no column: treat as not approved.
+    if "human_verified" in candidates:
+        eligible &= candidates["human_verified"].fillna(False).astype(bool)
+    else:
+        eligible &= False
     for flag in BLOCKING_FLAGS:
         eligible &= ~flags.str.contains(flag, regex=False)
     return candidates[eligible]

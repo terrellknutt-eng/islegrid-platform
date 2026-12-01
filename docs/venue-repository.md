@@ -4,6 +4,8 @@
 
 The pipeline never invents names, coordinates, attendance, capacity, contacts or prices. Missing values stay null. Read [data governance](data-governance.md) and [source ingestion](data-pipelines.md) first; this pipeline reuses their acquisition, manifest and loader safeguards.
 
+> Verification and approval now follow the human-review policy in [venue-verification.md](venue-verification.md); records verified only by automated research are never approved.
+
 ## Quick start
 
 ```sh
