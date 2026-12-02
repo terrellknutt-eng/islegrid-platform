@@ -1,8 +1,14 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { Bounds, SpatialPointFeature } from '@islegrid/maps';
+import {
+  createSpatialV1Client,
+  type V1CollectionResponse,
+  type V1VenueRecord,
+} from '@islegrid/sdk';
+import { API_BASE_URL } from '@/lib/api-config';
 import {
   EXPLORER_COUNTRY_IDS,
   type ExplorerCountryId,
@@ -17,6 +23,7 @@ import {
   buildTimeSeries,
   filterDatasetPoints,
   getWorkbenchDataset,
+  type WorkbenchDataset,
 } from '@/lib/workbench/datasets';
 import { CollapsiblePanel } from '@/components/collapsible-panel';
 import { FilterChipsBar, type FilterChip } from '@/components/ui/filter-chips';
@@ -77,8 +84,173 @@ export function DataWorkbench() {
     useState<SpatialPointFeature | null>(null);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const [provenanceDrawerOpen, setProvenanceDrawerOpen] = useState(false);
+  const [liveDatasets, setLiveDatasets] = useState<WorkbenchDataset[]>([]);
+  const [liveApiStatus, setLiveApiStatus] = useState<
+    'loading' | 'ready' | 'unavailable'
+  >('loading');
 
-  const dataset = useMemo(() => getWorkbenchDataset(datasetId), [datasetId]);
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const client = createSpatialV1Client(API_BASE_URL);
+
+    async function loadLiveJamaicaLayers() {
+      const next: WorkbenchDataset[] = [];
+      try {
+        const [venuesRes, parkingRes] = await Promise.all([
+          client
+            .listVenues({
+              country: 'JM',
+              format: 'json',
+              limit: 200,
+              signal: controller.signal,
+            })
+            .catch(() => null),
+          client
+            .listParking({
+              country: 'JM',
+              format: 'json',
+              limit: 200,
+              signal: controller.signal,
+            })
+            .catch(() => null),
+        ]);
+        if (!active || controller.signal.aborted) return;
+
+        const vItems = (venuesRes as V1CollectionResponse<V1VenueRecord> | null)
+          ?.items;
+        if (Array.isArray(vItems) && vItems.length > 0) {
+          const pts: SpatialPointFeature[] = vItems
+            .filter((v) => v.longitude !== null && v.latitude !== null)
+            .map((v) => ({
+              id: v.venue_id,
+              name: v.name,
+              countryId: 'JAM',
+              region: v.parish || 'Jamaica',
+              category: v.category || 'venue',
+              date: '2026-12-02',
+              value: v.event_listings ?? 0,
+              unit: 'listings',
+              dataKind: v.data_kind,
+              coordinates: [v.longitude!, v.latitude!],
+              notes: `Auto-verified venue record (${v.data_kind}) served live from /v1/venues.`,
+            }));
+          if (pts.length > 0) {
+            next.push({
+              id: 'jm-live-venues',
+              title: `Jamaica Auto-Verified Venues (${pts.length})`,
+              shortTitle: `Jamaica Venues (${pts.length})`,
+              countryIds: ['JAM'],
+              dataKind: 'observed',
+              isFixture: false,
+              fixtureBanner: null,
+              source: 'OpenStreetMap & ISLE GRID venue-review (auto_verified)',
+              license: 'ODbL 1.0 (© OpenStreetMap contributors)',
+              downloadPermitted: true,
+              collectionDate: '2026-12-02',
+              coverage:
+                'Jamaica (auto-verified venues; ±30 m OSM point accuracy)',
+              methodology:
+                'Evidence-checked venue records served live from /v1/venues. Auto-verified records are not human-approved for safety navigation.',
+              crs: 'EPSG:4326',
+              unit: 'listings',
+              metricLabel: 'Linked event listings',
+              dateRange: ['2026-01-01', '2026-12-31'],
+              defaultLayers: {
+                clusters: true,
+                heatmap: true,
+                hex: false,
+                choropleth: false,
+                boundaries: true,
+              },
+              points: pts,
+            });
+          }
+        }
+
+        const pItems = (
+          parkingRes as V1CollectionResponse<Record<string, unknown>> | null
+        )?.items;
+        if (Array.isArray(pItems) && pItems.length > 0) {
+          const pts: SpatialPointFeature[] = pItems
+            .filter(
+              (p) =>
+                typeof p.longitude === 'number' &&
+                typeof p.latitude === 'number',
+            )
+            .map((p, idx) => ({
+              id: String(p.parking_id ?? p.id ?? `OSM-PARK-${idx + 1}`),
+              name: String(p.name || 'OSM Parking Facility'),
+              countryId: 'JAM',
+              region: String(p.parish ?? 'Kingston & St. Andrew'),
+              category: String(p.parking_type ?? 'parking'),
+              date: '2026-12-02',
+              value: 1,
+              unit: 'facility',
+              dataKind: 'observed',
+              coordinates: [Number(p.longitude), Number(p.latitude)],
+              notes:
+                'Observed OpenStreetMap parking facility (ODbL 1.0). Capacity and fee attributes are null unless verified.',
+            }));
+          if (pts.length > 0) {
+            next.push({
+              id: 'jm-live-parking',
+              title: `Jamaica OSM Parking Facilities (${pts.length})`,
+              shortTitle: `Jamaica Parking (${pts.length})`,
+              countryIds: ['JAM'],
+              dataKind: 'observed',
+              isFixture: false,
+              fixtureBanner: null,
+              source: 'OpenStreetMap amenity=parking (Kingston study area)',
+              license: 'ODbL 1.0 (© OpenStreetMap contributors)',
+              downloadPermitted: true,
+              collectionDate: '2026-12-02',
+              coverage: 'Kingston Carnival study area (Jamaica)',
+              methodology:
+                'Observed OpenStreetMap parking polygons/points served live from /v1/parking. Capacity and occupancy remain unavailable.',
+              crs: 'EPSG:4326',
+              unit: 'facility',
+              metricLabel: 'Parking facilities (capacity null)',
+              dateRange: ['2026-01-01', '2026-12-31'],
+              defaultLayers: {
+                clusters: true,
+                heatmap: false,
+                hex: false,
+                choropleth: false,
+                boundaries: true,
+              },
+              points: pts,
+            });
+          }
+        }
+
+        setLiveDatasets(next);
+        setLiveApiStatus(next.length > 0 ? 'ready' : 'unavailable');
+      } catch {
+        if (active && !controller.signal.aborted) {
+          setLiveApiStatus('unavailable');
+        }
+      }
+    }
+
+    void loadLiveJamaicaLayers();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
+  const allDatasets = useMemo(
+    () => [...WORKBENCH_DATASETS, ...liveDatasets],
+    [liveDatasets],
+  );
+
+  const dataset = useMemo(
+    () =>
+      allDatasets.find((d) => d.id === datasetId) ??
+      getWorkbenchDataset(datasetId),
+    [allDatasets, datasetId],
+  );
 
   const boundariesGeoJson = useMemo(
     () => buildCaribbeanBoundariesGeoJson(),
@@ -149,21 +321,25 @@ export function DataWorkbench() {
     return [b[0], b[1], b[2], b[3]];
   }, [countryId]);
 
-  const handleDatasetChange = useCallback((nextId: string) => {
-    const next = getWorkbenchDataset(nextId);
-    setDatasetId(next.id);
-    setLayers(next.defaultLayers);
-    setCategory('ALL');
-    setRegion('ALL');
-    setDateFrom(next.dateRange[0]);
-    setDateTo(next.dateRange[1]);
-    setSelectedFeature(null);
-    if (next.countryIds.length === 1 && next.countryIds[0]) {
-      setCountryId(next.countryIds[0]);
-    } else if (next.countryIds.length > 1) {
-      setCountryId('ALL');
-    }
-  }, []);
+  const handleDatasetChange = useCallback(
+    (nextId: string) => {
+      const next =
+        allDatasets.find((d) => d.id === nextId) ?? getWorkbenchDataset(nextId);
+      setDatasetId(next.id);
+      setLayers(next.defaultLayers);
+      setCategory('ALL');
+      setRegion('ALL');
+      setDateFrom(next.dateRange[0]);
+      setDateTo(next.dateRange[1]);
+      setSelectedFeature(null);
+      if (next.countryIds.length === 1 && next.countryIds[0]) {
+        setCountryId(next.countryIds[0]);
+      } else if (next.countryIds.length > 1) {
+        setCountryId('ALL');
+      }
+    },
+    [allDatasets],
+  );
 
   const handleCountryChange = useCallback(
     (nextCountry: ExplorerCountryId | 'ALL') => {
@@ -401,12 +577,19 @@ export function DataWorkbench() {
                 onChange={(e) => handleDatasetChange(e.target.value)}
                 className="select-minimal w-full text-sm"
               >
-                {WORKBENCH_DATASETS.map((d) => (
+                {allDatasets.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.shortTitle} [{d.dataKind}]
                   </option>
                 ))}
               </select>
+              <span className="mt-1.5 block font-mono text-[10px] text-neutral-500">
+                {liveApiStatus === 'loading'
+                  ? 'Checking live /v1 Jamaica layers…'
+                  : liveApiStatus === 'ready'
+                    ? `${liveDatasets.length} live Jamaica API layers loaded`
+                    : 'Reference boundaries loaded · live /v1 layers unavailable'}
+              </span>
             </label>
           </div>
 
