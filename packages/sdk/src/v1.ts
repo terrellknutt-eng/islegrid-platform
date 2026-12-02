@@ -138,17 +138,24 @@ export interface V1GateAggregateRecord {
 }
 
 export interface V1CollectionResponse<T> {
+  status?: 'ok' | 'unavailable';
+  reason?: string;
+  unavailable_metrics?: string[];
   meta: V1ResponseMeta;
   items: T[];
 }
 
 export interface V1ItemResponse<T> {
+  status?: 'ok' | 'unavailable';
+  reason?: string;
   meta: V1ResponseMeta;
   item: T;
 }
 
 export interface V1GeoJsonCollection {
   type: 'FeatureCollection';
+  status?: 'ok' | 'unavailable';
+  reason?: string;
   meta: V1ResponseMeta;
   features: Array<{
     type: 'Feature';

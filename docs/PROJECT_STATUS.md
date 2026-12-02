@@ -163,8 +163,10 @@ See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff.
 - **Internal admin store & seeding (`internal.py`, `scripts/seed-development.py`):**
   - Disabled synthetic venue/dataset/release seeding in `InternalStore` outside `environment == "test"` and enforced `evaluate_record_eligibility` in `publish_release` to block publishing synthetic or placeholder-source records outside `test`.
   - Gated `scripts/seed-development.py` behind `--allow-test-seed` or `ISLEGRID_ALLOW_TEST_SEED=1`.
-- **Web workbench (`apps/web/lib/workbench/datasets.ts`, `data-workbench.tsx`):** Removed `jam-synthetic-activity` and `jam-restricted-fixture` from runtime `WORKBENCH_DATASETS`, leaving only observed `caribbean-observed-boundaries`.
-- **Reversible cleanup script (`scripts/cleanup-non-approved-data.py`):** Dry-run scan confirmed `0` synthetic runtime artifacts in `data/` and `1` stale static export (`apps/web/out`, 5.77 MB); raw evidence in `data/raw/` is untouched.
+- **Web workbench & explorer (`apps/web/lib/workbench/datasets.ts`, `data-workbench.tsx`, `apps/web/lib/explorer/config.ts`):** Removed `jam-synthetic-activity`, `jam-restricted-fixture`, and `jam-synthetic-demo-points` from runtime catalogs, leaving only observed reference data.
+- **Supabase / PostGIS RLS (`database/migrations/20261201000000_publication_eligibility.sql`):** Added additive migration enforcing `data_kind in ('observed', 'estimated')` on public datasets (`datasets_no_public_synthetic`) and tightening `published_read` RLS policies across `public.datasets` and all 13 public-readable geospatial tables to require `verification_status = 'verified'` and non-synthetic `data_kind`, keeping unverified/disputed candidates restricted to `service_role`.
+- **SDK contracts (`packages/sdk/src/v1.ts`):** Added typed `status?: 'ok' | 'unavailable'`, `reason?`, and `unavailable_metrics?` fields on `V1CollectionResponse`, `V1ItemResponse`, and `V1GeoJsonCollection`.
+- **Reversible cleanup script (`scripts/cleanup-non-approved-data.py`):** Dry-run scan confirmed `0` synthetic runtime artifacts in `data/` and `1` stale static export (`apps/web/out`, 5.77 MB); applied reversible backup to `/Users/terrellknutt/Desktop/islegrid-backup/r05-cleanup-20261202T044551Z/MANIFEST.json` (`raw_evidence_touched: false`).
 
 **Blockers & unrun checks**
 

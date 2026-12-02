@@ -36,6 +36,7 @@ describe('Caribbean country explorer configuration and mock API', () => {
     expect(jam.datasets.length).toBeGreaterThan(0);
     for (const dataset of jam.datasets) {
       expect(DATA_KINDS).toContain(dataset.dataKind);
+      expect(dataset.dataKind).not.toBe('synthetic');
       expect(dataset.crs).toBe('EPSG:4326');
     }
 

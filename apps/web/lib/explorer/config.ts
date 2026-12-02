@@ -102,22 +102,7 @@ const JAMAICA_DATASETS: CountryDataset[] = [
     summary:
       'Observed national boundary polygon used for consistent regional mapping and spatial framing.',
   },
-  {
-    id: 'jam-synthetic-demo-points',
-    title: 'Synthetic Spatial Pipeline Fixture',
-    category: 'fixtures',
-    availability: 'available',
-    dataKind: 'synthetic',
-    geometry: 'Point',
-    format: 'GeoJSON',
-    coverage: 'Deterministic test fixture (non-observed)',
-    source: 'ISLE GRID offline spatial pipeline (islegrid-synthetic)',
-    license: 'Internal test fixture',
-    crs: GEO_PROVENANCE.crs,
-    lastUpdated: REFERENCE_BOUNDARY_DATE,
-    summary:
-      'Fabricated deterministic points for pipeline and API schema validation. Never represents real venues, assets or people.',
-  },
+
   {
     id: 'jam-entertainment-venues',
     title: 'Entertainment Venues & Event Geography',
@@ -182,7 +167,7 @@ export const COUNTRY_MARKET_CONFIG: Record<
           marketStatus: 'active',
           coverageScope: 'Active pilot market — national 1:10m boundary loaded',
           coverageNotes:
-            'Jamaica is the initial active market for ISLE GRID. Observed 1:10m boundary geometry and synthetic pipeline fixtures are available now; thematic datasets are in active onboarding.',
+            'Jamaica is the initial active market for ISLE GRID. Observed 1:10m boundary geometry is available now; thematic datasets remain in human verification and onboarding.',
           lastUpdated: REFERENCE_BOUNDARY_DATE,
           datasets: JAMAICA_DATASETS,
           maps: baseMaps(name, true),
