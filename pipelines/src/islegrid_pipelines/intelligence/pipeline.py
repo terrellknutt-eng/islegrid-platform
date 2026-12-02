@@ -404,9 +404,13 @@ def run(argv: list[str] | None = None) -> int:
         ).hexdigest()[:10]
         metadata = {
             "data_kind": kind,
-            "synthetic_note": "Venues and events are invented (seeded generator) and placed inside "
-            "the real Jamaica outline; real parishes, roads, places and WorldPop estimates are "
-            "used as context. Do not interpret any figure as real.",
+            "synthetic_note": (
+                "Venues and events are invented (seeded generator) and placed inside "
+                "the real Jamaica outline; real parishes, roads, places and WorldPop estimates are "
+                "used as context. Do not interpret any figure as real."
+            )
+            if args.synthetic_demo
+            else None,
             "engine_version": INTELLIGENCE_VERSION,
             "generated_at": datetime.now(UTC).isoformat(),
             "parameters": {

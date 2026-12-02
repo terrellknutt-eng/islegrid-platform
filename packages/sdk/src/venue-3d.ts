@@ -305,7 +305,7 @@ export function validateVenueLayoutInput(
 export const VENUE_LAYOUT_CONTRACT_VERSION = '1.0' as const;
 
 export interface VenueLayoutApprovalStatusV1 {
-  status: 'approved' | 'pending' | 'rejected' | 'unverified';
+  status: 'approved' | 'auto_verified' | 'pending' | 'rejected' | 'unverified';
   operator_approved: boolean;
   approved_by?: string | null;
   approved_at?: string | null;

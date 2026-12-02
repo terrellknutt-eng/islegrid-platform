@@ -7,11 +7,25 @@ import {
   type V1CollectionResponse,
   type V1VenueRecord,
   type VenueLayoutInput,
+  type VenueLayoutResponseV1,
 } from '@islegrid/sdk';
 import { API_BASE_URL } from '@/lib/api-config';
 
 const VenueLayoutViewer = dynamic(
   () => import('./venue-layout-viewer').then((m) => m.VenueLayoutViewer),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        className="h-[440px] border border-white/12 bg-neutral-950 motion-safe:animate-pulse"
+      />
+    ),
+  },
+);
+
+const VenueExterior3DMap = dynamic(
+  () => import('./venue-exterior-3d-map').then((m) => m.VenueExterior3DMap),
   {
     ssr: false,
     loading: () => (
@@ -49,6 +63,8 @@ export function Venue3DExplorer() {
   const [verifiedLayout, setVerifiedLayout] = useState<VenueLayoutInput | null>(
     null,
   );
+  const [exteriorLayout, setExteriorLayout] =
+    useState<VenueLayoutResponseV1 | null>(null);
   const [layoutNotice, setLayoutNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -110,26 +126,38 @@ export function Venue3DExplorer() {
         );
         if (!active || controller.signal.aborted) return;
         const legacy = 'item' in res ? res : null;
+        const v1Layout = 'contract_version' in res ? res : null;
         if (
+          v1Layout &&
+          v1Layout.availability.status === 'available' &&
+          (v1Layout.local_geometry?.buildings?.length ?? 0) > 0
+        ) {
+          setExteriorLayout(v1Layout);
+          setVerifiedLayout(null);
+          setLayoutNotice(null);
+        } else if (
           legacy &&
           legacy.status !== 'unavailable' &&
           isVenueLayoutInput(legacy.item)
         ) {
           setVerifiedLayout(legacy.item);
+          setExteriorLayout(null);
           setLayoutNotice(null);
         } else {
           setVerifiedLayout(null);
+          setExteriorLayout(null);
           const note =
-            ('availability' in res ? res.availability.reason : undefined) ??
+            v1Layout?.availability.reason ??
             legacy?.reason ??
             (typeof legacy?.item?.note === 'string'
               ? legacy.item.note
-              : 'No operator-approved 3D floorplan geometry is published for this venue yet.');
+              : 'No 3D exterior or operator-approved interior plan is published for this venue yet.');
           setLayoutNotice(note);
         }
       } catch (err) {
         if (!active || controller.signal.aborted) return;
         setVerifiedLayout(null);
+        setExteriorLayout(null);
         setLayoutNotice(
           err instanceof Error
             ? err.message
@@ -167,6 +195,7 @@ export function Venue3DExplorer() {
   const handleSelectVenue = (id: string) => {
     setLayoutLoading(true);
     setVerifiedLayout(null);
+    setExteriorLayout(null);
     setLayoutNotice(null);
     setSelectedVenueId(id);
     const url = new URL(window.location.href);
@@ -285,9 +314,20 @@ export function Venue3DExplorer() {
                           : 'text-neutral-400 hover:text-neutral-200'
                       }`}
                     >
-                      <p className="text-sm font-medium">{venue.name}</p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-medium">{venue.name}</p>
+                        {venue.has_3d_exterior && (
+                          <span className="shrink-0 border border-white/40 px-1.5 py-0.5 font-mono text-[9px] uppercase text-white">
+                            3D Ext
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-0.5 font-mono text-[11px] text-neutral-500">
-                        {venue.parish} · {venue.category} · {venue.data_kind}
+                        {venue.parish} · {venue.category} ·{' '}
+                        {venue.verification_label ?? venue.data_kind}
+                        {typeof venue.verification_confidence === 'number'
+                          ? ` (${Math.round(venue.verification_confidence * 100)}%)`
+                          : ''}
                       </p>
                     </button>
                   </li>
@@ -309,6 +349,11 @@ export function Venue3DExplorer() {
                 {selectedVenue?.name ?? selectedVenueId}…
               </p>
             </div>
+          ) : exteriorLayout ? (
+            <VenueExterior3DMap
+              layout={exteriorLayout}
+              venueName={selectedVenue?.name ?? selectedVenueId ?? 'Venue'}
+            />
           ) : verifiedLayout ? (
             <VenueLayoutViewer
               venue={verifiedLayout}

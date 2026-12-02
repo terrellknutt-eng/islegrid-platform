@@ -35,7 +35,9 @@ from islegrid_api.config import Settings
 from islegrid_api.eligibility import evaluate_record_eligibility
 
 DataKind = Literal["observed", "estimated", "synthetic"]
-VerificationStatus = Literal["pending", "approved", "rejected", "duplicate"]
+VerificationStatus = Literal[
+    "pending", "auto_verified", "approved", "needs_human_review", "rejected", "duplicate"
+]
 MarketStatus = Literal["active", "coming_soon"]
 
 MAX_UPLOAD_CHARS = 512_000
@@ -832,7 +834,9 @@ def create_internal_router(settings: Settings) -> APIRouter:
             venues = list(store.venues.values())
         counts_by_status: dict[VerificationStatus, int] = {
             "approved": 0,
+            "auto_verified": 0,
             "pending": 0,
+            "needs_human_review": 0,
             "rejected": 0,
             "duplicate": 0,
         }
@@ -915,7 +919,7 @@ def create_internal_router(settings: Settings) -> APIRouter:
                 v
                 for v in store.venues.values()
                 if v.country_id == payload.country_id.upper()
-                and v.verification_status == "approved"
+                and v.verification_status in ("approved", "auto_verified")
             ]
             if not approved:
                 raise HTTPException(

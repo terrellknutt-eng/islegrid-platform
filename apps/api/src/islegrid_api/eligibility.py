@@ -1,9 +1,15 @@
-"""Shared server-side real-data publication eligibility policy (Phase 18R / R05).
+"""Shared server-side real-data publication eligibility policy (Revision 03).
 
 Every public and partner API endpoint, export, cache, and SDK feed MUST pass
 records and run artifacts through this module so synthetic, demo, mock, unknown,
-unverified, rejected, or quarantined data can never leak out of restricted
-review or isolated test paths.
+unverified, conflict (`needs_human_review`), rejected, or quarantined data can
+never leak out of restricted review or isolated test paths.
+
+Per docs/DATA_POLICY.md (Revision 03):
+- Both `approved` (human) and `auto_verified` (automated, evidence-scored >= 0.7,
+  source-backed) records are eligible for operational/development publication.
+- `auto_verified` records MUST be labeled "automatically verified (source-backed)",
+  never "human-approved".
 """
 
 import os
@@ -15,9 +21,19 @@ from pydantic import BaseModel
 
 EligibleDataKind = Literal["observed", "estimated"]
 ALLOWED_PUBLIC_DATA_KINDS: frozenset[str] = frozenset({"observed", "estimated"})
+ALLOWED_VERIFICATION_STATUSES: frozenset[str] = frozenset({"approved", "auto_verified", "verified"})
 BLOCKED_DATA_KINDS: frozenset[str] = frozenset({"synthetic", "demo", "mock", "unknown", ""})
 BLOCKED_VERIFICATION_STATUSES: frozenset[str] = frozenset(
-    {"pending", "candidate", "rejected", "quarantined", "duplicate", "unverified"}
+    {
+        "pending",
+        "candidate",
+        "needs_human_review",
+        "rejected",
+        "quarantined",
+        "duplicate",
+        "unverified",
+        "disputed",
+    }
 )
 FORBIDDEN_SOURCE_MARKERS: tuple[str, ...] = (
     "example.org",
@@ -51,6 +67,20 @@ def resolve_data_root(repo_root: Path | None = None, configured_data_dir: Path |
     return (root / "data").resolve()
 
 
+def resolve_latest_dir(base: Path) -> tuple[Path, str] | None:
+    """Resolve `<base>/LATEST` dynamically so refreshed pipeline outputs invalidate caches."""
+    latest_file = base / "LATEST"
+    if latest_file.is_file():
+        run_id = latest_file.read_text(encoding="utf-8").strip()
+        if run_id and (base / run_id).is_dir():
+            return base / run_id, run_id
+    if base.is_dir():
+        subdirs = sorted((p for p in base.iterdir() if p.is_dir()), reverse=True)
+        if subdirs:
+            return subdirs[0], subdirs[0].name
+    return None
+
+
 def _contains_forbidden_marker(text: str | None) -> str | None:
     if not text:
         return None
@@ -81,12 +111,17 @@ def evaluate_record_eligibility(
         reasons.append(f"disallowed_data_kind:{raw_kind or 'missing'}")
 
     raw_status = str(
-        record.get("verification_status") or record.get("approval_status") or ""
+        record.get("verification_status")
+        or record.get("review_status")
+        or record.get("approval_status")
+        or ""
     ).strip().lower()
     if raw_status and raw_status in BLOCKED_VERIFICATION_STATUSES:
         reasons.append(f"unapproved_status:{raw_status}")
 
-    source = str(record.get("source") or record.get("source_url") or "").strip()
+    source = str(
+        record.get("source") or record.get("source_url") or record.get("source_refs") or ""
+    ).strip()
     lic = str(record.get("license") or record.get("licence") or "").strip()
     for field_name, val in (("source", source), ("license", lic)):
         marker = _contains_forbidden_marker(val)
@@ -138,15 +173,18 @@ def filter_eligible_records(
 
 
 def is_eligible_run_analysis(analysis: Mapping[str, Any]) -> EligibilityDecision:
-    """Validate that an analytical pipeline run's `analysis.json` is approved real/real-derived."""
+    """Validate that an analytical pipeline run's `analysis.json` is real/real-derived."""
     reasons: list[str] = []
     raw_kind = str(analysis.get("data_kind") or "").strip().lower()
     if raw_kind not in ALLOWED_PUBLIC_DATA_KINDS:
         reasons.append(f"disallowed_run_data_kind:{raw_kind or 'missing'}")
     if analysis.get("synthetic") is True:
         reasons.append("synthetic_run_blocked")
-    if analysis.get("synthetic_note"):
+    if raw_kind == "synthetic" and analysis.get("synthetic_note"):
         reasons.append("synthetic_note_present")
+    summary = analysis.get("summary")
+    if isinstance(summary, Mapping) and summary.get("venues") == 0:
+        reasons.append("zero_verified_venues")
     if raw_kind == "estimated":
         if not analysis.get("units") or not analysis.get("parameters"):
             reasons.append("estimate_missing_units_or_parameters")

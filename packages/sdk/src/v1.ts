@@ -92,8 +92,14 @@ export interface V1VenueRecord {
   category: string;
   longitude: number | null;
   latitude: number | null;
-  event_listings: number;
+  event_listings: number | null;
   data_kind: DataKind;
+  verification_status?: string | null;
+  verification_label?: string | null;
+  verification_confidence?: number | null;
+  source_refs?: string | null;
+  coordinate_accuracy_m?: number | null;
+  has_3d_exterior?: boolean;
 }
 
 export interface V1EventRecord {

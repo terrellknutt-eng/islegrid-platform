@@ -215,7 +215,7 @@ def _write_minimal_run(tmp_path: Path) -> tuple[Path, str]:
         "SYN-E2,SYN-V002,Test Event 2,2025-09-10T21:00:00-05:00,0\n",
         encoding="utf-8",
     )
-    (run_dir / "synthetic_events.csv").write_text(
+    (run_dir / "events.csv").write_text(
         "event_id,venue_ref,name,starts_at,genres,price_min,currency\n"
         "SYN-E1,SYN-V001,Test Event 1,2025-04-12T20:00:00-05:00,reggae;dancehall,3500,JMD\n"
         "SYN-E2,SYN-V001,Test Event 2,2025-08-15T21:00:00-05:00,reggae,4000,JMD\n"

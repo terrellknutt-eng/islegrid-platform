@@ -21,6 +21,8 @@ from islegrid_api.eligibility import (
     build_typed_unavailable_payload,
     evaluate_record_eligibility,
     filter_eligible_records,
+    resolve_data_root,
+    resolve_latest_dir,
 )
 from islegrid_api.festivals import build_festival_payload, resolve_festival_run_dir
 from islegrid_api.intelligence import build_entertainment_payload, resolve_intelligence_run_dir
@@ -34,8 +36,8 @@ DataKind = Literal["observed", "estimated", "synthetic"]
 ResponseFormat = Literal["json", "geojson"]
 
 API_VERSION = "v1"
-CATALOG_VERSION = "2026.12.01-r05"
-CATALOG_UPDATED_AT = "2026-12-01T22:55:00Z"
+CATALOG_VERSION = "2026.12.02-rev03"
+CATALOG_UPDATED_AT = "2026-12-02T08:30:00Z"
 
 
 class V1ResponseMeta(BaseModel):
@@ -63,7 +65,7 @@ class V1ItemResponse(BaseModel):
 
 
 class VenueLayoutApprovalStatusV1(BaseModel):
-    status: Literal["approved", "pending", "rejected", "unverified"]
+    status: Literal["approved", "auto_verified", "pending", "rejected", "unverified"]
     operator_approved: bool
     approved_by: str | None = None
     approved_at: str | None = None
@@ -464,6 +466,45 @@ def _safe_load_festival_payload() -> Any | None:
     return payload
 
 
+def _load_verified_venues() -> tuple[list[dict[str, Any]], str, str] | None:
+    """Load latest human-approved + auto_verified venues from venue-review/LATEST."""
+    data_root = resolve_data_root()
+    resolved = resolve_latest_dir(data_root / "processed" / "observed" / "jm" / "venue-review")
+    if resolved is None:
+        return None
+    run_dir, run_id = resolved
+    geojson_path = run_dir / "verified_venues.geojson"
+    if not geojson_path.is_file():
+        return None
+    try:
+        raw = json.loads(geojson_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    features = raw.get("features") or []
+    return features, run_id, run_id
+
+
+def _load_venue_exteriors_3d() -> tuple[dict[str, Any], list[dict[str, Any]], str] | None:
+    """Load latest 3D exterior footprints & manifest from venue-exteriors-3d/LATEST."""
+    data_root = resolve_data_root()
+    resolved = resolve_latest_dir(
+        data_root / "processed" / "observed" / "jm" / "venue-exteriors-3d"
+    )
+    if resolved is None:
+        return None
+    run_dir, run_id = resolved
+    manifest_path = run_dir / "manifest.json"
+    buildings_path = run_dir / "buildings_3d.geojson"
+    if not manifest_path.is_file() or not buildings_path.is_file():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        buildings = json.loads(buildings_path.read_text(encoding="utf-8")).get("features") or []
+    except (OSError, json.JSONDecodeError):
+        return None
+    return manifest, buildings, run_id
+
+
 def _catalog_with_served_labels() -> list[dict[str, Any]]:
     """Return only eligible real/real-derived catalog entries."""
     eligible_rows = filter_eligible_records(
@@ -605,16 +646,31 @@ def create_v1_router(settings: Settings) -> APIRouter:
         iso = _normalize_country(country)
         parsed_bbox = _parse_bbox(bbox, req_id)
 
+        verified = _load_verified_venues()
         intel = _safe_load_intelligence_payload()
-        if intel is None:
+        exteriors = _load_venue_exteriors_3d()
+        exterior_ids = (
+            {str(s.get("venue_id")) for s in exteriors[0].get("sites", [])}
+            if exteriors is not None
+            else set()
+        )
+        intel_by_id: dict[str, dict[str, Any]] = {}
+        if intel is not None:
+            for feat in intel.layers["venues"]["features"]:
+                p = dict(feat.get("properties") or {})
+                vid = str(p.get("venue_id") or "")
+                if vid:
+                    intel_by_id[vid] = p
+
+        if verified is None and intel is None:
             payload = build_typed_unavailable_payload(
                 api_version=API_VERSION,
                 dataset_version=CATALOG_VERSION,
                 last_updated=CATALOG_UPDATED_AT,
-                reason="No human-approved real venue records are published yet.",
+                reason="No verified real venue records are published yet.",
                 required_evidence=(
-                    "Complete human verification in review_decisions.csv and rebuild "
-                    "approved venue intelligence outputs."
+                    "Run `uv run islegrid-venues review --country JM --check-urls` to "
+                    "generate verified_venues.geojson."
                 ),
                 source="ISLE GRID Venue Repository",
                 license_text="ODbL 1.0 (OpenStreetMap-derived venues)",
@@ -629,30 +685,51 @@ def create_v1_router(settings: Settings) -> APIRouter:
                 cache_control="no-store",
             )
 
-        features = intel.layers["venues"]["features"]
-        data_kind: DataKind = intel.data_kind
-        dataset_ver = intel.run_id
-        updated = intel.generated_at
+        if verified is not None:
+            features, dataset_ver, updated = verified
+            data_kind: DataKind = "observed"
+        else:
+            assert intel is not None
+            features = intel.layers["venues"]["features"]
+            data_kind = intel.data_kind
+            dataset_ver = intel.run_id
+            updated = intel.generated_at
 
         rows: list[dict[str, Any]] = []
         if not iso or iso == "JM":
             for feat in features:
                 props = dict(feat.get("properties") or {})
                 coords = (feat.get("geometry") or {}).get("coordinates") or [None, None]
-                lon, lat = coords[0], coords[1]
+                lon = props.get("longitude", coords[0])
+                lat = props.get("latitude", coords[1])
+                vid = str(props.get("candidate_id") or props.get("venue_id") or "")
+                intel_props = intel_by_id.get(vid, {})
+                ver_status = str(
+                    props.get("review_status") or props.get("verification_status") or "auto_verified"
+                )
                 candidate = {
-                    "venue_id": props.get("venue_id", ""),
+                    "venue_id": vid,
                     "name": props.get("name", ""),
                     "country_iso": "JM",
-                    "parish": props.get("parish", ""),
-                    "community": props.get("community"),
+                    "parish": intel_props.get("parish") or props.get("parish") or "Jamaica",
+                    "community": intel_props.get("community") or props.get("community"),
                     "category": props.get("category", ""),
                     "longitude": lon,
                     "latitude": lat,
-                    "event_listings": props.get("event_listings"),
+                    "event_listings": intel_props.get("event_listings"),
                     "data_kind": props.get("data_kind", data_kind),
-                    "verification_status": props.get("verification_status", "approved"),
-                    "source": props.get("source", "ISLE GRID Venue Repository"),
+                    "verification_status": ver_status,
+                    "verification_label": props.get(
+                        "verification_label",
+                        "automatically verified (source-backed)"
+                        if ver_status == "auto_verified"
+                        else "human-approved",
+                    ),
+                    "verification_confidence": props.get("verification_confidence"),
+                    "source_refs": props.get("source_refs"),
+                    "coordinate_accuracy_m": props.get("coordinate_accuracy_m"),
+                    "has_3d_exterior": vid in exterior_ids,
+                    "source": props.get("source") or props.get("source_refs") or "ISLE GRID Venue Repository",
                 }
                 if not evaluate_record_eligibility(candidate, require_coordinates=True).eligible:
                     continue
@@ -664,13 +741,21 @@ def create_v1_router(settings: Settings) -> APIRouter:
                     continue
                 rows.append(candidate)
 
+        rows.sort(
+            key=lambda r: (
+                not bool(r.get("has_3d_exterior")),
+                -(float(r.get("verification_confidence") or 0.0)),
+                str(r.get("name") or ""),
+            )
+        )
+
         page, total, has_more = _paginate(rows, limit, offset)
         meta = V1ResponseMeta(
             dataset_version=dataset_ver,
             last_updated=updated,
             data_kind=data_kind,
             license="ODbL 1.0 (OpenStreetMap-derived venues)",
-            source="ISLE GRID Venue Repository & Intelligence Pipeline",
+            source="ISLE GRID Venue Repository (auto_verified & approved source-backed records)",
             total=total,
             limit=limit,
             offset=offset,
@@ -701,25 +786,35 @@ def create_v1_router(settings: Settings) -> APIRouter:
         _client: Annotated[ApiClientPrincipal, Depends(require_scope("venues:read"))],
     ) -> Response:
         req_id = getattr(request.state, "request_id", "unknown")
-        intel = _safe_load_intelligence_payload()
-        features = intel.layers["venues"]["features"] if intel else []
+        verified = _load_verified_venues()
+        exteriors = _load_venue_exteriors_3d()
+        exterior_ids = (
+            {str(s.get("venue_id")) for s in exteriors[0].get("sites", [])}
+            if exteriors is not None
+            else set()
+        )
+        features = verified[0] if verified else []
         for feat in features:
             props = dict(feat.get("properties") or {})
-            if str(props.get("venue_id")) == venue_id:
+            vid = str(props.get("candidate_id") or props.get("venue_id") or "")
+            if vid == venue_id:
                 coords = (feat.get("geometry") or {}).get("coordinates") or [None, None]
                 item = {
                     **props,
+                    "venue_id": vid,
                     "country_iso": "JM",
-                    "longitude": coords[0],
-                    "latitude": coords[1],
-                    "data_kind": props.get("data_kind", intel.data_kind if intel else "unknown"),
+                    "longitude": props.get("longitude", coords[0]),
+                    "latitude": props.get("latitude", coords[1]),
+                    "data_kind": props.get("data_kind", "observed"),
+                    "verification_status": props.get("review_status", "auto_verified"),
+                    "has_3d_exterior": vid in exterior_ids,
                 }
                 if not evaluate_record_eligibility(item, require_coordinates=True).eligible:
                     break
                 meta = V1ResponseMeta(
-                    dataset_version=intel.run_id if intel else CATALOG_VERSION,
-                    last_updated=intel.generated_at if intel else CATALOG_UPDATED_AT,
-                    data_kind=intel.data_kind if intel else "observed",
+                    dataset_version=verified[1] if verified else CATALOG_VERSION,
+                    last_updated=verified[2] if verified else CATALOG_UPDATED_AT,
+                    data_kind="observed",
                     license="ODbL 1.0 (OpenStreetMap-derived venues)",
                     source="ISLE GRID Venue Repository",
                     total=1,
@@ -736,31 +831,120 @@ def create_v1_router(settings: Settings) -> APIRouter:
         raise v1_http_error(
             status_code=status.HTTP_404_NOT_FOUND,
             code="venue_not_found",
-            message=f"Approved real venue '{venue_id}' was not found.",
+            message=f"Verified real venue '{venue_id}' was not found.",
             request_id=req_id,
         )
 
     @router.get(
         "/venues/{venue_id}/layout",
         response_model=VenueLayoutResponseV1,
-        summary="Get versioned approved venue layout (2D/3D)",
+        summary="Get versioned verified venue exterior/layout (2D/3D)",
     )
     def get_venue_layout(
         venue_id: str,
         request: Request,
-        _response: Response,
+        response: Response,
         _client: Annotated[ApiClientPrincipal, Depends(require_scope("venues:read"))],
         event_id: Annotated[str | None, Query(description="Optional event-specific layout revision")] = None,
         layout_version: Annotated[str | None, Query(description="Optional pinned layout version")] = None,
     ) -> Response:
-        """Never serve fictional or unapproved 3D layouts on public/partner endpoints."""
-        _ = (event_id, layout_version)
+        """Serve verified 3D exterior footprints with disclosed estimated heights; never serve fictional layouts."""
         req_id = getattr(request.state, "request_id", "unknown")
+        exteriors = _load_venue_exteriors_3d()
+        if exteriors is not None:
+            manifest, all_buildings, run_id = exteriors
+            site = next(
+                (s for s in manifest.get("sites", []) if str(s.get("venue_id")) == venue_id),
+                None,
+            )
+            if site is not None:
+                site_buildings = [
+                    b
+                    for b in all_buildings
+                    if str((b.get("properties") or {}).get("site_venue_id")) == venue_id
+                ]
+                anchor = site.get("anchor_wgs84") or [None, None]
+                origin = site.get("local_origin") or [0.0, 0.0]
+                payload = VenueLayoutResponseV1(
+                    contract_version="1.0",
+                    venue_id=venue_id,
+                    event_id=event_id,
+                    event_revision=None,
+                    layout_version=layout_version or run_id,
+                    approval_status=VenueLayoutApprovalStatusV1(
+                        status="auto_verified",
+                        operator_approved=False,
+                        approved_by=None,
+                        approved_at=None,
+                        plan_reference=site.get("source_refs"),
+                        safety_note=(
+                            "Exterior 3D context built from observed OpenStreetMap footprints "
+                            "with heights estimated by building type (illustrative only). "
+                            "Interiors, gates, emergency exits, capacities, and live crowds "
+                            "are unavailable — never use for safety-critical navigation."
+                        ),
+                    ),
+                    geo_anchor=VenueLayoutGeoAnchorV1(
+                        crs="EPSG:4326",
+                        longitude=float(anchor[0]),
+                        latitude=float(anchor[1]),
+                        country_iso="JM",
+                    ),
+                    local_geometry=VenueLayoutLocalGeometryV1(
+                        units="meters",
+                        origin=(float(origin[0]), float(origin[1])),
+                        buildings=site_buildings,
+                        zones=[],
+                    ),
+                    approved_assets=[],
+                    facilities=[],
+                    paths=[],
+                    permissions=VenueLayoutPermissionsV1(
+                        visibility="public",
+                        allow_embed=True,
+                        allow_download=True,
+                        safety_navigation_permitted=False,
+                    ),
+                    attribution=VenueLayoutAttributionV1(
+                        source="OpenStreetMap building footprints & ISLE GRID venue-exteriors-3d",
+                        source_url="https://www.openstreetmap.org/copyright",
+                        license=str(manifest.get("licence", "ODbL 1.0 (© OpenStreetMap contributors)")),
+                        data_kind="estimated",
+                    ),
+                    last_verified_at=run_id,
+                    verified_by=str(site.get("verification_label", "automatically verified (source-backed)")),
+                    availability=VenueLayoutAvailabilityV1(
+                        status="available",
+                        reason=(
+                            "Exterior 3D footprints available (observed OSM geometry with "
+                            "disclosed estimated building heights); interior layouts and "
+                            "safety-critical facilities remain unavailable."
+                        ),
+                        required_evidence=list(site.get("unavailable") or []),
+                    ),
+                    meta=V1ResponseMeta(
+                        dataset_version=run_id,
+                        last_updated=run_id,
+                        data_kind="estimated",
+                        license=str(manifest.get("licence", "ODbL 1.0")),
+                        source="OpenStreetMap footprints & ISLE GRID venue-exteriors-3d",
+                        total=len(site_buildings),
+                        limit=len(site_buildings) or 1,
+                        offset=0,
+                        has_more=False,
+                    ),
+                ).model_dump()
+                return _cached_json_response(
+                    request=request,
+                    response=response,
+                    payload=payload,
+                    cache_control="public, max-age=120",
+                )
         raise v1_http_error(
             status_code=status.HTTP_404_NOT_FOUND,
             code="venue_layout_not_available",
             message=(
-                f"No verified, operator-approved layout exists for venue '{venue_id}'. "
+                f"No verified layout or 3D exterior exists for venue '{venue_id}'. "
                 "Fictional demonstration layouts are excluded from operational API endpoints."
             ),
             request_id=req_id,
