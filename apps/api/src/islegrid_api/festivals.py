@@ -9,6 +9,7 @@ and methodology without recreating geographic calculations in the frontend.
 
 import csv
 import json
+import re
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -544,6 +545,31 @@ def create_festivals_router() -> APIRouter:
             year=year,
             season=season,
         )
+
+    @router.get("/{festival_id}/projection")
+    def get_festival_projection(festival_id: str) -> dict[str, Any]:
+        """Labeled ESTIMATED calendar projection (never sourced records, never attendance)."""
+        if not re.fullmatch(r"[a-z0-9-]{1,80}", festival_id):
+            raise HTTPException(status_code=404, detail="Projection not found")
+        base = resolve_data_root() / "processed" / "estimated"
+        for fest_root in sorted(base.glob("*/festivals")):
+            proj_dir = fest_root / f"{festival_id}-projection"
+            latest = proj_dir / "LATEST"
+            if not latest.is_file():
+                continue
+            run_dir = proj_dir / latest.read_text(encoding="utf-8").strip()
+            summary_path = run_dir / "projection.json"
+            if not summary_path.is_file():
+                continue
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            if summary.get("data_kind") != "estimated" or summary.get("status") != "projection":
+                break
+            return {
+                **summary,
+                "projected_events": _read_csv(run_dir / "projected_events.csv"),
+                "confirmed_events": _read_csv(run_dir / "confirmed_events.csv"),
+            }
+        raise HTTPException(status_code=404, detail="Projection not found")
 
     @router.get("/{festival_id}/download/{filename}")
     def download_festival_artifact(festival_id: str, filename: str) -> FileResponse:

@@ -722,7 +722,9 @@ def create_v1_router(settings: Settings) -> APIRouter:
                 vid = str(props.get("candidate_id") or props.get("venue_id") or "")
                 intel_props = intel_by_id.get(vid, {})
                 ver_status = str(
-                    props.get("review_status") or props.get("verification_status") or "auto_verified"
+                    props.get("review_status")
+                    or props.get("verification_status")
+                    or "auto_verified"
                 )
                 candidate = {
                     "venue_id": vid,
@@ -746,7 +748,9 @@ def create_v1_router(settings: Settings) -> APIRouter:
                     "source_refs": props.get("source_refs"),
                     "coordinate_accuracy_m": props.get("coordinate_accuracy_m"),
                     "has_3d_exterior": vid in exterior_ids,
-                    "source": props.get("source") or props.get("source_refs") or "ISLE GRID Venue Repository",
+                    "source": props.get("source")
+                    or props.get("source_refs")
+                    or "ISLE GRID Venue Repository",
                 }
                 if not evaluate_record_eligibility(candidate, require_coordinates=True).eligible:
                     continue
@@ -788,7 +792,11 @@ def create_v1_router(settings: Settings) -> APIRouter:
             if format == "geojson"
             else {"meta": meta, "items": page}
         )
-        scope_tag = f"private:tenant={_client.client_id}:role={_client.role}" if _client.authenticated else "public"
+        scope_tag = (
+            f"private:tenant={_client.client_id}:role={_client.role}"
+            if _client.authenticated
+            else "public"
+        )
         return _cached_json_response(
             request=request,
             response=response,
@@ -866,8 +874,12 @@ def create_v1_router(settings: Settings) -> APIRouter:
         request: Request,
         response: Response,
         _client: Annotated[ApiClientPrincipal, Depends(require_scope("venues:read"))],
-        event_id: Annotated[str | None, Query(description="Optional event-specific layout revision")] = None,
-        layout_version: Annotated[str | None, Query(description="Optional pinned layout version")] = None,
+        event_id: Annotated[
+            str | None, Query(description="Optional event-specific layout revision")
+        ] = None,
+        layout_version: Annotated[
+            str | None, Query(description="Optional pinned layout version")
+        ] = None,
     ) -> Response:
         """Serve verified 3D exterior footprints with disclosed estimated heights; never serve fictional layouts."""
         req_id = getattr(request.state, "request_id", "unknown")
@@ -929,11 +941,15 @@ def create_v1_router(settings: Settings) -> APIRouter:
                     attribution=VenueLayoutAttributionV1(
                         source="OpenStreetMap building footprints & ISLE GRID venue-exteriors-3d",
                         source_url="https://www.openstreetmap.org/copyright",
-                        license=str(manifest.get("licence", "ODbL 1.0 (© OpenStreetMap contributors)")),
+                        license=str(
+                            manifest.get("licence", "ODbL 1.0 (© OpenStreetMap contributors)")
+                        ),
                         data_kind="estimated",
                     ),
                     last_verified_at=run_id,
-                    verified_by=str(site.get("verification_label", "automatically verified (source-backed)")),
+                    verified_by=str(
+                        site.get("verification_label", "automatically verified (source-backed)")
+                    ),
                     availability=VenueLayoutAvailabilityV1(
                         status="available",
                         reason=(
@@ -955,7 +971,11 @@ def create_v1_router(settings: Settings) -> APIRouter:
                         has_more=False,
                     ),
                 ).model_dump()
-                scope_tag = f"private:tenant={_client.client_id}:role={_client.role}" if _client.authenticated else "public"
+                scope_tag = (
+                    f"private:tenant={_client.client_id}:role={_client.role}"
+                    if _client.authenticated
+                    else "public"
+                )
                 return _cached_json_response(
                     request=request,
                     response=response,
@@ -1249,8 +1269,14 @@ def create_v1_router(settings: Settings) -> APIRouter:
         parsed_bbox = _parse_bbox(bbox, req_id)
 
         festival = _safe_load_festival_payload()
+        # The festival run stores OSM parking inside the shared infrastructure layer.
+        infrastructure = (festival.layers.get("infrastructure") or {}) if festival else {}
         parking_features = (
-            list(festival.layers.get("parking", {}).get("features", []))
+            [
+                f
+                for f in infrastructure.get("features", [])
+                if (f.get("properties") or {}).get("group") == "parking"
+            ]
             if festival and (not iso or iso == "JM")
             else []
         )

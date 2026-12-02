@@ -46,7 +46,7 @@ def test_repository_festival_config_and_records_are_sourced() -> None:
     events = core.read_events(folder / "events.csv")
     assert events["source_url"].str.startswith("https://").all()
     closures = core.read_sourced(folder / "closures.csv", ("closure_id", "street_name"))
-    assert len(closures) == 6
+    assert len(closures) == 17  # JCF advisory segments (2026-12-02 update)
     routes = core.read_sourced(folder / "routes.csv", ("route_id",))
     assert routes.empty  # no verified turn-by-turn route was published
 
@@ -182,3 +182,28 @@ def test_scheduling_overlap_and_no_attendance_fields() -> None:
     utilization = core.utilization(events)
     assert set(utilization.columns) == {"venue_name", "year", "listed_events"}
     assert core.h3_density(events, 9)["events"].sum() == 2  # unmapped events are not placed
+
+
+def test_projection_shifts_dates_and_labels_estimates() -> None:
+    from datetime import date
+
+    import pandas as pd
+    from islegrid_pipelines.festivals.projection import project, series_key
+
+    base = pd.DataFrame(
+        [
+            {
+                "event_id": "JC26-FETE",
+                "starts_at": "2026-04-11T18:00:00-05:00",
+                "ends_at": "",
+                "price_min": "50",
+                "currency": "USD",
+            }
+        ]
+    )
+    out = project(base, date(2026, 4, 12), date(2027, 4, 4))
+    row = out.iloc[0]
+    assert row["starts_at"].startswith("2027-04-03T18:00")
+    assert row["status"] == "projected" and row["data_kind"] == "estimated"
+    assert row["event_id"] == "PROJ-FETE" and row["based_on_event_id"] == "JC26-FETE"
+    assert series_key("JC27-ROADMARCH") == "ROADMARCH"

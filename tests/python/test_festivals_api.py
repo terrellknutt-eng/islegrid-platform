@@ -138,3 +138,26 @@ def test_festival_intelligence_api_and_season_filters(tmp_path: Path) -> None:
             api.get("/intelligence/festivals/jamaica-carnival-2026/download/bad.csv").status_code
             == 404
         )
+
+
+def test_projection_endpoint_serves_labeled_estimate(tmp_path) -> None:
+    import json
+    from unittest.mock import patch
+
+    from fastapi.testclient import TestClient
+    from islegrid_api.config import Settings
+    from islegrid_api.main import create_app
+
+    run = tmp_path / "processed/estimated/jm/festivals/fest-2027-projection/20270101T000000Z"
+    run.mkdir(parents=True)
+    (run.parent / "LATEST").write_text(run.name)
+    (run / "projection.json").write_text(
+        json.dumps({"data_kind": "estimated", "status": "projection", "projected_events": 1})
+    )
+    (run / "projected_events.csv").write_text("event_id,status\nPROJ-A,projected\n")
+    api = TestClient(create_app(Settings(_env_file=None, environment="test")))
+    with patch("islegrid_api.festivals.resolve_data_root", return_value=tmp_path):
+        body = api.get("/intelligence/festivals/fest-2027/projection").json()
+        assert body["data_kind"] == "estimated" and body["status"] == "projection"
+        assert body["projected_events"][0]["status"] == "projected"
+        assert api.get("/intelligence/festivals/nope/projection").status_code == 404

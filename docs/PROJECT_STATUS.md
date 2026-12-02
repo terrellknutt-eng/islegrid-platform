@@ -227,3 +227,22 @@ See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff.
   3. Update the API eligibility gate to accept `auto_verified`.
   4. Fix the stale API test.
   5. `islegrid-venues load` (PostGIS) still loads human-approved records only; extend it once Docker or Supabase is running.
+
+## Backend: Carnival evidence, 2027 projection and foot-traffic import path (2026-12-02, Claude)
+
+- **Carnival 2026:**
+  - **Events:** 50 sourced events, 20 mapped and 43 with listed prices.
+  - **Closures:** 17 JCF closure segments with time windows. They are historical (12 Apr 2026), not routes, and no route geometry exists.
+  - **Run:** `20261202T124925Z`, served by `/intelligence/festivals/jamaica-carnival-2026` and `/v1/events`.
+- **Carnival 2027:**
+  - **Confirmed:** Road March on 4 Apr 2027.
+  - **Projection:** 49 projected events (estimated), peak 3 Apr 2027. It is served by the new endpoint `/intelligence/festivals/jamaica-carnival-2027/projection`.
+  - **Refresh:** `npm run festival:project-2027`.
+- **Parking fix:** `/v1/parking` read a layer that does not exist, so it returned 0. It now returns the 211 OSM parking features.
+- **Foot traffic:** still unavailable, because no real counts exist. A validated import path is in place: `npm run mobility:validate`.
+- **Details:** schemas, the screen audit, blockers and commands are in [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md).
+- **Tests:** 111 Python tests pass.
+- **PostGIS:** loaded into local Supabase with `npm run db:load-operational`: 340 venues, 39 events and 380 parking areas. The load is idempotent and limited to loopback databases. Ticket prices and the 11 events without a published end time were not loaded.
+  - **Visibility:** the `anon` role sees nothing until the dataset is published.
+  - **Schema drift:** the local database also has two migrations from another branch; see [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) §8.
+- **Next:** switch `/v1/venues`, `/v1/events` and `/v1/parking` to read from PostGIS (Codex), and add base-map overview layers.
