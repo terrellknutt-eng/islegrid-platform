@@ -183,6 +183,13 @@ See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff.
   - `/data`, `/intelligence`, `/carnival`, `/simulation`: Adopted unified `AppHeader`, active `FilterChipsBar` + unified reset, `Source & license` provenance `SideDrawer`, paginated `AttributeTable`, and chart group `SubTabs` on `/simulation`.
 - **Checks:** `npm run format`, `npm run check` (ESLint 0 warnings, strict TypeScript, Vitest, Prettier), and `npm run build` (Next.js static build across all 11 routes) passed. Desktop (`1440×900`), mobile (`390×844` including mobile drawer open/close via `Escape`), and keyboard flows were verified in the browser. No deployment performed.
 
+## Isometric 3D Venue Mapping Experience (2026-12-02)
+
+- **Component (`apps/web/components/venues/isometric-venue-map.tsx`) & Route (`/venues/3d`):**
+  - Built a commercial-grade, embeddable isometric 3D architectural venue map powered by MapLibre GL JS (`pitch: 56°`, `bearing: -32°`, narrow telephoto `26°` vertical FOV) consuming Claude Code's real `venue-exteriors-3d` OpenStreetMap footprints (`GET /v1/venues` and `GET /v1/venues/{venue_id}/layout`) and opportunistic `/v1/analytics/hotspots` heatmap layers.
+  - Features clean white and light-grey extruded buildings with directional lighting, soft architectural ground shadows, surrounding street context, smooth camera transitions (`easeTo`), clickable building details (area m², disclosed estimated height, ODbL 1.0 license), minimal floating controls (`+`/`−`, `3D`/`2D`, `↻ Rotate 45°`, `⌖ Reset`, `⛶ Fullscreen`), expandable `Layers` popover, and a `Brand & Embed` white-label popover (`ISLE GRID` light architectural, `ISLE GRID Dark`, `JamaicaHub`, and `Custom Client` with live accent picker and copyable `<islegrid-map>` embed snippet).
+  - Unavailable interior and safety-critical layers are hidden gracefully without disabling the map or flooding the canvas with warnings; height estimation and ODbL 1.0 attribution remain cleanly disclosed in a compact bottom-left pill and expandable provenance panel.
+
 ## Venue 3D layout pilot (2026-12-02): stopped, layout unavailable
 
 - **Precondition not met:** the pilot needs one approved Jamaican venue with written operator permission. The latest review (`data/processed/observed/jm/venue-review/20261202T043756Z`) has 0 approved venues, 15 pending human review and 549 candidates. No operator permission, licensed footprint, surveyed dimensions, elevations, site or floor plans, or approved facility, parking or access data is on file.
