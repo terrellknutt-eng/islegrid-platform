@@ -1,4 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '@islegrid/maps/styles.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { createRoot } from 'react-dom/client';
 import {
@@ -15,6 +16,8 @@ import {
 configureIsleGridMaps({ workerUrl });
 
 const api = '/islegrid-api';
+// Real auto_verified Jamaica venue with observed OSM 3D exterior footprints (Montego Bay Convention Centre).
+const REAL_VENUE_ID = '684fc404-9f72-5f1b-8989-c9776dac642b';
 const section = (title: string, node: React.ReactNode) => (
   <section style={{ marginBottom: 24 }}>
     <h2 style={{ font: '600 14px system-ui' }}>{title}</h2>
@@ -43,10 +46,10 @@ function App() {
         />,
       )}
       {section(
-        'VenueMap (custom CaribbeanHub-style colours)',
+        'VenueMap (Montego Bay Convention Centre · custom brand colours)',
         <VenueMap
           apiBaseUrl={api}
-          venueId="SYN-JM-DEMO-001"
+          venueId={REAL_VENUE_ID}
           showParking
           theme={{ primary: '#0ea5e9', secondary: '#facc15' }}
         />,
@@ -66,8 +69,8 @@ function App() {
         />,
       )}
       {section(
-        'VenueLayout3D (2D fallback; pass viewerUrl to embed the hosted 3D viewer)',
-        <VenueLayout3D apiBaseUrl={api} venueId="SYN-JM-DEMO-001" />,
+        'VenueLayout3D (Montego Bay Convention Centre · OSM 3D exterior)',
+        <VenueLayout3D apiBaseUrl={api} venueId={REAL_VENUE_ID} />,
       )}
     </main>
   );

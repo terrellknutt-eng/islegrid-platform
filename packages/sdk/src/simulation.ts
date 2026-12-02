@@ -124,6 +124,12 @@ export interface SimulationRunResponse {
   downloads: SimulationDownloadArtifact[];
 }
 
+/**
+ * @deprecated Public synthetic simulation was retired under DATA_POLICY.md (Rev 03).
+ * `/simulation/*` is unmounted in production (returns 404), and `simulation.ts` is
+ * excluded from packaged `@islegrid/sdk` (`>=0.3.0`) npm tarballs. Retained in the
+ * monorepo solely for isolated research and unit tests.
+ */
 export function createSimulationClient(
   baseUrl: string,
   fetcher: typeof fetch = fetch,
