@@ -183,7 +183,32 @@ archive_member = "jamaica.gpkg"
 limitations = [
   "Geofabrik simplified schema: only selected tags are retained as fixed columns.",
   "Duplicates the PBF source content; do not load both into one dataset.",
+  "Building footprints are crowd-sourced/imported; heights, use and completeness are not verified.",
+  "Parking features show mapped lots only; capacity, fees and access are not recorded.",
 ]
+
+[[sources.layers]]
+output = "buildings"
+geometry = "polygon"
+layer = "gis_osm_buildings_a_free"
+id_field = "osm_id"
+keep_fields = ["fclass", "name", "type"]
+
+[[sources.layers]]
+output = "parking_areas"
+geometry = "polygon"
+layer = "gis_osm_traffic_a_free"
+where = "fclass IN ('parking', 'parking_multistorey', 'parking_underground')"
+id_field = "osm_id"
+keep_fields = ["fclass", "name"]
+
+[[sources.layers]]
+output = "parking_points"
+geometry = "point"
+layer = "gis_osm_traffic_free"
+where = "fclass IN ('parking', 'parking_multistorey', 'parking_underground')"
+id_field = "osm_id"
+keep_fields = ["fclass", "name"]
 
 [[sources.layers]]
 output = "pois"

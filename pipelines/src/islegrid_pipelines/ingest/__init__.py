@@ -5,4 +5,4 @@ Stages are deliberately separate: ``acquire`` keeps an immutable raw copy plus a
 explicitly approved bundles to a local database.
 """
 
-PIPELINE_VERSION = "2026.11.30"
+PIPELINE_VERSION = "2026.12.01"

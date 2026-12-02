@@ -137,16 +137,14 @@ A read-only audit was completed: see [DATA_INVENTORY.md](DATA_INVENTORY.md) and 
 - **Demo simulation output:** Generated via `npm run simulate:demo` into `data/synthetic/simulations/demo-festival/seed20261201-e0ed49e351/` (unmodified engine; QC passed; 32 time bins of 15 min on an invented site near `0.010°N, 0.010°E`). Simulation data is kept strictly out of the database.
 - **FastAPI router (`apps/api/src/islegrid_api/simulation.py`):** Added `GET /simulation/runs`, `GET /simulation/runs/latest`, `GET /simulation/runs/{run_id}`, and `GET /simulation/runs/{run_id}/download/{filename}`. Reads only from `data/synthetic/simulations/`, validates `run_id` against existing run directories (blocking path traversal), returns `503` with a helpful message when no run exists, and refuses any JSON or GeoJSON artifact whose `data_kind` is not `SYNTHETIC`. Covered by `tests/python/test_simulation_api.py`.
 - **SDK client (`packages/sdk/src/simulation.ts`):** Added additive `createSimulationClient` and typed simulation response interfaces exported from `@islegrid/sdk` without modifying existing contracts. Covered by `tests/typescript/simulation-sdk.test.ts`.
-- **Website route (`/simulation`):** Built in the monochrome design system (`apps/web/app/simulation/page.tsx` and `apps/web/components/simulation/*`) reusing `@islegrid/maps` (MapLibre + deck.gl with `/maplibre-worker.js`) and `EChartCanvas`:
-  - Permanent banner `"SYNTHETIC SIMULATION — not observed data. Counts are not real people."` at the top of the page and on every map and chart card.
-  - Strict simulated terminology (`simulated arrivals`, `simulated entries`, `simulated exits`, `simulated queue`, `simulated person-minutes`) — never labeled as attendance, crowd size, footfall, or visitors.
-  - Keyboard-operable time slider with Play/Pause and Prev/Next driving the map (path flows, H3 density, gate queues, parade band progression fitted to the invented site bounds near `0°N 0°E`, not Jamaica) and all 5 ECharts panels (arrivals, gate entries/exits, gate max queue & mean wait, parking occupancy vs. capacity, parade band progress %).
-  - Quality Control Checks, Scenario Parameters, Permitted Artifact Downloads, Calibration & Provenance Note linking `docs/synthetic-mobility.md`, plus `"Simulation (synthetic)"` navigation links.
+- **Website route (`/simulation`):** Built in the monochrome design system (`apps/web/app/simulation/page.tsx` and `apps/web/components/simulation/*`) reusing `@islegrid/maps` (MapLibre + deck.gl with `/maplibre-worker.js`) and `EChartCanvas`.
 
-**Checks:**
+## Real-data release (2026-12-01, branch `codex/real-data-release`)
 
-- `npm run check` passed (ESLint 0 warnings, TypeScript strict checks across all workspaces, Vitest unit tests including `simulation-sdk.test.ts`, Prettier).
-- `npm run build` passed (Next.js static export including `/simulation`).
-- `npm run lint:python` (Ruff check & format) and `npm run test:python` (86 passed, 2 skipped, including 4 new simulation API tests) passed.
-- Browser verification on `http://127.0.0.1:3000/simulation` confirmed HTTP 200, zero console errors, top and card synthetic banners, demo run KPIs, invented site map bounds (`0.010°N, 0.010°E`), time slider and Play/Pause updates (`Bin 0` → `Bin 12`), all 5 ECharts SVGs, bottom panels, navigation link, and responsive mobile layout (`390×844` with zero horizontal overflow). Note: headless Electron `capturePage` timed out during PNG capture, so WebGL raster pixels were not screenshot-verified.
-- No deployment was performed (Cloudflare stays postponed).
+**Built:** `islegrid-release` assembles an approved, real-data-only Jamaica release with a QGIS GeoPackage, a manifest (licences, versions, checksums, attribution, limitations) and a QA report. OSM buildings (1,023,484) and parking (380 areas, 22 points) were added from the existing pinned Geofabrik extract; the ingest pipeline version is now 2026.12.01.
+
+**QA:** all base layers passed (0 invalid, 0 empty, 0 duplicate IDs).
+
+**Quarantine:** 21 superseded or unsupported outputs were moved to `data/quarantine`, including the 0-venue intelligence run. Its metrics are `unavailable`.
+
+See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff.
