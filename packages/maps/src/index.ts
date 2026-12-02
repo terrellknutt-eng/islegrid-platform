@@ -33,7 +33,6 @@ export {
 } from './spatial';
 export {
   detectWebGLSupport,
-  FICTIONAL_DEMO_VENUE,
   getVenueThemePalette,
   loadThreeModules,
   localMetersToWgs84,

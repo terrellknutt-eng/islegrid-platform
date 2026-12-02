@@ -10,7 +10,7 @@ import {
   type V1VenueRecord,
 } from './v1';
 
-export const SDK_VERSION = '0.2.0';
+export const SDK_VERSION = '0.3.0';
 /** Bump the major part on breaking changes to component props or layer contracts. */
 export const SDK_INTERFACE_VERSION = '1.0';
 
@@ -89,6 +89,8 @@ export interface MapQuery {
   country?: string;
   bounds?: Bounds;
   venueId?: string;
+  eventId?: string;
+  layoutVersion?: string;
   datasetId?: string;
   dateFrom?: string;
   dateTo?: string;
@@ -170,9 +172,15 @@ export interface IsleGridClientOptions {
   baseUrl: string;
   /**
    * Commercial API key. SERVER-SIDE ONLY. Passing a key in a browser throws, so keys can never
-   * ship in web or mobile bundles; browsers should call a server proxy that adds the key.
+   * ship in web or mobile bundles; browsers should call a server proxy or use a short-lived
+   * scoped embedToken.
    */
   apiKey?: string;
+  /** Short-lived, origin- and resource-scoped embed token (Authorization: Bearer). */
+  embedToken?: string;
+  /** Optional async callback returning the active short-lived scoped embed token. */
+  getEmbedToken?: () =>
+    string | null | undefined | Promise<string | null | undefined>;
   fetcher?: typeof fetch;
 }
 
@@ -180,11 +188,13 @@ export interface IsleGridClientOptions {
 export function createIsleGridClient(options: IsleGridClientOptions) {
   if (options.apiKey && isBrowserRuntime()) {
     throw new Error(
-      'ISLE GRID API keys are server-only. Call a server-side proxy from the browser instead.',
+      'ISLE GRID API keys are server-only. Call a server-side proxy or use a short-lived scoped embedToken instead.',
     );
   }
   return createSpatialV1Client(options.baseUrl, {
     apiKey: options.apiKey,
+    embedToken: options.embedToken,
+    getEmbedToken: options.getEmbedToken,
     fetcher: options.fetcher,
   });
 }

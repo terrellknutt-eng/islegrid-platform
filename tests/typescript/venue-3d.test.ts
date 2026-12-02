@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FICTIONAL_DEMO_VENUE,
   getVenueThemePalette,
   localMetersToWgs84,
   wgs84ToLocalMeters,
 } from '@islegrid/maps';
+import { FICTIONAL_DEMO_VENUE } from './fixtures/fictional-demo-venue';
 import {
   createIsleGridClient,
   validateVenueLayoutInput,

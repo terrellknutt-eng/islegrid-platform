@@ -10,6 +10,7 @@ import {
   type CSSProperties,
 } from 'react';
 import {
+  assertNoUrlSecrets,
   createIsleGridClient,
   validateVenueLayoutInput,
   type Bounds,
@@ -18,8 +19,12 @@ import {
   type MapLayerKey,
   type MapTheme,
   type ThemeName,
+  type VenueInfoPoint,
   type VenueLayoutInput,
   type VenueMapPluginContract,
+  type VenuePluginError,
+  type VenuePluginStatus,
+  type VenueViewerMode,
 } from '@islegrid/sdk';
 import { mountIsleGridMap, type IsleGridMapHandle } from '../embed/core';
 
@@ -28,16 +33,25 @@ export { configureIsleGridMaps } from '../embed/core';
 export interface IsleGridMapProps {
   apiBaseUrl?: string;
   client?: IsleGridClient;
+  /** Optional short-lived scoped embed token (Authorization: Bearer, never in URLs). */
+  embedToken?: string;
+  getEmbedToken?: () =>
+    string | null | undefined | Promise<string | null | undefined>;
   country?: string;
   layers?: readonly MapLayerKey[];
+  permittedLayers?: readonly MapLayerKey[];
   bounds?: Bounds;
   venueId?: string;
+  eventId?: string;
+  layoutVersion?: string;
   datasetId?: string;
   dateFrom?: string;
   dateTo?: string;
   year?: number;
   category?: string;
   theme?: ThemeName | Partial<MapTheme>;
+  language?: string;
+  mode?: VenueViewerMode;
   basemapStyle?: unknown;
   showLegend?: boolean;
   workerUrl?: string;
@@ -45,6 +59,10 @@ export interface IsleGridMapProps {
   className?: string;
   style?: CSSProperties;
   onLayerState?: (states: Partial<Record<MapLayerKey, LayerState>>) => void;
+  onStatusChange?: (status: VenuePluginStatus) => void;
+  onModeChange?: (mode: VenueViewerMode) => void;
+  onSelectFeature?: (feature: VenueInfoPoint | null) => void;
+  onError?: (error: VenuePluginError) => void;
 }
 
 /** General-purpose map: any combination of layers for a country, bounds or venue. */
@@ -62,14 +80,27 @@ export function IsleGridMap({
     ...props,
     layers,
     client: undefined,
+    getEmbedToken: undefined,
     onLayerState: undefined,
+    onStatusChange: undefined,
+    onModeChange: undefined,
+    onSelectFeature: undefined,
+    onError: undefined,
   });
 
   useEffect(() => {
     const container = ref.current;
     if (!container) return;
     let cancelled = false;
-    mountIsleGridMap({ container, layers, ...props })
+    mountIsleGridMap({
+      container,
+      layers,
+      height:
+        typeof height === 'number' || typeof height === 'string'
+          ? height
+          : undefined,
+      ...props,
+    })
       .then((h) => {
         if (cancelled) h.destroy();
         else handle.current = h;
@@ -99,7 +130,13 @@ export function IsleGridMap({
     <div
       ref={ref}
       className={className}
-      style={{ height, position: 'relative', ...style }}
+      style={{
+        height,
+        position: 'relative',
+        isolation: 'isolate',
+        contain: 'layout style',
+        ...style,
+      }}
     />
   );
 }
@@ -114,32 +151,35 @@ export interface VenueMapProps
 
 export function VenueMap({
   venueId,
+  eventId,
+  layoutVersion,
+  locale,
+  language,
+  permittedLayers,
+  mode = '3d',
   showParking,
   showEvents,
-  eventId: _eventId,
-  layoutVersion: _layoutVersion,
-  locale: _locale,
   enabledLayers: _enabledLayers,
-  mode: _mode,
-  onSelectFeature: _onSelectFeature,
-  onModeChange: _onModeChange,
-  onStatusChange: _onStatusChange,
-  onError: _onError,
+  showFacilities: _showFacilities,
   ...props
 }: VenueMapProps) {
-  void _eventId;
-  void _layoutVersion;
-  void _locale;
   void _enabledLayers;
-  void _mode;
-  void _onSelectFeature;
-  void _onModeChange;
-  void _onStatusChange;
-  void _onError;
-  const layers: MapLayerKey[] = ['venues'];
-  if (showParking) layers.push('parking');
-  if (showEvents) layers.push('events');
-  return <IsleGridMap {...props} venueId={venueId} layers={layers} />;
+  void _showFacilities;
+  const derivedLayers: MapLayerKey[] = ['venues'];
+  if (showParking) derivedLayers.push('parking');
+  if (showEvents) derivedLayers.push('events');
+  return (
+    <IsleGridMap
+      {...props}
+      venueId={venueId}
+      eventId={eventId}
+      layoutVersion={layoutVersion}
+      language={language ?? locale}
+      mode={mode}
+      layers={permittedLayers ?? derivedLayers}
+      permittedLayers={permittedLayers}
+    />
+  );
 }
 
 export function EventHeatmap(props: Omit<IsleGridMapProps, 'layers'>) {
@@ -339,28 +379,38 @@ export function VenueLayout3D({
         </div>
       ) : null}
       {viewerUrl ? (
-        <iframe
-          title={`${layout.name} 3D layout`}
-          src={`${viewerUrl}?${new URLSearchParams({
-            venueId,
-            ...(eventId ? { eventId } : {}),
-            ...(layoutVersion ? { layoutVersion } : {}),
-            ...(enabledLayers?.length
-              ? { layers: enabledLayers.join(',') }
-              : {}),
-            theme: typeof theme === 'string' ? theme : 'custom',
-            locale,
-            mode,
-            embed: '1',
-          }).toString()}`}
-          style={{ width: '100%', height: 'calc(100% - 30px)', border: 0 }}
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin"
-        />
+        (() => {
+          assertNoUrlSecrets(viewerUrl);
+          return (
+            <iframe
+              title={`${layout.name} 3D layout`}
+              src={`${viewerUrl}?${new URLSearchParams({
+                venueId,
+                ...(eventId ? { eventId } : {}),
+                ...(layoutVersion ? { layoutVersion } : {}),
+                ...(enabledLayers?.length
+                  ? { layers: enabledLayers.join(',') }
+                  : {}),
+                theme: typeof theme === 'string' ? theme : 'custom',
+                locale,
+                mode,
+                embed: '1',
+              }).toString()}`}
+              style={{ width: '100%', height: 'calc(100% - 30px)', border: 0 }}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              sandbox="allow-scripts"
+            />
+          );
+        })()
       ) : (
         <IsleGridMap
           client={api}
           venueId={venueId}
+          eventId={eventId}
+          layoutVersion={layoutVersion}
+          language={locale}
+          mode={mode}
           layers={['venues', 'parking']}
           theme={theme}
           height="calc(100% - 30px)"

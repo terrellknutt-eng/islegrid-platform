@@ -414,12 +414,29 @@ def _cached_json_response(
     response: Response,
     payload: dict[str, Any],
     cache_control: str,
+    cache_scope: str = "public",
+    approval_state: str = "verified",
+    dataset_version: str = CATALOG_VERSION,
+    frame_ancestors: str = "frame-ancestors 'self'",
 ) -> Response:
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    etag = f'W/"{hashlib.sha256(encoded).hexdigest()[:20]}"'
+    scope_material = f"{cache_scope}|{dataset_version}|{approval_state}|".encode("utf-8") + encoded
+    etag = f'W/"{hashlib.sha256(scope_material).hexdigest()[:20]}"'
     headers = dict(response.headers)
-    headers["Cache-Control"] = cache_control
+    effective_cc = (
+        "private, max-age=30, must-revalidate"
+        if cache_scope.startswith("private:") and cache_control.startswith("public")
+        else cache_control
+    )
+    headers["Cache-Control"] = effective_cc
     headers["ETag"] = etag
+    headers["Vary"] = "Origin, Authorization, X-API-Key, Accept-Encoding"
+    headers["X-ISLEGRID-Cache-Scope"] = (
+        f"{cache_scope}:v={dataset_version}:approval={approval_state}"
+    )
+    headers["Content-Security-Policy"] = frame_ancestors
+    headers["X-Content-Type-Options"] = "nosniff"
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     return JSONResponse(content=payload, headers=headers)
@@ -771,11 +788,15 @@ def create_v1_router(settings: Settings) -> APIRouter:
             if format == "geojson"
             else {"meta": meta, "items": page}
         )
+        scope_tag = f"private:tenant={_client.client_id}:role={_client.role}" if _client.authenticated else "public"
         return _cached_json_response(
             request=request,
             response=response,
             payload=payload,
             cache_control="public, max-age=60",
+            cache_scope=scope_tag,
+            approval_state="verified_or_auto_verified",
+            dataset_version=dataset_ver,
         )
 
     @router.get("/venues/{venue_id}")
@@ -934,11 +955,15 @@ def create_v1_router(settings: Settings) -> APIRouter:
                         has_more=False,
                     ),
                 ).model_dump()
+                scope_tag = f"private:tenant={_client.client_id}:role={_client.role}" if _client.authenticated else "public"
                 return _cached_json_response(
                     request=request,
                     response=response,
                     payload=payload,
                     cache_control="public, max-age=120",
+                    cache_scope=scope_tag,
+                    approval_state="auto_verified",
+                    dataset_version=run_id,
                 )
         raise v1_http_error(
             status_code=status.HTTP_404_NOT_FOUND,

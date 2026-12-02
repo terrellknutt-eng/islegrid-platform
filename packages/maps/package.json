@@ -1,12 +1,16 @@
 {
   "name": "@islegrid/maps",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react/index.tsx",
-    "./embed": "./src/embed/index.ts"
+    "./embed": "./src/embed/index.ts",
+    "./styles.css": "./src/styles/venue-embed.css"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -18,15 +22,22 @@
     "@deck.gl/mapbox": "^9.2.0",
     "maplibre-gl": "6.20.0",
     "three": "^0.181.0",
-    "@islegrid/sdk": "0.2.0"
+    "@islegrid/sdk": "0.3.0"
   },
-  "description": "ISLE GRID mapping components: React library, <islegrid-map> web component and iframe embed.",
-  "sideEffects": false,
+  "description": "ISLE GRID mapping components: React library, Shadow-DOM <islegrid-venue-map> / <islegrid-map> web components, and validated iframe embed.",
+  "sideEffects": [
+    "./dist/styles/*.css",
+    "./src/styles/*.css"
+  ],
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     }
   }
