@@ -1,8 +1,8 @@
 {
-  "schema": "islegrid-data-remediation/1",
+  "schema": "islegrid-data-remediation/2",
   "generated_on": "2026-12-01",
-  "repository_commit": "b87f018",
-  "scope": "Read-only audit of local data/, committed fixtures, API constants, SDK/frontend data sources and database seed. No data, database or frontend was modified.",
+  "repository_commit": "e222b3b",
+  "scope": "Read-only re-audit after R03 (venue review), R04 (real-data release) and R05 (server-side eligibility). No data, database or frontend modified.",
   "classes": [
     "observed",
     "authoritative_reference",
@@ -22,28 +22,33 @@
   "blockers": [
     {
       "id": "B1",
-      "issue": "Local Supabase/PostGIS is offline (Docker stopped); live table counts and loaded datasets were not verified.",
-      "next_step": "Start Docker, then run `npm run db:start` and the read-only count query in DATA_INVENTORY.md section 6."
+      "issue": "Local Supabase/PostGIS offline; live table counts unverified.",
+      "next_step": "Start Docker, npm run db:start, run read-only counts per table (R08 evidence)."
     },
     {
       "id": "B2",
-      "issue": "All 12 'verified' venues were verified by automated web research only; no human verification exists.",
-      "next_step": "A named reviewer re-checks each venue and replaces verified_by in data/raw/observed/jm/venues-manual/manual_venue_records.csv."
+      "issue": "0 human-approved venues; 15 pending human review.",
+      "next_step": "Named reviewer completes data/raw/observed/jm/venues-manual/review_decisions.csv, then review, build, intelligence and release."
     },
     {
       "id": "B3",
-      "issue": "Parish boundaries (geoBoundaries ADM1) are published as CC BY-SA 2.0 but derived from OpenStreetMap (ODbL 1.0); the /v1 catalog wrongly states CC BY 4.0.",
-      "next_step": "Legal/licence review; correct the catalog entry in apps/api/src/islegrid_api/v1.py."
+      "issue": "ADM1 licence CC BY-SA 2.0 as published, derived from OSM ODbL.",
+      "next_step": "Licence review before commercial/JamaicaHub redistribution."
     },
     {
       "id": "B4",
-      "issue": "No verified event listings exist (0 rows), so event, price, genre, seasonality, competition and utilization analytics have no data.",
-      "next_step": "Collect sourced events into data/raw/observed/jm/events/verified_events.csv (template via `islegrid-intelligence --event-template`)."
+      "issue": "0 approved event listings.",
+      "next_step": "Collect sourced events for human-approved venues only."
     },
     {
       "id": "B5",
-      "issue": "The running local API serves data from a different worktree (~/.codex/worktrees/isle-sandbox/islegrid-platform/data), which still contains the deleted synthetic intelligence demo, and the API falls back to synthetic output when no complete real run exists.",
-      "next_step": "Remove the synthetic fallback before release; point all services at one data directory."
+      "issue": "Synthetic/fictional data still reaches public routes or packages: /venues/3d (FICTIONAL_DEMO_VENUE), /explore mock API, /simulation page, @islegrid/sdk simulation client.",
+      "next_step": "R06/R07: replace with unavailable states or move to tests; exclude from package builds."
+    },
+    {
+      "id": "B6",
+      "issue": "Stale data directory in ~/.codex/worktrees/isle-sandbox (synthetic intelligence demo, pre-policy 12-venue run).",
+      "next_step": "Set ISLEGRID_DATA_DIR for every service; remove the stale copy."
     }
   ],
   "items": [
@@ -75,7 +80,8 @@
       "sha256_prefix": "4bc230ff945b",
       "action": "fix_label",
       "release": "after licence review",
-      "target": "apps/api/src/islegrid_api/v1.py catalog entry jm-admin-boundaries-adm1 (says CC BY 4.0)"
+      "target": "apps/api/src/islegrid_api/v1.py catalog entry jm-admin-boundaries-adm1 (says CC BY 4.0)",
+      "notes": "Catalog label fixed (PR #11); licence review still required."
     },
     {
       "id": "caribbean-units-natural-earth",
@@ -106,7 +112,10 @@
         "data/raw/observed/jm/jm-osm-geofabrik-pbf/4349f8c22d6683e9",
         "data/processed/observed/jm/jm-osm-geofabrik-pbf/4349f8c22d6683e9-p2026.11.30"
       ],
-      "records": { "roads": 63439, "places": 2391 },
+      "records": {
+        "roads": 63439,
+        "places": 2391
+      },
       "license": "ODbL 1.0",
       "coverage": "Jamaica, Geofabrik snapshot 2026-11-01",
       "sha256_prefix": "4349f8c22d66",
@@ -131,12 +140,14 @@
         "data/raw/observed/jm/jm-osm-geofabrik-shp/795b770d35afd354",
         "data/processed/observed/jm/jm-osm-geofabrik-shp/795b770d35afd354-p2026.11.30"
       ],
-      "records": { "roads": 63391 },
+      "records": {
+        "roads": 63391
+      },
       "license": "ODbL 1.0",
       "size_bytes": 101340170,
-      "action": "remove",
+      "action": "done_quarantined",
       "release": "no",
-      "notes": "Duplicates the PBF content (format test only); keep manifest, delete local copy to save ~100 MB."
+      "notes": "Duplicates the PBF content (format test only); keep manifest, delete local copy to save ~100 MB. Moved to data/quarantine/20261201T200437Z."
     },
     {
       "id": "osm-jamaica-gpkg-duplicate",
@@ -145,7 +156,9 @@
         "data/raw/observed/jm/jm-osm-geofabrik-gpkg/512e7ce8e7e98f9a",
         "data/processed/observed/jm/jm-osm-geofabrik-gpkg/512e7ce8e7e98f9a-p2026.11.30"
       ],
-      "records": { "pois": 2568 },
+      "records": {
+        "pois": 2568
+      },
       "license": "ODbL 1.0",
       "size_bytes": 103865321,
       "action": "remove",
@@ -193,7 +206,7 @@
       "id": "jm-venue-candidates",
       "class": "candidate_unverified",
       "paths": [
-        "data/processed/observed/jm/venues/1018af01d6321c33-i22b6b3fa-p2026.11.30"
+        "data/processed/observed/jm/venues/1018af01d6321c33-i22b6b3fa-p2026.12.01"
       ],
       "records": {
         "candidates": 564,
@@ -215,9 +228,9 @@
         "data/processed/observed/jm/venues/1018af01d6321c33-i250c1b65-p2026.11.30",
         "data/processed/observed/jm/venues/1018af01d6321c33-id70b6992-p2026.11.30"
       ],
-      "action": "remove",
+      "action": "done_quarantined",
       "release": "no",
-      "notes": "Superseded by LATEST build."
+      "notes": "Superseded by LATEST build. Moved to data/quarantine/20261201T200437Z."
     },
     {
       "id": "jm-venue-pilot-verified",
@@ -226,10 +239,13 @@
         "data/raw/observed/jm/venues-manual/manual_venue_records.csv",
         "pipelines/venues/research/jamaica_pilot_2026-11.csv"
       ],
-      "records": { "verified_automated": 12, "unverified": 8 },
-      "action": "fix_label",
+      "records": {
+        "verified_automated": 12,
+        "unverified": 8
+      },
+      "action": "keep_internal",
       "release": "after human review (B2)",
-      "notes": "verified_by = automated web research (Claude); 6 have location_method=manual although coordinates were copied from OSM; 3 are stadiums/sports complexes flagged confirm_entertainment_use."
+      "notes": "Demoted to pending human review (R03): 15 pending; 0 approved."
     },
     {
       "id": "caribbean-venue-candidates",
@@ -239,7 +255,12 @@
         "data/processed/observed/do/venues",
         "data/processed/observed/ht/venues"
       ],
-      "records": { "bs": 237, "do": 1057, "ht": 879, "verified": 0 },
+      "records": {
+        "bs": 237,
+        "do": 1057,
+        "ht": 879,
+        "verified": 0
+      },
       "license": "ODbL 1.0 (HT assignment uses geoBoundaries ODbL)",
       "action": "keep_internal",
       "release": "no",
@@ -251,9 +272,13 @@
       "paths": [
         "data/processed/estimated/jm/intelligence/7dd0c90bdf-e2026.11.30"
       ],
-      "records": { "venues": 12, "event_listings": 0 },
-      "action": "keep_internal",
-      "release": "venue density/accessibility only after B2; event analytics unavailable (B4)"
+      "records": {
+        "venues": 12,
+        "event_listings": 0
+      },
+      "action": "done_quarantined",
+      "release": "no",
+      "notes": "Pre-policy 12-venue run superseded; current: no intelligence run (0 approved venues); metrics unavailable."
     },
     {
       "id": "jm-entertainment-intelligence-empty-run",
@@ -261,9 +286,12 @@
       "paths": [
         "data/processed/estimated/jm/intelligence/3d5ca8a4cc-e2026.11.30"
       ],
-      "records": { "venues": 0 },
-      "action": "remove",
-      "release": "no"
+      "records": {
+        "venues": 0
+      },
+      "action": "done_quarantined",
+      "release": "no",
+      "notes": "Moved to data/quarantine/20261201T200437Z."
     },
     {
       "id": "jm-carnival-2026",
@@ -291,8 +319,9 @@
         "data/processed/estimated/jm/festivals/jamaica-carnival-2026/20261201T053139Z",
         "data/processed/estimated/jm/festivals/jamaica-carnival-2026/20261201T053226Z"
       ],
-      "action": "remove",
-      "release": "no"
+      "action": "done_quarantined",
+      "release": "no",
+      "notes": "Moved to data/quarantine/20261201T200437Z."
     },
     {
       "id": "synthetic-mobility-demo",
@@ -300,7 +329,9 @@
       "paths": [
         "data/synthetic/simulations/demo-festival/seed20261201-e0ed49e351"
       ],
-      "records": { "simulated_arrivals": 14121 },
+      "records": {
+        "simulated_arrivals": 14121
+      },
       "action": "keep",
       "release": "demo only, labelled SYNTHETIC"
     },
@@ -310,10 +341,13 @@
       "paths": [
         "~/.codex/worktrees/isle-sandbox/islegrid-platform/data/synthetic/jm/intelligence/3e811f2057-e2026.11.30"
       ],
-      "records": { "venues": 80, "events": 900 },
+      "records": {
+        "venues": 80,
+        "events": 900
+      },
       "action": "remove",
       "release": "no",
-      "notes": "Deleted from the main checkout but still served by the running API as a fallback (B5)."
+      "notes": "Still present in ~/.codex/worktrees/isle-sandbox/islegrid-platform/data; blocked by eligibility gate; delete (B6)."
     },
     {
       "id": "intelligence-api-synthetic-fallback",
@@ -321,9 +355,9 @@
       "paths": [
         "apps/api/src/islegrid_api/intelligence.py:resolve_intelligence_run_dir"
       ],
-      "action": "quarantine",
+      "action": "done",
       "release": "no",
-      "notes": "Falls back to data/synthetic/jm/intelligence when no complete estimated run exists."
+      "notes": "Removed (PR #11) and eligibility gate (R05)."
     },
     {
       "id": "v1-catalog-entertainment-label",
@@ -331,9 +365,9 @@
       "paths": [
         "apps/api/src/islegrid_api/v1.py (jm-entertainment-intelligence)"
       ],
-      "action": "fix_label",
+      "action": "done",
       "release": "after fix",
-      "notes": "Hardcoded data_kind synthetic and 'seeded demo' while it now serves 12 real venues (estimated)."
+      "notes": "Fixed (PR #11)."
     },
     {
       "id": "v1-synthetic-constants",
@@ -341,8 +375,9 @@
       "paths": [
         "apps/api/src/islegrid_api/v1.py: SYNTHETIC_FOOT_TRAFFIC_AGGREGATES, SYNTHETIC_GATE_AGGREGATES, DEMO_VENUE_LAYOUT_3D, catalog jm-synthetic-mobility-sim, jm-gate-traffic-aggregates"
       ],
-      "action": "quarantine",
-      "release": "no (behind a demo flag)"
+      "action": "done",
+      "release": "no (behind a demo flag)",
+      "notes": "Removed in R05."
     },
     {
       "id": "admin-in-memory-fixtures",
@@ -350,10 +385,12 @@
       "paths": [
         "apps/api/src/islegrid_api/internal.py (seed_venues VEN-JM-001..005, seed_datasets)"
       ],
-      "records": { "venues": 5 },
+      "records": {
+        "venues": 5
+      },
       "action": "replace",
       "release": "no",
-      "notes": "Labelled synthetic but uses real place names (e.g. 'Ocho Rios Cruise Terminal Plaza'); rename to clearly fictional names or load from the venue repository."
+      "notes": "Test-environment only since R05; still uses real place names \u2014 rename to fictional."
     },
     {
       "id": "workbench-synthetic-fixtures",
@@ -361,8 +398,9 @@
       "paths": [
         "apps/web/lib/workbench/datasets.ts (jam-synthetic-activity seed 20261130, jam-restricted-fixture seed 991042)"
       ],
-      "action": "quarantine",
-      "release": "no"
+      "action": "done",
+      "release": "no",
+      "notes": "Removed in R05; observed boundaries only."
     },
     {
       "id": "explorer-mock-api",
@@ -373,7 +411,7 @@
       ],
       "action": "replace",
       "release": "no",
-      "notes": "Replace with /v1/countries and /v1/datasets; onboarding datasets have lastUpdated null."
+      "notes": "Still used by country-explorer-workspace.tsx at runtime (policy \u00a73)."
     },
     {
       "id": "fictional-3d-venue",
@@ -382,8 +420,9 @@
         "packages/maps/src/venue-3d.ts (FICTIONAL_DEMO_VENUE)",
         "apps/web/app/venues/3d/page.tsx"
       ],
-      "action": "keep",
-      "release": "demo only, labelled fictional"
+      "action": "quarantine",
+      "release": "no",
+      "notes": "Violates DATA_POLICY \u00a73: public /venues/3d route and @islegrid/maps export. Show layout unavailable; move fixture to tests."
     },
     {
       "id": "database-development-seed",
@@ -414,7 +453,77 @@
       "records": "1 row per table, all data_kind synthetic",
       "action": "keep_internal",
       "release": "never run against staging/production",
-      "notes": "Live database contents unverified (B1)."
+      "notes": "seed-development.py refuses without --allow-test-seed (R05)."
+    },
+    {
+      "id": "jamaica-real-data-release",
+      "class": "observed+estimated",
+      "paths": ["data/release/jm/20261201T200437Z"],
+      "records": {
+        "country": 1,
+        "parishes": 14,
+        "roads": 63439,
+        "places": 2391,
+        "buildings": 1023484,
+        "parking_areas": 380,
+        "parking_points": 22,
+        "carnival_closures": 6,
+        "carnival_events_mapped": 2
+      },
+      "license": "Per layer in release_manifest.json (Public Domain; CC BY-SA 2.0/ODbL; ODbL 1.0; CC BY 4.0)",
+      "action": "keep",
+      "release": "yes (ADM1 after licence review)",
+      "notes": "QA passed: 0 invalid, 0 empty, 0 duplicate IDs."
+    },
+    {
+      "id": "osm-jamaica-buildings-parking",
+      "class": "observed",
+      "paths": [
+        "data/processed/observed/jm/jm-osm-geofabrik-gpkg/512e7ce8e7e98f9a-p2026.12.01"
+      ],
+      "records": {
+        "buildings": 1023484,
+        "parking_areas": 380,
+        "parking_points": 22
+      },
+      "license": "ODbL 1.0",
+      "action": "keep",
+      "release": "yes",
+      "notes": "47 duplicate building footprints flagged, not removed."
+    },
+    {
+      "id": "venue-review-jm",
+      "class": "candidate_unverified",
+      "paths": ["data/processed/observed/jm/venue-review/20261201T195237Z"],
+      "records": {
+        "approved": 0,
+        "pending_human_review": 15,
+        "candidate": 549
+      },
+      "action": "keep_internal",
+      "release": "no"
+    },
+    {
+      "id": "simulation-page-and-sdk-client",
+      "class": "synthetic_demo",
+      "paths": [
+        "apps/web/app/simulation/page.tsx",
+        "apps/web/components/simulation/",
+        "packages/sdk/src/simulation.ts",
+        "apps/api/src/islegrid_api/simulation.py"
+      ],
+      "action": "quarantine",
+      "release": "no",
+      "notes": "API router gated (never in production) but the public page and SDK client ship; exclude from public build and package (policy \u00a73)."
+    },
+    {
+      "id": "quarantine-20261201",
+      "class": "mixed",
+      "paths": ["data/quarantine/20261201T200437Z"],
+      "records": 21,
+      "action": "keep",
+      "release": "no",
+      "notes": "Moved, not deleted; each with QUARANTINE.json."
     }
   ],
   "unavailable_in_first_release": [
@@ -426,15 +535,29 @@
     "venue capacity (no verified capacities; 1 unverified OSM value)",
     "economic activity and spending",
     "real 3D venue layouts, entrances and emergency exits (no operator-approved plans)",
-    "parking layer via /v1/parking (returns no Jamaica features)"
+    "venue density, KDE, H3 and accessibility (0 human-approved venues)"
   ],
   "first_release_candidates": [
-    "jm-adm0-geoboundaries",
-    "jm-adm1-geoboundaries (after licence fix)",
-    "caribbean-units-natural-earth (display)",
-    "osm-jamaica-pinned-2026-11-01 (roads, places; ODbL attribution)",
-    "worldpop-jm-2020 (estimated)",
-    "jm-carnival-2026 (closures, dates, infrastructure buffers; estimated)",
-    "jm-venue-pilot-verified (12 venues, only after human review)"
-  ]
+    "jamaica-real-data-release (boundaries, roads, places, buildings, parking, Carnival 2026 estimates, WorldPop estimate)"
+  ],
+  "revision": 2,
+  "status_since_revision_1": {
+    "resolved": [
+      "v1 synthetic constants removed (R05)",
+      "intelligence/festival synthetic fallback removed; eligibility gate added (R05, PR #11)",
+      "v1 catalog ADM1 licence and entertainment label corrected (PR #11)",
+      "workbench synthetic fixtures removed (R05)",
+      "admin fixtures and DB seed restricted to tests (R05)",
+      "superseded/unsupported outputs quarantined: 21 (R04)",
+      "automated-only venues demoted; human-only approval (R03)"
+    ],
+    "open": [
+      "public /venues/3d renders FICTIONAL_DEMO_VENUE; exported by @islegrid/maps",
+      "explorer mock API used at runtime on /explore",
+      "public /simulation page and @islegrid/sdk simulation client ship synthetic UI/client",
+      "stale synthetic and pre-policy runs in ~/.codex/worktrees/isle-sandbox data dir",
+      "database offline: live counts unverified",
+      "0 human-approved venues; ADM1 licence review"
+    ]
+  }
 }
