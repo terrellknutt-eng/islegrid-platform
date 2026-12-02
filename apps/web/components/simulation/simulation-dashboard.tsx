@@ -9,6 +9,7 @@ import {
   type SimulationRunSummary,
 } from '@islegrid/sdk';
 import { API_BASE_URL } from '@/lib/api-config';
+import { SubTabs } from '@/components/ui/sub-tabs';
 import { SyntheticBanner } from './synthetic-banner';
 
 const SimulationMap = dynamic(
@@ -48,6 +49,7 @@ export function SimulationDashboard() {
 
   const [selectedBin, setSelectedBin] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [metaTab, setMetaTab] = useState<'qc' | 'params' | 'downloads'>('qc');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -449,209 +451,247 @@ export function SimulationDashboard() {
           {/* QC checks, Scenario parameters, Downloads & Calibration note */}
           <section
             aria-label="Simulation quality, parameters and downloads"
-            className="grid gap-6 lg:grid-cols-2"
+            className="space-y-5"
           >
-            {/* QC checks */}
-            <div className="border border-white/12 bg-black p-5">
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <h2 className="text-sm font-medium text-white">
-                  Quality Control Checks
-                </h2>
-                <span
-                  className={`font-mono text-[11px] uppercase ${
-                    run.summary.quality.passed
-                      ? 'text-emerald-300'
-                      : 'text-red-300'
-                  }`}
-                >
-                  {run.summary.quality.passed ? 'All passed' : 'Check failed'}
-                </span>
-              </div>
-              <ul className="mt-4 divide-y divide-white/8 text-xs">
-                {Object.entries(run.summary.quality.checks).map(
-                  ([checkName, passed]) => (
-                    <li
-                      key={checkName}
-                      className="flex items-center justify-between gap-3 py-2.5"
+            <SubTabs
+              label="Simulation technical details"
+              value={metaTab}
+              onChange={setMetaTab}
+              options={[
+                {
+                  id: 'qc',
+                  label: 'QC Checks & Calibration',
+                  count: Object.keys(run.summary.quality.checks).length,
+                },
+                { id: 'params', label: 'Scenario Parameters' },
+                {
+                  id: 'downloads',
+                  label: 'Permitted Downloads',
+                  count: run.downloads.length,
+                },
+              ]}
+            />
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* QC checks */}
+              {metaTab === 'qc' && (
+                <div className="border border-white/12 bg-black p-5">
+                  <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+                    <h2 className="text-sm font-medium text-white">
+                      Quality Control Checks
+                    </h2>
+                    <span
+                      className={`font-mono text-[11px] uppercase ${
+                        run.summary.quality.passed
+                          ? 'text-emerald-300'
+                          : 'text-red-300'
+                      }`}
                     >
-                      <span className="font-mono text-neutral-300">
-                        {checkName}
-                      </span>
-                      <span
-                        className={`border px-2 py-0.5 font-mono text-[10px] uppercase ${
-                          passed
-                            ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
-                            : 'border-red-400/35 bg-red-500/10 text-red-300'
-                        }`}
-                      >
-                        {passed ? 'PASS' : 'FAIL'}
-                      </span>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </div>
-
-            {/* Scenario parameters */}
-            <div className="border border-white/12 bg-black p-5">
-              <h2 className="border-b border-white/10 pb-3 text-sm font-medium text-white">
-                Scenario Parameters
-              </h2>
-              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-neutral-500">
-                    Seed
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-white">
-                    {run.summary.scenario.seed}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-neutral-500">
-                    Horizon / Bin
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-white">
-                    {run.summary.scenario.duration_min} min /{' '}
-                    {run.summary.scenario.bin_min} min
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-neutral-500">
-                    Start timestamp
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-white">
-                    {run.summary.scenario.start}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-[10px] uppercase text-neutral-500">
-                    Car share / occupancy
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-white">
-                    {Math.round(
-                      (run.summary.parameters.arrivals?.car_share ?? 0) * 100,
+                      {run.summary.quality.passed
+                        ? 'All passed'
+                        : 'Check failed'}
+                    </span>
+                  </div>
+                  <ul className="mt-4 divide-y divide-white/8 text-xs">
+                    {Object.entries(run.summary.quality.checks).map(
+                      ([checkName, passed]) => (
+                        <li
+                          key={checkName}
+                          className="flex items-center justify-between gap-3 py-2.5"
+                        >
+                          <span className="font-mono text-neutral-300">
+                            {checkName}
+                          </span>
+                          <span
+                            className={`border px-2 py-0.5 font-mono text-[10px] uppercase ${
+                              passed
+                                ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
+                                : 'border-red-400/35 bg-red-500/10 text-red-300'
+                            }`}
+                          >
+                            {passed ? 'PASS' : 'FAIL'}
+                          </span>
+                        </li>
+                      ),
                     )}
-                    % · {run.summary.parameters.arrivals?.people_per_car ?? '—'}{' '}
-                    people/car
-                  </dd>
+                  </ul>
                 </div>
-              </dl>
+              )}
 
-              {run.summary.parameters.arrivals?.schedule && (
-                <div className="mt-4 border-t border-white/10 pt-3">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                    Arrival schedule (sim. agents/min)
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {run.summary.parameters.arrivals.schedule.map((w, idx) => (
-                      <span
-                        key={idx}
-                        className="border border-white/12 px-2 py-1 font-mono text-[11px] text-neutral-300"
-                      >
-                        {w.from_min}–{w.to_min}m: {w.rate_per_min}/min
-                      </span>
-                    ))}
+              {/* Scenario parameters */}
+              {metaTab === 'params' && (
+                <div className="border border-white/12 bg-black p-5 lg:col-span-2">
+                  <h2 className="border-b border-white/10 pb-3 text-sm font-medium text-white">
+                    Scenario Parameters
+                  </h2>
+                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                    <div>
+                      <dt className="font-mono text-[10px] uppercase text-neutral-500">
+                        Seed
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-white">
+                        {run.summary.scenario.seed}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] uppercase text-neutral-500">
+                        Horizon / Bin
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-white">
+                        {run.summary.scenario.duration_min} min /{' '}
+                        {run.summary.scenario.bin_min} min
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] uppercase text-neutral-500">
+                        Start timestamp
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-white">
+                        {run.summary.scenario.start}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] uppercase text-neutral-500">
+                        Car share / occupancy
+                      </dt>
+                      <dd className="mt-0.5 font-mono text-white">
+                        {Math.round(
+                          (run.summary.parameters.arrivals?.car_share ?? 0) *
+                            100,
+                        )}
+                        % ·{' '}
+                        {run.summary.parameters.arrivals?.people_per_car ?? '—'}{' '}
+                        people/car
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {run.summary.parameters.arrivals?.schedule && (
+                    <div className="mt-4 border-t border-white/10 pt-3">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                        Arrival schedule (sim. agents/min)
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {run.summary.parameters.arrivals.schedule.map(
+                          (w, idx) => (
+                            <span
+                              key={idx}
+                              className="border border-white/12 px-2 py-1 font-mono text-[11px] text-neutral-300"
+                            >
+                              {w.from_min}–{w.to_min}m: {w.rate_per_min}/min
+                            </span>
+                          ),
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-4 grid gap-3 border-t border-white/10 pt-3 sm:grid-cols-2">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                        Gates
+                      </p>
+                      <ul className="mt-1.5 space-y-1 font-mono text-[11px] text-neutral-300">
+                        {(run.summary.parameters.gates ?? []).map((g) => (
+                          <li key={g.id}>
+                            {g.id}: {g.servers} servers ×{' '}
+                            {g.service_rate_per_min}
+                            /min
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                        Parking capacities
+                      </p>
+                      <ul className="mt-1.5 space-y-1 font-mono text-[11px] text-neutral-300">
+                        {(run.summary.parameters.parking ?? []).map((p) => (
+                          <li key={p.id}>
+                            {p.id}: {nf.format(p.capacity_cars)} cars
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
               )}
 
-              <div className="mt-4 grid gap-3 border-t border-white/10 pt-3 sm:grid-cols-2">
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                    Gates
+              {/* File downloads */}
+              {metaTab === 'downloads' && (
+                <div className="border border-white/12 bg-black p-5 lg:col-span-2">
+                  <h2 className="border-b border-white/10 pb-3 text-sm font-medium text-white">
+                    Permitted Artifact Downloads
+                  </h2>
+                  <p className="mt-2 text-xs text-neutral-500">
+                    Direct exports from{' '}
+                    <code className="text-neutral-300">
+                      data/synthetic/simulations/
+                    </code>
+                    . Every exported record is labelled{' '}
+                    <code className="text-amber-300">data_kind: SYNTHETIC</code>
+                    .
                   </p>
-                  <ul className="mt-1.5 space-y-1 font-mono text-[11px] text-neutral-300">
-                    {(run.summary.parameters.gates ?? []).map((g) => (
-                      <li key={g.id}>
-                        {g.id}: {g.servers} servers × {g.service_rate_per_min}
-                        /min
+                  <ul className="mt-4 divide-y divide-white/8 text-xs">
+                    {run.downloads.map((file) => (
+                      <li
+                        key={file.filename}
+                        className="flex items-center justify-between gap-3 py-2.5"
+                      >
+                        <div>
+                          <p className="font-mono text-white">
+                            {file.filename}
+                          </p>
+                          <p className="text-[11px] text-neutral-500">
+                            {file.description}
+                          </p>
+                        </div>
+                        <a
+                          href={client.downloadUrl(file.url)}
+                          download={file.filename}
+                          className="shrink-0 border border-white/25 px-2.5 py-1 font-mono text-[11px] text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+                        >
+                          Download
+                        </a>
                       </li>
                     ))}
                   </ul>
                 </div>
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                    Parking capacities
-                  </p>
-                  <ul className="mt-1.5 space-y-1 font-mono text-[11px] text-neutral-300">
-                    {(run.summary.parameters.parking ?? []).map((p) => (
-                      <li key={p.id}>
-                        {p.id}: {nf.format(p.capacity_cars)} cars
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
+              )}
 
-            {/* File downloads */}
-            <div className="border border-white/12 bg-black p-5">
-              <h2 className="border-b border-white/10 pb-3 text-sm font-medium text-white">
-                Permitted Artifact Downloads
-              </h2>
-              <p className="mt-2 text-xs text-neutral-500">
-                Direct exports from{' '}
-                <code className="text-neutral-300">
-                  data/synthetic/simulations/
-                </code>
-                . Every exported record is labelled{' '}
-                <code className="text-amber-300">data_kind: SYNTHETIC</code>.
-              </p>
-              <ul className="mt-4 divide-y divide-white/8 text-xs">
-                {run.downloads.map((file) => (
-                  <li
-                    key={file.filename}
-                    className="flex items-center justify-between gap-3 py-2.5"
-                  >
-                    <div>
-                      <p className="font-mono text-white">{file.filename}</p>
-                      <p className="text-[11px] text-neutral-500">
-                        {file.description}
-                      </p>
-                    </div>
+              {/* Calibration note */}
+              {metaTab === 'qc' && (
+                <div className="border border-white/12 bg-black p-5">
+                  <h2 className="border-b border-white/10 pb-3 text-sm font-medium text-white">
+                    Calibration &amp; Provenance Note
+                  </h2>
+                  <p className="mt-3 text-xs leading-relaxed text-neutral-400">
+                    This output is produced by a deterministic discrete-event
+                    simulation on an invented site near 0°N, 0°E. It contains no
+                    personal data, no real-world observations, and no measured
+                    demand. Parameters (arrival rates, gate service rates, dwell
+                    times, parking capacities, and parade band speeds) are
+                    uncalibrated placeholders until observed gate scans, counts,
+                    or telemetry are supplied.
+                  </p>
+                  <p className="mt-3 text-xs leading-relaxed text-neutral-400">
+                    Before using this model for operational planning, calibrate
+                    the scenario YAML against verified counts and follow the
+                    governance checklist in{' '}
                     <a
-                      href={client.downloadUrl(file.url)}
-                      download={file.filename}
-                      className="shrink-0 border border-white/25 px-2.5 py-1 font-mono text-[11px] text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+                      href="https://github.com/islegrid/islegrid-platform/blob/main/docs/synthetic-mobility.md"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
                     >
-                      Download
+                      docs/synthetic-mobility.md
                     </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Calibration note */}
-            <div className="border border-white/12 bg-black p-5">
-              <h2 className="border-b border-white/10 pb-3 text-sm font-medium text-white">
-                Calibration &amp; Provenance Note
-              </h2>
-              <p className="mt-3 text-xs leading-relaxed text-neutral-400">
-                This output is produced by a deterministic discrete-event
-                simulation on an invented site near 0°N, 0°E. It contains no
-                personal data, no real-world observations, and no measured
-                demand. Parameters (arrival rates, gate service rates, dwell
-                times, parking capacities, and parade band speeds) are
-                uncalibrated placeholders until observed gate scans, counts, or
-                telemetry are supplied.
-              </p>
-              <p className="mt-3 text-xs leading-relaxed text-neutral-400">
-                Before using this model for operational planning, calibrate the
-                scenario YAML against verified counts and follow the governance
-                checklist in{' '}
-                <a
-                  href="https://github.com/islegrid/islegrid-platform/blob/main/docs/synthetic-mobility.md"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
-                >
-                  docs/synthetic-mobility.md
-                </a>
-                .
-              </p>
-              <p className="mt-4 border-t border-white/10 pt-3 font-mono text-[11px] text-neutral-500">
-                Generated: {run.summary.generated_at} · Run ID: {run.run_id}
-              </p>
+                    .
+                  </p>
+                  <p className="mt-4 border-t border-white/10 pt-3 font-mono text-[11px] text-neutral-500">
+                    Generated: {run.summary.generated_at} · Run ID: {run.run_id}
+                  </p>
+                </div>
+              )}
             </div>
           </section>
         </>

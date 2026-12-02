@@ -10,6 +10,7 @@ import {
 import { API_BASE_URL } from '@/lib/api-config';
 import { CollapsiblePanel } from '@/components/collapsible-panel';
 import { FilterChipsBar, type FilterChip } from '@/components/ui/filter-chips';
+import { SubTabs } from '@/components/ui/sub-tabs';
 
 const IntelligenceMap = dynamic(
   () => import('./intelligence-map').then((m) => m.IntelligenceMap),
@@ -49,6 +50,9 @@ export function EntertainmentDashboard() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [tableTab, setTableTab] = useState<'parishes' | 'venues'>('parishes');
+  const [workspaceTab, setWorkspaceTab] = useState<'map' | 'charts' | 'tables'>(
+    'map',
+  );
   const [reloadSeq, setReloadSeq] = useState(0);
 
   const [data, setData] = useState<EntertainmentIntelligenceResponse | null>(
@@ -337,277 +341,319 @@ export function EntertainmentDashboard() {
         </dl>
       )}
 
-      {/* Synchronized Map + Charts */}
+      {/* Synchronized Workspace Sub-Tabs (Map / Charts / Tables & Exports) */}
       {data ? (
-        <>
-          <IntelligenceMap
-            data={data}
-            activeView={activeView}
-            selectedParish={selectedParish}
-            onSelectParish={setSelectedParish}
+        <div className="space-y-6">
+          <SubTabs
+            label="Intelligence workspace sections"
+            value={workspaceTab}
+            onChange={setWorkspaceTab}
+            options={[
+              { id: 'map', label: 'Map & Spatial View' },
+              { id: 'charts', label: 'Analytical Charts' },
+              {
+                id: 'tables',
+                label: 'Tables, Definitions & Exports',
+                count: data.tables.parishes.length,
+              },
+            ]}
           />
 
-          <IntelligenceCharts data={data} activeView={activeView} />
+          {workspaceTab === 'map' && (
+            <IntelligenceMap
+              data={data}
+              activeView={activeView}
+              selectedParish={selectedParish}
+              onSelectParish={setSelectedParish}
+            />
+          )}
 
-          {/* Synchronized Parish / Venue Tables */}
-          <CollapsiblePanel
-            title="Parish & venue tables"
-            subtitle="Click any parish row to synchronize map and charts"
-            badge={`${data.tables.parishes.length} parishes · ${data.tables.venues.length} venues`}
-            defaultOpen={false}
-          >
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="inline-flex border border-white/20">
-                  <button
-                    type="button"
-                    aria-pressed={tableTab === 'parishes'}
-                    onClick={() => setTableTab('parishes')}
-                    className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] ${
-                      tableTab === 'parishes'
-                        ? 'bg-white text-black'
-                        : 'text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    Parishes ({data.tables.parishes.length})
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={tableTab === 'venues'}
-                    onClick={() => setTableTab('venues')}
-                    className={`border-l border-white/20 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] ${
-                      tableTab === 'venues'
-                        ? 'bg-white text-black'
-                        : 'text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    Venues ({data.tables.venues.length})
-                  </button>
-                </div>
-                <p className="font-mono text-[11px] text-neutral-500">
-                  {tableTab === 'parishes'
-                    ? 'Click any parish row to synchronize map & charts'
-                    : `Showing venues for ${selectedParish ?? 'All Jamaica'}`}
-                </p>
-              </div>
+          {workspaceTab === 'charts' && (
+            <IntelligenceCharts data={data} activeView={activeView} />
+          )}
 
-              {tableTab === 'parishes' ? (
-                <div className="overflow-x-auto border border-white/15">
-                  <table className="w-full min-w-[780px] border-collapse text-left text-xs">
-                    <thead className="border-b border-white/20 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
-                      <tr>
-                        <th className="px-3.5 py-3">Parish</th>
-                        <th className="px-3.5 py-3 text-right">Venues</th>
-                        <th className="px-3.5 py-3 text-right">Listings</th>
-                        <th className="px-3.5 py-3 text-right">/ 100 km²</th>
-                        <th className="px-3.5 py-3 text-right">/ 10k pop</th>
-                        <th className="px-3.5 py-3 text-right">Mean dist</th>
-                        <th className="px-3.5 py-3 text-right">≤ 10 km</th>
-                        <th className="px-3.5 py-3 text-right">Median min</th>
-                        <th className="px-3.5 py-3 text-right">Kind</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/8">
-                      {data.tables.parishes.map((row) => {
-                        const active = selectedParish === row.name;
-                        return (
-                          <tr
-                            key={row.name}
-                            onClick={() =>
-                              setSelectedParish(active ? null : row.name)
-                            }
-                            className={`cursor-pointer transition-colors ${
-                              active
-                                ? 'bg-white/15 text-white'
-                                : 'text-neutral-300 hover:bg-white/5'
-                            }`}
-                          >
-                            <td className="px-3.5 py-2.5 font-medium text-white">
-                              {row.name}
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
-                              {row.venues}
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
-                              {row.event_listings}
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
-                              {row.venues_per_100km2}
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
-                              {row.venues_per_10k_people}
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono text-sky-300">
-                              {row.mean_distance_km !== null
-                                ? `${row.mean_distance_km} km`
-                                : '—'}
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
-                              {row.share_within_10km !== null
-                                ? `${row.share_within_10km}%`
-                                : '—'}
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono">
-                              {row.median_price_min !== null
-                                ? `${row.price_currency ?? ''} ${nf.format(row.median_price_min)}`
-                                : '—'}
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right font-mono text-[10px] uppercase text-neutral-500">
-                              {row.data_kind}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="max-h-[380px] overflow-auto border border-white/15">
-                  <table className="w-full min-w-[820px] border-collapse text-left text-xs">
-                    <thead className="sticky top-0 bg-black font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
-                      <tr className="border-b border-white/20">
-                        <th className="px-3.5 py-3">Venue</th>
-                        <th className="px-3.5 py-3">Parish</th>
-                        <th className="px-3.5 py-3">Category</th>
-                        <th className="px-3.5 py-3 text-right">Listings</th>
-                        <th className="px-3.5 py-3 text-right">Day share</th>
-                        <th className="px-3.5 py-3 text-right">Road dist</th>
-                        <th className="px-3.5 py-3 text-right">Pop ≤10 km</th>
-                        <th className="px-3.5 py-3">Top genres</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/8 text-neutral-300">
-                      {data.tables.venues.map((v) => (
-                        <tr key={v.venue_id} className="hover:bg-white/[0.03]">
-                          <td className="px-3.5 py-2.5 font-medium text-white">
-                            {v.name}
-                          </td>
-                          <td className="px-3.5 py-2.5">{v.parish}</td>
-                          <td className="px-3.5 py-2.5 text-neutral-400">
-                            {v.category}
-                          </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
-                            {v.event_listings}
-                          </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
-                            {v.listing_day_share}%
-                          </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono text-sky-300">
-                            {v.nearest_road_m} m
-                          </td>
-                          <td className="px-3.5 py-2.5 text-right font-mono">
-                            {nf.format(v.population_within_10km)}
-                          </td>
-                          <td className="px-3.5 py-2.5 text-neutral-400">
-                            {v.top_genres}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </CollapsiblePanel>
-
-          {/* Metric Definitions, Sources, Caveats & Permitted Downloads */}
-          <div className="space-y-4">
-            <CollapsiblePanel
-              title="Metric definitions & analytical caveats"
-              subtitle="EPSG:3448 units, methodology notes, and pipeline limitations"
-              badge={`${data.metric_definitions.length} metrics`}
-              defaultOpen={false}
-            >
-              <div className="space-y-4">
-                <dl className="divide-y divide-white/10">
-                  {data.metric_definitions.map((m) => (
-                    <div key={m.id} className="py-3 first:pt-0">
-                      <dt className="flex flex-wrap items-baseline justify-between gap-2 text-xs font-medium text-white">
-                        <span>
-                          {m.view} — {m.name}
-                        </span>
-                        <span className="font-mono text-[10px] text-neutral-500">
-                          {m.units}
-                        </span>
-                      </dt>
-                      <dd className="mt-1 text-xs leading-relaxed text-neutral-400">
-                        {m.definition}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="border-t border-white/12 pt-4">
-                  <p className="eyebrow text-neutral-500">Pipeline caveats</p>
-                  <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-neutral-400">
-                    {data.caveats.map((c) => (
-                      <li key={c}>• {c}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </CollapsiblePanel>
-
-            <div className="grid gap-4 lg:grid-cols-2">
+          {workspaceTab === 'tables' && (
+            <div className="space-y-5">
+              {/* Synchronized Parish / Venue Tables */}
               <CollapsiblePanel
-                title="Source information & provenance"
-                subtitle="Observed, estimated, and synthetic layer attribution"
-                badge={`${data.sources.length} layers`}
-                defaultOpen={false}
+                title="Parish & venue tables"
+                subtitle="Click any parish row to synchronize map and charts"
+                badge={`${data.tables.parishes.length} parishes · ${data.tables.venues.length} venues`}
+                defaultOpen={true}
               >
-                <ul className="divide-y divide-white/10 text-xs">
-                  {data.sources.map((s) => (
-                    <li key={s.layer} className="py-3 first:pt-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-white">
-                          {s.layer}
-                        </span>
-                        <span className="border border-white/20 px-1.5 py-0.5 font-mono text-[9px] uppercase text-neutral-300">
-                          {s.data_kind}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-neutral-400">{s.source}</p>
-                      <p className="mt-0.5 font-mono text-[10px] text-neutral-500">
-                        License: {s.license}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </CollapsiblePanel>
-
-              <CollapsiblePanel
-                title="Permitted downloads"
-                subtitle="Pre-computed GeoJSON, CSV, and analysis outputs"
-                badge={`${data.downloads.length} files`}
-                defaultOpen={false}
-              >
-                <ul className="max-h-[300px] divide-y divide-white/8 overflow-y-auto text-xs">
-                  {data.downloads.map((artifact) => (
-                    <li
-                      key={artifact.filename}
-                      className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-mono text-[11px] text-white">
-                          {artifact.filename}
-                        </p>
-                        <p className="truncate text-[11px] text-neutral-500">
-                          {artifact.description}
-                        </p>
-                      </div>
-                      <a
-                        href={client.downloadUrl(artifact.url)}
-                        download
-                        className="shrink-0 border border-white/25 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-200 transition-colors hover:border-white hover:bg-white hover:text-black"
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="inline-flex border border-white/20">
+                      <button
+                        type="button"
+                        aria-pressed={tableTab === 'parishes'}
+                        onClick={() => setTableTab('parishes')}
+                        className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] ${
+                          tableTab === 'parishes'
+                            ? 'bg-white text-black'
+                            : 'text-neutral-400 hover:text-white'
+                        }`}
                       >
-                        Download
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                        Parishes ({data.tables.parishes.length})
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={tableTab === 'venues'}
+                        onClick={() => setTableTab('venues')}
+                        className={`border-l border-white/20 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] ${
+                          tableTab === 'venues'
+                            ? 'bg-white text-black'
+                            : 'text-neutral-400 hover:text-white'
+                        }`}
+                      >
+                        Venues ({data.tables.venues.length})
+                      </button>
+                    </div>
+                    <p className="font-mono text-[11px] text-neutral-500">
+                      {tableTab === 'parishes'
+                        ? 'Click any parish row to synchronize map & charts'
+                        : `Showing venues for ${selectedParish ?? 'All Jamaica'}`}
+                    </p>
+                  </div>
+
+                  {tableTab === 'parishes' ? (
+                    <div className="overflow-x-auto border border-white/15">
+                      <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                        <thead className="border-b border-white/20 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                          <tr>
+                            <th className="px-3.5 py-3">Parish</th>
+                            <th className="px-3.5 py-3 text-right">Venues</th>
+                            <th className="px-3.5 py-3 text-right">Listings</th>
+                            <th className="px-3.5 py-3 text-right">
+                              / 100 km²
+                            </th>
+                            <th className="px-3.5 py-3 text-right">
+                              / 10k pop
+                            </th>
+                            <th className="px-3.5 py-3 text-right">
+                              Mean dist
+                            </th>
+                            <th className="px-3.5 py-3 text-right">≤ 10 km</th>
+                            <th className="px-3.5 py-3 text-right">
+                              Median min
+                            </th>
+                            <th className="px-3.5 py-3 text-right">Kind</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/8">
+                          {data.tables.parishes.map((row) => {
+                            const active = selectedParish === row.name;
+                            return (
+                              <tr
+                                key={row.name}
+                                onClick={() =>
+                                  setSelectedParish(active ? null : row.name)
+                                }
+                                className={`cursor-pointer transition-colors ${
+                                  active
+                                    ? 'bg-white/15 text-white'
+                                    : 'text-neutral-300 hover:bg-white/5'
+                                }`}
+                              >
+                                <td className="px-3.5 py-2.5 font-medium text-white">
+                                  {row.name}
+                                </td>
+                                <td className="px-3.5 py-2.5 text-right font-mono">
+                                  {row.venues}
+                                </td>
+                                <td className="px-3.5 py-2.5 text-right font-mono">
+                                  {row.event_listings}
+                                </td>
+                                <td className="px-3.5 py-2.5 text-right font-mono">
+                                  {row.venues_per_100km2}
+                                </td>
+                                <td className="px-3.5 py-2.5 text-right font-mono">
+                                  {row.venues_per_10k_people}
+                                </td>
+                                <td className="px-3.5 py-2.5 text-right font-mono text-sky-300">
+                                  {row.mean_distance_km !== null
+                                    ? `${row.mean_distance_km} km`
+                                    : '—'}
+                                </td>
+                                <td className="px-3.5 py-2.5 text-right font-mono">
+                                  {row.share_within_10km !== null
+                                    ? `${row.share_within_10km}%`
+                                    : '—'}
+                                </td>
+                                <td className="px-3.5 py-2.5 text-right font-mono">
+                                  {row.median_price_min !== null
+                                    ? `${row.price_currency ?? ''} ${nf.format(row.median_price_min)}`
+                                    : '—'}
+                                </td>
+                                <td className="px-3.5 py-2.5 text-right font-mono text-[10px] uppercase text-neutral-500">
+                                  {row.data_kind}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="max-h-[380px] overflow-auto border border-white/15">
+                      <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+                        <thead className="sticky top-0 bg-black font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                          <tr className="border-b border-white/20">
+                            <th className="px-3.5 py-3">Venue</th>
+                            <th className="px-3.5 py-3">Parish</th>
+                            <th className="px-3.5 py-3">Category</th>
+                            <th className="px-3.5 py-3 text-right">Listings</th>
+                            <th className="px-3.5 py-3 text-right">
+                              Day share
+                            </th>
+                            <th className="px-3.5 py-3 text-right">
+                              Road dist
+                            </th>
+                            <th className="px-3.5 py-3 text-right">
+                              Pop ≤10 km
+                            </th>
+                            <th className="px-3.5 py-3">Top genres</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/8 text-neutral-300">
+                          {data.tables.venues.map((v) => (
+                            <tr
+                              key={v.venue_id}
+                              className="hover:bg-white/[0.03]"
+                            >
+                              <td className="px-3.5 py-2.5 font-medium text-white">
+                                {v.name}
+                              </td>
+                              <td className="px-3.5 py-2.5">{v.parish}</td>
+                              <td className="px-3.5 py-2.5 text-neutral-400">
+                                {v.category}
+                              </td>
+                              <td className="px-3.5 py-2.5 text-right font-mono">
+                                {v.event_listings}
+                              </td>
+                              <td className="px-3.5 py-2.5 text-right font-mono">
+                                {v.listing_day_share}%
+                              </td>
+                              <td className="px-3.5 py-2.5 text-right font-mono text-sky-300">
+                                {v.nearest_road_m} m
+                              </td>
+                              <td className="px-3.5 py-2.5 text-right font-mono">
+                                {nf.format(v.population_within_10km)}
+                              </td>
+                              <td className="px-3.5 py-2.5 text-neutral-400">
+                                {v.top_genres}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
               </CollapsiblePanel>
+
+              {/* Metric Definitions, Sources, Caveats & Permitted Downloads */}
+              <div className="space-y-4">
+                <CollapsiblePanel
+                  title="Metric definitions & analytical caveats"
+                  subtitle="EPSG:3448 units, methodology notes, and pipeline limitations"
+                  badge={`${data.metric_definitions.length} metrics`}
+                  defaultOpen={false}
+                >
+                  <div className="space-y-4">
+                    <dl className="divide-y divide-white/10">
+                      {data.metric_definitions.map((m) => (
+                        <div key={m.id} className="py-3 first:pt-0">
+                          <dt className="flex flex-wrap items-baseline justify-between gap-2 text-xs font-medium text-white">
+                            <span>
+                              {m.view} — {m.name}
+                            </span>
+                            <span className="font-mono text-[10px] text-neutral-500">
+                              {m.units}
+                            </span>
+                          </dt>
+                          <dd className="mt-1 text-xs leading-relaxed text-neutral-400">
+                            {m.definition}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="border-t border-white/12 pt-4">
+                      <p className="eyebrow text-neutral-500">
+                        Pipeline caveats
+                      </p>
+                      <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-neutral-400">
+                        {data.caveats.map((c) => (
+                          <li key={c}>• {c}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </CollapsiblePanel>
+
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <CollapsiblePanel
+                    title="Source information & provenance"
+                    subtitle="Observed, estimated, and synthetic layer attribution"
+                    badge={`${data.sources.length} layers`}
+                    defaultOpen={false}
+                  >
+                    <ul className="divide-y divide-white/10 text-xs">
+                      {data.sources.map((s) => (
+                        <li key={s.layer} className="py-3 first:pt-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-white">
+                              {s.layer}
+                            </span>
+                            <span className="border border-white/20 px-1.5 py-0.5 font-mono text-[9px] uppercase text-neutral-300">
+                              {s.data_kind}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-neutral-400">{s.source}</p>
+                          <p className="mt-0.5 font-mono text-[10px] text-neutral-500">
+                            License: {s.license}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </CollapsiblePanel>
+
+                  <CollapsiblePanel
+                    title="Permitted downloads"
+                    subtitle="Pre-computed GeoJSON, CSV, and analysis outputs"
+                    badge={`${data.downloads.length} files`}
+                    defaultOpen={false}
+                  >
+                    <ul className="max-h-[300px] divide-y divide-white/8 overflow-y-auto text-xs">
+                      {data.downloads.map((artifact) => (
+                        <li
+                          key={artifact.filename}
+                          className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-mono text-[11px] text-white">
+                              {artifact.filename}
+                            </p>
+                            <p className="truncate text-[11px] text-neutral-500">
+                              {artifact.description}
+                            </p>
+                          </div>
+                          <a
+                            href={client.downloadUrl(artifact.url)}
+                            download
+                            className="shrink-0 border border-white/25 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-200 transition-colors hover:border-white hover:bg-white hover:text-black"
+                          >
+                            Download
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </CollapsiblePanel>
+                </div>
+              </div>
             </div>
-          </div>
-        </>
+          )}
+        </div>
       ) : (
         <div
           role="status"

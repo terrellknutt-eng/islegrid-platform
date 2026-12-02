@@ -7,10 +7,12 @@ import type { DotMatrixEngine } from '@/lib/geo/dot-matrix-engine';
 import { formatLonLat, padBBox } from '@/lib/geo/geometry';
 import { selectTerritory } from '@/lib/territory-selection';
 
-const CYCLE_MS = 4600;
+const CYCLE_MS = 4800;
 const HERO_BBOX = padBBox(REGION_BBOX, 0.01);
 const LATITUDES = [10, 15, 20, 25];
 const LONGITUDES = [-85, -80, -75, -70, -65, -60];
+
+type HeroMapMode = 'morph' | 'region';
 
 interface Overlay {
   width: number;
@@ -25,13 +27,16 @@ const nf = new Intl.NumberFormat('en-US');
 export function Hero() {
   const reducedMotion = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
+  const [mapMode, setMapMode] = useState<HeroMapMode>('morph');
   const [hovered, setHovered] = useState<string | null>(null);
   const [userPaused, setUserPaused] = useState(false);
   const [engine, setEngine] = useState<DotMatrixEngine | null>(null);
   const [layoutVersion, setLayoutVersion] = useState(0);
 
-  const paused = userPaused || reducedMotion || hovered !== null;
-  const activeId = hovered ?? FEATURED_IDS[index] ?? 'JAM';
+  const paused =
+    userPaused || reducedMotion || (mapMode === 'region' && hovered !== null);
+  const activeId =
+    (mapMode === 'region' ? hovered : null) ?? FEATURED_IDS[index] ?? 'JAM';
   const territory = getTerritory(activeId);
 
   useEffect(() => {
@@ -43,10 +48,16 @@ export function Hero() {
     return () => window.clearTimeout(timer);
   }, [index, paused]);
 
-  const view = useMemo(
-    () => ({ bbox: HERO_BBOX, activeId, focus: false }),
-    [activeId],
-  );
+  const view = useMemo(() => {
+    if (mapMode === 'morph' && territory) {
+      return {
+        bbox: padBBox(territory.bbox, 0.16, 0.42),
+        activeId: territory.id,
+        focus: true,
+      };
+    }
+    return { bbox: HERO_BBOX, activeId, focus: false };
+  }, [mapMode, territory, activeId]);
 
   const handleLayout = useCallback((next: DotMatrixEngine) => {
     setEngine(next);
@@ -184,7 +195,7 @@ export function Hero() {
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-5">
+            <div className="flex flex-wrap items-center gap-4">
               <div
                 className="flex gap-1"
                 role="group"
@@ -229,6 +240,16 @@ export function Hero() {
                   {userPaused ? 'Play' : 'Pause'}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() =>
+                  setMapMode((m) => (m === 'morph' ? 'region' : 'morph'))
+                }
+                aria-pressed={mapMode === 'region'}
+                className="eyebrow border border-white/15 px-2.5 py-1 text-neutral-400 transition-colors hover:border-white/40 hover:text-white"
+              >
+                {mapMode === 'morph' ? 'Full region' : 'Country morph'}
+              </button>
             </div>
           </div>
         </div>

@@ -190,6 +190,19 @@ See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff.
   - Features clean white and light-grey extruded buildings with directional lighting, soft architectural ground shadows, surrounding street context, smooth camera transitions (`easeTo`), clickable building details (area m², disclosed estimated height, ODbL 1.0 license), minimal floating controls (`+`/`−`, `3D`/`2D`, `↻ Rotate 45°`, `⌖ Reset`, `⛶ Fullscreen`), expandable `Layers` popover, and a `Brand & Embed` white-label popover (`ISLE GRID` light architectural, `ISLE GRID Dark`, `JamaicaHub`, and `Custom Client` with live accent picker and copyable `<islegrid-map>` embed snippet).
   - Unavailable interior and safety-critical layers are hidden gracefully without disabling the map or flooding the canvas with warnings; height estimation and ODbL 1.0 attribution remain cleanly disclosed in a compact bottom-left pill and expandable provenance panel.
 
+## Layout De-Congestion & Seamless Dot-Matrix Country Morph (2026-12-02, branch `codex/ui-polish-and-dot-morph`)
+
+- **Seamless dot-matrix country morph (`apps/web/lib/geo/dot-matrix-engine.ts`, `apps/web/components/hero.tsx`):**
+  - Restored particle-to-particle country morphing on the homepage Hero by transitioning `DotMatrixEngine` between each featured Caribbean territory's real bounding box (`focus: true`), and refined `morphTo()` so denser target silhouettes spawn from spatially corresponding dots in the previous country instead of popping in from opacity zero.
+  - Preserved `prefers-reduced-motion` support, `Play` / `Pause`, manual territory selection indicators, and added a subtle `Full region` / `Country morph` toggle.
+- **Cross-site congestion reduction (zero feature removal):**
+  - **Datasets (`/data`):** Simplified `AttributeTable` to 5 high-priority columns (`Feature`, `Region`, `Category`, `Metric`, `Provenance`) with expandable inline record details (`Record ID`, `Date`, `Coordinates EPSG:4326`, `Notes`) and pagination.
+  - **Intelligence (`/intelligence`):** Organized the workspace below the visible provenance banner, 7 view tabs, and filter chips into 3 calm `SubTabs` (`Map & Spatial View`, `Analytical Charts`, `Tables, Definitions & Exports`).
+  - **Carnival (`/carnival`):** Organized the workspace below the visible provenance banner, filters, and KPI strip into 3 focused `SubTabs` (`Map & Corridor Layers`, `Catchments, Parking & Overlap`, `Provenance & Exports`).
+  - **Simulation (`/simulation`):** Grouped the 4 bottom technical panels into 3 `SubTabs` (`QC Checks & Calibration`, `Scenario Parameters`, `Permitted Downloads`) while keeping the permanent synthetic banner visible at the top and on every map and chart card.
+  - **Admin (`/admin`):** Added `FilterChipsBar` with one-click reset to the Venues & Pins directory.
+- **Scope:** Frontend-only in isolated worktree (`codex/ui-polish-and-dot-morph`); not merged to `main`, not pushed to `main`, and not deployed.
+
 ## Venue 3D layout pilot (2026-12-02): stopped, layout unavailable
 
 - **Precondition not met:** the pilot needs one approved Jamaican venue with written operator permission. The latest review (`data/processed/observed/jm/venue-review/20261202T043756Z`) has 0 approved venues, 15 pending human review and 549 candidates. No operator permission, licensed footprint, surveyed dimensions, elevations, site or floor plans, or approved facility, parking or access data is on file.

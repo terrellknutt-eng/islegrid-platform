@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { SpatialPointFeature } from '@islegrid/maps';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 
-type SortKey = 'id' | 'name' | 'region' | 'category' | 'date' | 'value';
+type SortKey = 'name' | 'region' | 'category' | 'value';
 
 interface AttributeTableProps {
   features: readonly SpatialPointFeature[];
@@ -17,10 +17,11 @@ export function AttributeTable({
   selectedId,
   onSelect,
 }: AttributeTableProps) {
-  const [sortKey, setSortKey] = useState<SortKey>('date');
-  const [ascending, setAscending] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>('name');
+  const [ascending, setAscending] = useState(true);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const sorted = useMemo(() => {
     const copy = [...features];
@@ -48,7 +49,7 @@ export function AttributeTable({
     if (sortKey === key) setAscending((v) => !v);
     else {
       setSortKey(key);
-      setAscending(key === 'name' || key === 'id');
+      setAscending(key === 'name');
     }
   };
 
@@ -62,23 +63,21 @@ export function AttributeTable({
 
   return (
     <div className="border border-white/12">
-      <div className="max-h-[340px] overflow-auto">
-        <table className="w-full min-w-[680px] border-collapse text-left">
-          <thead className="sticky top-0 z-10 bg-black">
-            <tr className="border-b border-white/20">
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left">
+          <thead className="bg-black">
+            <tr className="border-b border-white/15">
               {(
                 [
-                  ['id', 'ID'],
                   ['name', 'Feature'],
                   ['region', 'Region'],
                   ['category', 'Category'],
-                  ['date', 'Date'],
-                  ['value', 'Value'],
+                  ['value', 'Metric'],
                 ] as const
               ).map(([key, label]) => (
                 <th
                   key={key}
-                  className="px-3 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400"
+                  className="px-3.5 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400"
                 >
                   <button
                     type="button"
@@ -92,53 +91,109 @@ export function AttributeTable({
                   </button>
                 </th>
               ))}
-              <th className="px-3 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+              <th className="hidden px-3.5 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400 sm:table-cell">
                 Provenance
               </th>
-              <th className="px-3 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
-                Lon, Lat
+              <th className="px-3.5 py-3 text-right font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+                Record
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/8 text-xs">
             {pageSlice.map((feature) => {
               const isSelected = feature.id === selectedId;
+              const isExpanded = expandedId === feature.id;
               return (
-                <tr
-                  key={feature.id}
-                  onClick={() => onSelect(feature)}
-                  className={`cursor-pointer transition-colors ${
-                    isSelected
-                      ? 'bg-white/12 text-white'
-                      : 'text-neutral-300 hover:bg-white/5'
-                  }`}
-                >
-                  <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-neutral-400">
-                    {feature.id}
-                  </td>
-                  <td className="px-3 py-2.5 font-medium text-white">
-                    {feature.name}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-neutral-400">
-                    {feature.region}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-neutral-300">
-                    {feature.category}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] tabular-nums text-neutral-400">
-                    {feature.date}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] tabular-nums text-sky-300">
-                    {feature.value} {feature.unit}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400">
-                    {feature.dataKind}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] tabular-nums text-neutral-500">
-                    {feature.coordinates[0].toFixed(3)},{' '}
-                    {feature.coordinates[1].toFixed(3)}
-                  </td>
-                </tr>
+                <Fragment key={feature.id}>
+                  <tr
+                    onClick={() => onSelect(feature)}
+                    className={`cursor-pointer transition-colors ${
+                      isSelected
+                        ? 'bg-white/10 text-white'
+                        : 'text-neutral-300 hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <td className="px-3.5 py-3 font-medium text-white">
+                      {feature.name}
+                    </td>
+                    <td className="whitespace-nowrap px-3.5 py-3 text-neutral-400">
+                      {feature.region}
+                    </td>
+                    <td className="whitespace-nowrap px-3.5 py-3 text-neutral-300">
+                      {feature.category}
+                    </td>
+                    <td className="whitespace-nowrap px-3.5 py-3 font-mono text-[11px] tabular-nums text-sky-300">
+                      {feature.value.toLocaleString()} {feature.unit}
+                    </td>
+                    <td className="hidden whitespace-nowrap px-3.5 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 sm:table-cell">
+                      {feature.dataKind}
+                    </td>
+                    <td className="whitespace-nowrap px-3.5 py-3 text-right">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setExpandedId(isExpanded ? null : feature.id);
+                        }}
+                        className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 underline-offset-4 hover:text-white hover:underline"
+                      >
+                        {isExpanded ? 'Hide' : 'Details'}
+                      </button>
+                    </td>
+                  </tr>
+                  {isExpanded && (
+                    <tr className="bg-white/[0.02]">
+                      <td colSpan={6} className="px-4 py-3.5">
+                        <dl className="grid gap-x-6 gap-y-2 text-[11px] sm:grid-cols-4">
+                          <div>
+                            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
+                              Record ID
+                            </dt>
+                            <dd className="mt-0.5 font-mono text-neutral-300">
+                              {feature.id}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
+                              Date
+                            </dt>
+                            <dd className="mt-0.5 font-mono text-neutral-300">
+                              {feature.date}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
+                              Coordinates (EPSG:4326)
+                            </dt>
+                            <dd className="mt-0.5 font-mono tabular-nums text-neutral-300">
+                              {feature.coordinates[0].toFixed(4)},{' '}
+                              {feature.coordinates[1].toFixed(4)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
+                              Provenance
+                            </dt>
+                            <dd className="mt-0.5 font-mono uppercase text-neutral-300">
+                              {feature.dataKind}
+                            </dd>
+                          </div>
+                          {feature.notes && (
+                            <div className="sm:col-span-4">
+                              <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
+                                Notes
+                              </dt>
+                              <dd className="mt-0.5 leading-relaxed text-neutral-400">
+                                {feature.notes}
+                              </dd>
+                            </div>
+                          )}
+                        </dl>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>

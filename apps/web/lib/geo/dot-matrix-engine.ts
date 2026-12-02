@@ -440,6 +440,16 @@ export class DotMatrixEngine {
         this.y0[i] = sy[src] ?? ty;
         this.a0[i] = sa[src] ?? 0;
         this.r0[i] = sr[src] ?? radius;
+      } else if (animate && prev > 0) {
+        // Morphing into a denser shape: spawn from a spatially corresponding dot in the previous shape.
+        const fallback = Math.min(
+          prev - 1,
+          Math.floor((i / Math.max(1, targets.count)) * prev),
+        );
+        this.x0[i] = sx[fallback] ?? tx;
+        this.y0[i] = sy[fallback] ?? ty;
+        this.a0[i] = (sa[fallback] ?? 0.4) * 0.7;
+        this.r0[i] = (sr[fallback] ?? radius) * 0.75;
       } else if (animate) {
         // First appearance: dots condense in place.
         this.x0[i] = tx;

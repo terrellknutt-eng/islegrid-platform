@@ -11,6 +11,7 @@ import {
 import { API_BASE_URL } from '@/lib/api-config';
 import { CollapsiblePanel } from '@/components/collapsible-panel';
 import { FilterChipsBar, type FilterChip } from '@/components/ui/filter-chips';
+import { SubTabs } from '@/components/ui/sub-tabs';
 import type { CarnivalLayerToggles } from './carnival-map';
 
 const CarnivalMap = dynamic(
@@ -58,6 +59,9 @@ export function CarnivalWorkspace() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadSeq, setReloadSeq] = useState(0);
+  const [workspaceTab, setWorkspaceTab] = useState<
+    'map' | 'analytics' | 'provenance'
+  >('map');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -445,8 +449,30 @@ export function CarnivalWorkspace() {
         </dl>
       )}
 
-      {/* Map + Layer Toggles */}
+      {/* Workspace Sub-Tabs */}
       {data && (
+        <SubTabs
+          label="Carnival workspace sections"
+          value={workspaceTab}
+          onChange={setWorkspaceTab}
+          options={[
+            { id: 'map', label: 'Map & Corridor Layers' },
+            {
+              id: 'analytics',
+              label: 'Catchments, Parking & Overlap',
+              count: data.events.length,
+            },
+            {
+              id: 'provenance',
+              label: 'Provenance & Exports',
+              count: data.downloads.length,
+            },
+          ]}
+        />
+      )}
+
+      {/* Map + Layer Toggles */}
+      {data && workspaceTab === 'map' && (
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-9">
             <CarnivalMap
@@ -514,7 +540,7 @@ export function CarnivalWorkspace() {
       )}
 
       {/* Commercial Catchments & Sponsorship Opportunity Indicators */}
-      {data && (
+      {data && workspaceTab === 'analytics' && (
         <CollapsiblePanel
           title="Commercial catchments & sponsorship indicators"
           subtitle={`Corridor buffers (${bufferMeters} m) and venue catchments (${catchmentMeters} m)`}
@@ -849,12 +875,12 @@ export function CarnivalWorkspace() {
       )}
 
       {/* Source, Date, Methodology, Provenance Matrix & Permitted Downloads */}
-      {data && (
+      {data && workspaceTab === 'provenance' && (
         <CollapsiblePanel
           title="Provenance, methodology & permitted downloads"
           subtitle="Observed / estimated / synthetic layer lineage and downloadable files"
           badge={`${data.downloads.length} files`}
-          defaultOpen={false}
+          defaultOpen={true}
         >
           <div className="grid gap-6 lg:grid-cols-12">
             <section className="space-y-5 border border-white/15 bg-black p-6 lg:col-span-7">

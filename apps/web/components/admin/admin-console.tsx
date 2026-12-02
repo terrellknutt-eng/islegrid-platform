@@ -18,6 +18,7 @@ import {
   type VerificationStatus,
 } from '@islegrid/sdk';
 import { API_BASE_URL } from '@/lib/api-config';
+import { FilterChipsBar, type FilterChip } from '@/components/ui/filter-chips';
 import { EXPLORER_COUNTRY_IDS } from '@/lib/explorer/types';
 import { getTerritory } from '@/lib/geo/caribbean';
 
@@ -669,6 +670,36 @@ export function AdminConsole() {
                 <option value="rejected">Rejected</option>
               </select>
             </div>
+
+            <FilterChipsBar
+              chips={[
+                ...(search.trim()
+                  ? [
+                      {
+                        id: 'search',
+                        label: 'Search',
+                        value: search.trim(),
+                        onRemove: () => setSearch(''),
+                      } satisfies FilterChip,
+                    ]
+                  : []),
+                ...(statusFilter !== 'all'
+                  ? [
+                      {
+                        id: 'status',
+                        label: 'Status',
+                        value: statusFilter,
+                        onRemove: () => setStatusFilter('all'),
+                      } satisfies FilterChip,
+                    ]
+                  : []),
+              ]}
+              onResetAll={() => {
+                setSearch('');
+                setStatusFilter('all');
+              }}
+              summary={`${visibleVenues.length} of ${venues.length} records`}
+            />
 
             <div className="flex items-center justify-between">
               <p className="eyebrow text-neutral-500">
