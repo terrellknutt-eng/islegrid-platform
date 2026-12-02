@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { CollapsiblePanel } from '@/components/collapsible-panel';
 import { DotMatrixCanvas } from '@/components/dot-matrix-canvas';
 import { CountryVectorMap } from './country-vector-map';
 import { isExplorerCountryId } from '@/lib/explorer/config';
@@ -365,45 +366,47 @@ export function CountryDashboard({
             </div>
           </div>
 
-          {/* Available Datasets */}
-          <div>
-            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-white/15 pb-3">
-              <p className="eyebrow text-neutral-500">Available datasets</p>
-              <p className="font-mono text-[11px] text-neutral-500">
-                {filteredDatasets.length === 0
-                  ? '0 records'
-                  : `${filteredDatasets.length} ${
-                      filteredDatasets.length === 1 ? 'entry' : 'entries'
-                    }`}
-              </p>
-            </div>
-
+          {/* Available Datasets (collapsible to keep overview calm) */}
+          <CollapsiblePanel
+            title="Available datasets"
+            subtitle="Expand to inspect published records, provenance, CRS and update dates"
+            badge={
+              filteredDatasets.length === 0
+                ? '0 records'
+                : `${filteredDatasets.length} ${
+                    filteredDatasets.length === 1 ? 'entry' : 'entries'
+                  }`
+            }
+            defaultOpen={false}
+          >
             {filteredDatasets.length === 0 ? (
-              <div className="border-b border-white/12 py-10">
-                <p className="text-base font-medium text-white">
+              <div className="py-4">
+                <p className="text-sm font-medium text-white">
                   No dataset available
                 </p>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-500">
+                <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-neutral-500">
                   {dashboard.country.marketStatus === 'coming_soon'
                     ? `${dashboard.country.name} is scheduled for future onboarding. Only the observed 1:10m reference boundary is currently displayed on the map above.`
                     : 'No datasets are published in this category yet.'}
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-white/12 border-b border-white/12">
+              <ul className="divide-y divide-white/10">
                 {filteredDatasets.map((dataset) => (
                   <DatasetRow key={dataset.id} dataset={dataset} />
                 ))}
               </ul>
             )}
-          </div>
+          </CollapsiblePanel>
 
-          {/* Maps catalogue */}
-          <div>
-            <p className="eyebrow border-b border-white/15 pb-3 text-neutral-500">
-              Maps
-            </p>
-            <div className="mt-4 grid gap-6 sm:grid-cols-3">
+          {/* Maps catalogue (collapsible) */}
+          <CollapsiblePanel
+            title="Map views"
+            subtitle="Switch between dot-matrix, vector and future thematic layers"
+            badge={`${dashboard.maps.length} views`}
+            defaultOpen={false}
+          >
+            <div className="grid gap-6 sm:grid-cols-3">
               {dashboard.maps.map((layer) => {
                 const interactive =
                   layer.mode === 'dot-matrix' || layer.mode === 'vector';
@@ -453,7 +456,7 @@ export function CountryDashboard({
                 );
               })}
             </div>
-          </div>
+          </CollapsiblePanel>
         </div>
       )}
 
@@ -484,6 +487,7 @@ export function CountryDashboard({
 }
 
 function DatasetRow({ dataset }: { dataset: CountryDataset }) {
+  const [open, setOpen] = useState(false);
   const statusText =
     dataset.availability === 'available'
       ? 'Available'
@@ -492,62 +496,80 @@ function DatasetRow({ dataset }: { dataset: CountryDataset }) {
         : 'Coming soon';
 
   return (
-    <li className="py-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <div className="min-w-0">
-          <h4 className="text-[1rem] font-medium tracking-[-0.01em] text-white">
+    <li className="py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className="group flex min-w-0 flex-1 items-center justify-between gap-4 text-left"
+        >
+          <span className="truncate text-[0.9375rem] font-medium tracking-[-0.01em] text-white group-hover:underline group-hover:underline-offset-4">
             {dataset.title}
-          </h4>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-neutral-400">
+          </span>
+          <span className="flex shrink-0 items-center gap-2.5">
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 sm:inline">
+              {dataset.dataKind}
+            </span>
+            <span
+              className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
+                dataset.availability === 'available'
+                  ? 'border-white/40 text-white'
+                  : 'border-white/15 text-neutral-500'
+              }`}
+            >
+              {statusText}
+            </span>
+            <span className="font-mono text-xs text-neutral-500 group-hover:text-white">
+              {open ? '−' : '+'}
+            </span>
+          </span>
+        </button>
+      </div>
+
+      {open && (
+        <div className="mt-3 border-t border-white/8 pt-3">
+          <p className="max-w-2xl text-xs leading-relaxed text-neutral-400">
             {dataset.summary}
           </p>
+          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-[11px] text-neutral-500 sm:grid-cols-5">
+            <div>
+              <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
+                Provenance
+              </dt>
+              <dd className="mt-0.5 text-neutral-300">{dataset.dataKind}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
+                Format
+              </dt>
+              <dd className="mt-0.5">
+                {dataset.geometry} · {dataset.format}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
+                Coverage
+              </dt>
+              <dd className="mt-0.5 text-neutral-400">{dataset.coverage}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
+                CRS
+              </dt>
+              <dd className="mt-0.5">{dataset.crs}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
+                Last update
+              </dt>
+              <dd className="mt-0.5 tabular-nums">
+                {dataset.lastUpdated ?? 'Not published'}
+              </dd>
+            </div>
+          </dl>
         </div>
-        <span
-          className={`shrink-0 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
-            dataset.availability === 'available'
-              ? 'border-white/40 text-white'
-              : 'border-white/15 text-neutral-500'
-          }`}
-        >
-          {statusText}
-        </span>
-      </div>
-      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-[11px] text-neutral-500 sm:grid-cols-5">
-        <div>
-          <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
-            Provenance
-          </dt>
-          <dd className="mt-0.5 text-neutral-300">{dataset.dataKind}</dd>
-        </div>
-        <div>
-          <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
-            Format
-          </dt>
-          <dd className="mt-0.5">
-            {dataset.geometry} · {dataset.format}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
-            Coverage
-          </dt>
-          <dd className="mt-0.5 text-neutral-400">{dataset.coverage}</dd>
-        </div>
-        <div>
-          <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
-            CRS
-          </dt>
-          <dd className="mt-0.5">{dataset.crs}</dd>
-        </div>
-        <div>
-          <dt className="text-[10px] uppercase tracking-[0.12em] text-neutral-600">
-            Last update
-          </dt>
-          <dd className="mt-0.5 tabular-nums">
-            {dataset.lastUpdated ?? 'Not published'}
-          </dd>
-        </div>
-      </dl>
+      )}
     </li>
   );
 }

@@ -297,15 +297,23 @@ export function Venue3DExplorer() {
 
         <div className="min-w-0 lg:col-span-5">
           <CollapsiblePanel
-            title="Embeddable SDK & Brand Presets"
-            subtitle="ISLE GRID monochrome · JamaicaHub · Custom white-label"
+            title="Venue Facilities & Client Embed"
+            subtitle="Wayfinding readiness · ISLE GRID · JamaicaHub · Custom"
           >
-            <p className="text-xs leading-relaxed text-neutral-400">
-              Switch presets directly in the floating top-left bar to preview
-              ISLE GRID architectural light, monochrome dark, JamaicaHub, or a
-              custom client accent color. Unavailable interior and safety layers
-              remain hidden until operator-approved plans are published.
-            </p>
+            <div className="space-y-3 text-xs leading-relaxed text-neutral-400">
+              <p>
+                Event managers can publish verified entrances, restrooms, bars,
+                first-aid stations, and parking pins to this venue layout. Once
+                approved, they render automatically alongside the 3D buildings,
+                dashed venue perimeter, and client-side &ldquo;You are
+                here&rdquo; locator.
+              </p>
+              <p className="border-t border-white/10 pt-2.5 text-[11px] text-neutral-500">
+                Switch presets in the top-left bar to preview ISLE GRID light
+                architectural, dark monochrome, JamaicaHub, or a custom client
+                brand color.
+              </p>
+            </div>
           </CollapsiblePanel>
         </div>
       </div>

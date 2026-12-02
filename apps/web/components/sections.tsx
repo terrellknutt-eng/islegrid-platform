@@ -295,7 +295,61 @@ export function Intelligence() {
           title="From geography to decisions."
           body="Thematic intelligence products built on the same spatial foundation, for operators, investors, governments and researchers."
         />
-        <div className="mt-16 grid gap-16 md:grid-cols-3 md:gap-8 lg:mt-24">
+
+        {/* Scannable workspace directory */}
+        <ul className="mt-12 divide-y divide-black/12 border-y border-black/12">
+          {[
+            {
+              href: '/venues/3d',
+              title: 'Venue atlas & 3D layouts',
+              meta: 'Isometric OSM exteriors · JamaicaHub embed-ready',
+            },
+            {
+              href: '/intelligence',
+              title: 'Entertainment intelligence',
+              meta: 'Venue density · seasonality · accessibility · saturation',
+            },
+            {
+              href: '/carnival',
+              title: 'Carnival intelligence',
+              meta: 'Official road closures · catchments · parking · overlap',
+            },
+            {
+              href: '/simulation',
+              title: 'Mobility simulation (synthetic)',
+              meta: 'Discrete-event flows · gate queues · parade progression',
+            },
+            {
+              href: '/data',
+              title: 'Geospatial data explorer',
+              meta: 'Observed boundaries · filters · provenance · exports',
+            },
+          ].map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-black/[0.025]"
+              >
+                <div className="min-w-0">
+                  <span className="block text-[0.9375rem] font-medium tracking-[-0.01em] text-black">
+                    {item.title}
+                  </span>
+                  <span className="mt-0.5 block font-mono text-[11px] text-neutral-500">
+                    {item.meta}
+                  </span>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="shrink-0 font-mono text-sm text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-black"
+                >
+                  ↗
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-16 grid gap-16 md:grid-cols-3 md:gap-8 lg:mt-20">
           {INTELLIGENCE.map(({ id, title, body, points, Illustration }, i) => (
             <article key={id} className="border-t border-black pt-6">
               <p className="font-mono text-xs tabular-nums text-neutral-400">

@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadMapModules } from '@islegrid/maps';
 import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
+import { buildCaribbeanBoundariesGeoJson } from '@/lib/workbench/datasets';
 
 export type IsometricBrandPreset =
   'islegrid-light' | 'islegrid-dark' | 'jamaicahub' | 'custom';
+
+export type VenueViewMode = 'isometric' | 'layout-2d' | 'heat';
 
 export interface VenueExteriorFeature {
   type: 'Feature';
@@ -349,9 +352,11 @@ export function IsometricVenueMap({
 
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
-  const [is3D, setIs3D] = useState(true);
+  const [viewMode, setViewMode] = useState<VenueViewMode>('isometric');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
+  const [venueLayersExpanded, setVenueLayersExpanded] = useState(true);
+  const [contextLayersExpanded, setContextLayersExpanded] = useState(true);
   const [embedOpen, setEmbedOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [copiedEmbed, setCopiedEmbed] = useState(false);
@@ -359,11 +364,17 @@ export function IsometricVenueMap({
   const [showBuildings, setShowBuildings] = useState(true);
   const [showShadows, setShowShadows] = useState(true);
   const [showStreets, setShowStreets] = useState(true);
+  const [showAdminBoundaries, setShowAdminBoundaries] = useState(true);
   const [showAnchor, setShowAnchor] = useState(true);
-  const [showHeatmap, setShowHeatmap] = useState(true);
+  const [showHeatmap, setShowHeatmap] = useState(false);
+  const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
+  const [locating, setLocating] = useState(false);
 
   const [selectedBuilding, setSelectedBuilding] =
     useState<SelectedBuildingInfo | null>(null);
+
+  const is3D = viewMode === 'isometric';
+  const adminBoundaries = useMemo(() => buildCaribbeanBoundariesGeoJson(), []);
 
   const palette = useMemo(
     () => getBrandPalette(brandPreset, customAccent),
@@ -477,14 +488,42 @@ export function IsometricVenueMap({
         }
       };
 
+      upsertSource('arch-admin-boundaries', adminBoundaries);
       upsertSource('arch-shadows', shadowCollection);
       upsertSource('arch-buildings', buildingCollection);
       upsertSource('arch-anchor', anchorCollection);
+      if (userCoords) {
+        upsertSource('arch-user-location', {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: { label: 'You are here' },
+              geometry: { type: 'Point', coordinates: userCoords },
+            },
+          ],
+        });
+      }
       if (hasHeatmap && heatmapData) {
         upsertSource(
           'arch-heatmap',
           heatmapData as unknown as GeoJSON.FeatureCollection,
         );
+      }
+
+      if (!map.getLayer('arch-admin-boundaries-line')) {
+        map.addLayer({
+          id: 'arch-admin-boundaries-line',
+          type: 'line',
+          source: 'arch-admin-boundaries',
+          paint: {
+            'line-color': palette.isDark
+              ? 'rgba(255,255,255,0.28)'
+              : 'rgba(17,17,17,0.22)',
+            'line-width': 1.25,
+            'line-dasharray': [5, 3],
+          },
+        });
       }
 
       if (!map.getLayer('arch-anchor-fill')) {
@@ -494,7 +533,7 @@ export function IsometricVenueMap({
           source: 'arch-anchor',
           paint: {
             'fill-color': palette.ringColor,
-            'fill-opacity': 0.06,
+            'fill-opacity': brandPreset === 'jamaicahub' ? 0.08 : 0.05,
           },
         });
       }
@@ -504,10 +543,11 @@ export function IsometricVenueMap({
           type: 'line',
           source: 'arch-anchor',
           paint: {
-            'line-color': palette.ringColor,
-            'line-width': 1.5,
-            'line-dasharray': [3, 3],
-            'line-opacity': 0.55,
+            'line-color':
+              brandPreset === 'jamaicahub' ? palette.accent : palette.ringColor,
+            'line-width': 2,
+            'line-dasharray': [4, 3],
+            'line-opacity': 0.78,
           },
         });
       }
@@ -627,31 +667,62 @@ export function IsometricVenueMap({
         });
       }
 
+      if (userCoords && !map.getLayer('arch-user-dot-halo')) {
+        map.addLayer({
+          id: 'arch-user-dot-halo',
+          type: 'circle',
+          source: 'arch-user-location',
+          paint: {
+            'circle-radius': 14,
+            'circle-color': '#2563eb',
+            'circle-opacity': 0.2,
+          },
+        });
+        map.addLayer({
+          id: 'arch-user-dot',
+          type: 'circle',
+          source: 'arch-user-location',
+          paint: {
+            'circle-radius': 6,
+            'circle-color': '#2563eb',
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 2.5,
+          },
+        });
+      }
+
       // Visibility toggles
       const setVis = (id: string, visible: boolean) => {
         if (map.getLayer(id)) {
           map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
         }
       };
+      setVis('arch-admin-boundaries-line', showAdminBoundaries);
       setVis('arch-buildings-3d', showBuildings);
       setVis('arch-buildings-outline', showBuildings);
       setVis('arch-shadows-fill', showBuildings && showShadows && is3D);
       setVis('arch-anchor-fill', showAnchor);
       setVis('arch-anchor-line', showAnchor);
-      if (hasHeatmap) setVis('arch-heatmap-layer', showHeatmap);
+      if (hasHeatmap)
+        setVis('arch-heatmap-layer', showHeatmap || viewMode === 'heat');
     },
     [
+      adminBoundaries,
       anchorLat,
       anchorLon,
+      brandPreset,
       buildings,
       hasHeatmap,
       heatmapData,
       is3D,
       palette,
+      showAdminBoundaries,
       showAnchor,
       showBuildings,
       showHeatmap,
       showShadows,
+      userCoords,
+      viewMode,
     ],
   );
 
@@ -693,20 +764,24 @@ export function IsometricVenueMap({
     map.easeTo({ bearing: map.getBearing() + deltaDeg, duration: 360 });
   };
 
-  const handleToggle3D = () => {
-    const next = !is3D;
-    setIs3D(next);
+  const handleSelectViewMode = (next: VenueViewMode) => {
+    setViewMode(next);
+    if (next === 'heat') setShowHeatmap(true);
     const map = mapRef.current;
     if (!map) return;
     map.easeTo({
-      pitch: next ? 56 : 0,
-      bearing: next ? -32 : 0,
+      pitch: next === 'isometric' ? 56 : 0,
+      bearing: next === 'isometric' ? -32 : 0,
       duration: 600,
     });
   };
 
+  const handleToggle3D = () => {
+    handleSelectViewMode(is3D ? 'layout-2d' : 'isometric');
+  };
+
   const handleResetView = () => {
-    setIs3D(true);
+    setViewMode('isometric');
     setSelectedBuilding(null);
     const map = mapRef.current;
     if (!map) return;
@@ -717,6 +792,26 @@ export function IsometricVenueMap({
       bearing: -32,
       duration: 700,
     });
+  };
+
+  const handleLocateMe = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords: [number, number] = [
+          pos.coords.longitude,
+          pos.coords.latitude,
+        ];
+        setUserCoords(coords);
+        setLocating(false);
+        mapRef.current?.easeTo({ center: coords, zoom: 17.4, duration: 800 });
+      },
+      () => {
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 },
+    );
   };
 
   const handleToggleFullscreen = async () => {
@@ -857,6 +952,43 @@ export function IsometricVenueMap({
           })}
         </div>
 
+        {/* 3-Mode View Switcher (3D Isometric / 2D Layout / Heat) */}
+        <div
+          role="tablist"
+          aria-label="Venue map mode"
+          className={`pointer-events-auto flex items-center border p-0.5 backdrop-blur-md ${floatingSurface}`}
+        >
+          {(
+            [
+              ['isometric', '3D Isometric'],
+              ['layout-2d', '2D Layout'],
+              ...(hasHeatmap ? ([['heat', 'Heat']] as const) : []),
+            ] as readonly (readonly [VenueViewMode, string])[]
+          ).map(([id, label]) => {
+            const active = viewMode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSelectViewMode(id)}
+                className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors"
+                style={
+                  active
+                    ? {
+                        backgroundColor: palette.accent,
+                        color: palette.accentText,
+                      }
+                    : undefined
+                }
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
         <button
           type="button"
           onClick={() => {
@@ -871,7 +1003,7 @@ export function IsometricVenueMap({
       </div>
 
       {/* Top-Right Minimal Floating Controls */}
-      <div className="absolute right-4 top-4 z-10 flex flex-col items-end gap-1.5">
+      <div className="absolute right-4 top-4 z-20 flex flex-col items-end gap-1.5">
         <div className="flex flex-col gap-1">
           <button
             type="button"
@@ -916,6 +1048,16 @@ export function IsometricVenueMap({
           </button>
           <button
             type="button"
+            onClick={handleLocateMe}
+            disabled={locating}
+            aria-label="Show my location on map"
+            title="Show my location (client-side only)"
+            className={`flex h-9 w-9 items-center justify-center border font-mono text-xs backdrop-blur-md transition-colors disabled:opacity-50 ${controlBtn}`}
+          >
+            ◎
+          </button>
+          <button
+            type="button"
             onClick={handleResetView}
             aria-label="Reset camera to venue"
             title="Reset isometric view"
@@ -947,66 +1089,111 @@ export function IsometricVenueMap({
           Layers {layersOpen ? '−' : '+'}
         </button>
 
-        {/* Expandable Layers Popover */}
+        {/* Expandable Collapsible Layers Popover */}
         {layersOpen && (
           <div
             role="region"
             aria-label="Map layers"
-            className={`mt-1 w-60 border p-4 backdrop-blur-xl ${floatingSurface}`}
+            className={`mt-1 w-64 border p-4 backdrop-blur-xl ${floatingSurface}`}
           >
-            <p
-              className={`border-b pb-2 font-mono text-[10px] uppercase tracking-[0.14em] ${
+            {/* Group 1: Venue & Architecture */}
+            <button
+              type="button"
+              aria-expanded={venueLayersExpanded}
+              onClick={() => setVenueLayersExpanded((v) => !v)}
+              className={`flex w-full items-center justify-between border-b pb-2 font-mono text-[10px] uppercase tracking-[0.14em] ${
                 palette.isDark ? 'border-white/10' : 'border-black/10'
               } ${floatingMuted}`}
             >
-              Visible layers
-            </p>
-            <div className="mt-3 space-y-2.5 text-xs">
-              {[
-                {
-                  label: '3D buildings (OSM)',
-                  checked: showBuildings,
-                  onChange: () => setShowBuildings((v) => !v),
-                },
-                {
-                  label: 'Soft architectural shadows',
-                  checked: showShadows,
-                  onChange: () => setShowShadows((v) => !v),
-                },
-                {
-                  label: 'Surrounding streets',
-                  checked: showStreets,
-                  onChange: () => setShowStreets((v) => !v),
-                },
-                {
-                  label: 'Venue anchor ring',
-                  checked: showAnchor,
-                  onChange: () => setShowAnchor((v) => !v),
-                },
-                ...(hasHeatmap
-                  ? [
-                      {
-                        label: 'Spatial heatmap layer',
-                        checked: showHeatmap,
-                        onChange: () => setShowHeatmap((v) => !v),
-                      },
-                    ]
-                  : []),
-              ].map((item) => (
-                <label
-                  key={item.label}
-                  className="flex cursor-pointer items-center justify-between gap-2"
-                >
-                  <span>{item.label}</span>
-                  <input
-                    type="checkbox"
-                    checked={item.checked}
-                    onChange={item.onChange}
-                    className="h-3.5 w-3.5 accent-neutral-900"
-                  />
-                </label>
-              ))}
-            </div>
+              <span>Venue &amp; Architecture</span>
+              <span>{venueLayersExpanded ? '−' : '+'}</span>
+            </button>
+            {venueLayersExpanded && (
+              <div className="mt-2.5 space-y-2 text-xs">
+                {[
+                  {
+                    label: '3D buildings (OSM)',
+                    checked: showBuildings,
+                    onChange: () => setShowBuildings((v) => !v),
+                  },
+                  {
+                    label: 'Soft architectural shadows',
+                    checked: showShadows,
+                    onChange: () => setShowShadows((v) => !v),
+                  },
+                  {
+                    label: 'Venue perimeter ring',
+                    checked: showAnchor,
+                    onChange: () => setShowAnchor((v) => !v),
+                  },
+                  ...(hasHeatmap
+                    ? [
+                        {
+                          label: 'Spatial heatmap layer',
+                          checked: showHeatmap || viewMode === 'heat',
+                          onChange: () => setShowHeatmap((v) => !v),
+                        },
+                      ]
+                    : []),
+                ].map((item) => (
+                  <label
+                    key={item.label}
+                    className="flex cursor-pointer items-center justify-between gap-2"
+                  >
+                    <span>{item.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={item.checked}
+                      onChange={item.onChange}
+                      className="h-3.5 w-3.5 accent-neutral-900"
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {/* Group 2: Geographic Context & Admin Boundaries */}
+            <button
+              type="button"
+              aria-expanded={contextLayersExpanded}
+              onClick={() => setContextLayersExpanded((v) => !v)}
+              className={`mt-4 flex w-full items-center justify-between border-b pb-2 font-mono text-[10px] uppercase tracking-[0.14em] ${
+                palette.isDark ? 'border-white/10' : 'border-black/10'
+              } ${floatingMuted}`}
+            >
+              <span>Context &amp; Boundaries</span>
+              <span>{contextLayersExpanded ? '−' : '+'}</span>
+            </button>
+            {contextLayersExpanded && (
+              <div className="mt-2.5 space-y-2 text-xs">
+                {[
+                  {
+                    label: 'Surrounding streets (OSM)',
+                    checked: showStreets,
+                    onChange: () => setShowStreets((v) => !v),
+                  },
+                  {
+                    label: 'Admin boundaries (1:10m)',
+                    checked: showAdminBoundaries,
+                    onChange: () => setShowAdminBoundaries((v) => !v),
+                  },
+                ].map((item) => (
+                  <label
+                    key={item.label}
+                    className="flex cursor-pointer items-center justify-between gap-2"
+                  >
+                    <span>{item.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={item.checked}
+                      onChange={item.onChange}
+                      className="h-3.5 w-3.5 accent-neutral-900"
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+
             <p
               className={`mt-3 border-t pt-2.5 text-[11px] ${floatingMuted} ${palette.isDark ? 'border-white/10' : 'border-black/10'}`}
             >
