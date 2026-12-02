@@ -1,16 +1,33 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   createIntelligenceClient,
   type EntertainmentIntelligenceResponse,
   type IntelligenceViewId,
 } from '@islegrid/sdk';
+import { API_BASE_URL } from '@/lib/api-config';
 import { CollapsiblePanel } from '@/components/collapsible-panel';
-import { IntelligenceCharts } from './intelligence-charts';
-import { IntelligenceMap } from './intelligence-map';
+import { FilterChipsBar, type FilterChip } from '@/components/ui/filter-chips';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000';
+const IntelligenceMap = dynamic(
+  () => import('./intelligence-map').then((m) => m.IntelligenceMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        className="h-[480px] border border-white/12 bg-neutral-950 motion-safe:animate-pulse"
+      />
+    ),
+  },
+);
+
+const IntelligenceCharts = dynamic(
+  () => import('./intelligence-charts').then((m) => m.IntelligenceCharts),
+  { ssr: false },
+);
 
 const VIEWS: readonly { id: IntelligenceViewId; label: string }[] = [
   { id: 'density', label: 'Venue Density' },
@@ -82,6 +99,35 @@ export function EntertainmentDashboard() {
     setDateTo('');
   }, []);
 
+  const activeChips = useMemo<FilterChip[]>(() => {
+    const chips: FilterChip[] = [];
+    if (selectedParish) {
+      chips.push({
+        id: 'parish',
+        label: 'Parish',
+        value: selectedParish,
+        onRemove: () => setSelectedParish(null),
+      });
+    }
+    if (dateFrom) {
+      chips.push({
+        id: 'date-from',
+        label: 'From',
+        value: dateFrom,
+        onRemove: () => setDateFrom(''),
+      });
+    }
+    if (dateTo) {
+      chips.push({
+        id: 'date-to',
+        label: 'To',
+        value: dateTo,
+        onRemove: () => setDateTo(''),
+      });
+    }
+    return chips;
+  }, [selectedParish, dateFrom, dateTo]);
+
   if (error && !data) {
     return (
       <div role="alert" className="border border-white/25 bg-black p-6 sm:p-8">
@@ -92,7 +138,8 @@ export function EntertainmentDashboard() {
         <p className="mt-2 font-mono text-xs text-neutral-400">{error}</p>
         <p className="mt-3 text-xs text-neutral-500">
           Ensure the FastAPI service is running at <code>{API_BASE_URL}</code>{' '}
-          and pipeline outputs exist (<code>npm run intelligence:demo</code>).
+          and approved verified pipeline outputs exist (
+          <code>npm run intelligence:jamaica</code>).
         </p>
         <button
           type="button"
@@ -230,6 +277,16 @@ export function EntertainmentDashboard() {
           </button>
         </div>
       </div>
+
+      <FilterChipsBar
+        chips={activeChips}
+        onResetAll={handleResetFilters}
+        summary={
+          data
+            ? `${nf.format(data.summary.venues)} approved venues · ${nf.format(data.summary.event_listings)} listings`
+            : undefined
+        }
+      />
 
       {error && data && (
         <div

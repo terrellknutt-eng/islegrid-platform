@@ -1,17 +1,33 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   ApiHttpError,
   createSimulationClient,
   type SimulationRunResponse,
   type SimulationRunSummary,
 } from '@islegrid/sdk';
-import { SimulationCharts } from './simulation-charts';
-import { SimulationMap } from './simulation-map';
+import { API_BASE_URL } from '@/lib/api-config';
 import { SyntheticBanner } from './synthetic-banner';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000';
+const SimulationMap = dynamic(
+  () => import('./simulation-map').then((m) => m.SimulationMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        className="h-[460px] border border-white/12 bg-neutral-950 motion-safe:animate-pulse"
+      />
+    ),
+  },
+);
+
+const SimulationCharts = dynamic(
+  () => import('./simulation-charts').then((m) => m.SimulationCharts),
+  { ssr: false },
+);
 const nf = new Intl.NumberFormat('en-US');
 
 function formatClock(iso: string): string {

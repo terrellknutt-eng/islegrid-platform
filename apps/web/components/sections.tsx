@@ -341,7 +341,17 @@ export function Intelligence() {
                     href="/venues/3d"
                     className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-neutral-600 underline underline-offset-4 hover:text-black"
                   >
-                    3D venue demo →
+                    3D venue layouts →
+                  </Link>
+                </div>
+              )}
+              {id === 'mobility' && (
+                <div className="mt-6 flex flex-wrap gap-5">
+                  <Link
+                    href="/simulation"
+                    className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-black underline underline-offset-4 hover:text-neutral-600"
+                  >
+                    Simulation (synthetic) →
                   </Link>
                 </div>
               )}
@@ -503,12 +513,15 @@ export function About() {
 
 export function SiteFooter() {
   const links = [
-    { label: 'Explore', href: '/#explore' },
-    { label: 'Datasets', href: '/#datasets' },
+    { label: 'Explore', href: '/explore' },
+    { label: 'Datasets', href: '/data' },
     { label: 'Intelligence', href: '/intelligence' },
+    { label: 'Carnival', href: '/carnival' },
+    { label: '3D Venues', href: '/venues/3d' },
     { label: 'Simulation (synthetic)', href: '/simulation' },
     { label: 'Developers', href: '/#developers' },
     { label: 'About', href: '/#about' },
+    { label: 'Admin', href: '/admin' },
   ];
   return (
     <footer className="bg-black text-white">

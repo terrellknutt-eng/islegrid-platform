@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppHeader } from '@/components/app-header';
 import { SiteFooter } from '@/components/sections';
-import { Wordmark } from '@/components/site-header';
 import { DataWorkbench } from '@/components/workbench/data-workbench';
 
 export const metadata: Metadata = {
@@ -13,40 +12,7 @@ export const metadata: Metadata = {
 export default function DataExplorerPage() {
   return (
     <div className="min-h-screen bg-black text-white">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/85 backdrop-blur-xl">
-        <div className="container-page flex h-16 items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="-m-2 p-2 transition-opacity hover:opacity-80"
-            aria-label="ISLE GRID — home"
-          >
-            <Wordmark />
-          </Link>
-          <nav
-            aria-label="Data explorer navigation"
-            className="flex items-center gap-6"
-          >
-            <Link
-              href="/"
-              className="text-[13px] text-neutral-400 transition-colors hover:text-white"
-            >
-              Overview
-            </Link>
-            <Link
-              href="/explore"
-              className="text-[13px] text-neutral-400 transition-colors hover:text-white"
-            >
-              Country Explorer
-            </Link>
-            <span
-              aria-current="page"
-              className="text-[13px] text-white"
-            >
-              Data Explorer
-            </span>
-          </nav>
-        </div>
-      </header>
+      <AppHeader activeRoute="data" />
 
       <main id="main" className="container-page pb-24 pt-10 sm:pt-14">
         <div className="mb-8 border-b border-white/12 pb-8">

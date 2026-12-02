@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CountryDashboard, type SimulationMode } from './country-dashboard';
+import { CountryDashboard } from './country-dashboard';
 import { CountrySelector } from './country-selector';
+import { createLiveExplorerClient } from '@/lib/explorer/api-client';
 import {
   COUNTRY_MARKET_CONFIG,
   isExplorerCountryId,
 } from '@/lib/explorer/config';
-import { createMockExplorerClient } from '@/lib/explorer/mock-api';
 import {
   EXPLORER_COUNTRY_IDS,
   type CountryDashboardResponse,
@@ -49,23 +49,37 @@ export function CountryExplorerWorkspace({
 }: CountryExplorerWorkspaceProps) {
   const [selectedId, setSelectedId] =
     useState<ExplorerCountryId>(initialCountryId);
-  const [countries] = useState<CountrySummary[]>(INITIAL_SUMMARIES);
+  const [countries, setCountries] =
+    useState<CountrySummary[]>(INITIAL_SUMMARIES);
   const [dashboard, setDashboard] = useState<CountryDashboardResponse | null>(
     null,
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [requestSeq, setRequestSeq] = useState(0);
-  const [simulationMode, setSimulationMode] =
-    useState<SimulationMode>('normal');
 
-  const activeClient = useMemo(() => {
-    if (client && simulationMode === 'normal') return client;
-    return createMockExplorerClient({
-      delayMs: simulationMode === 'loading' ? 60_000 : 180,
-      simulateError: simulationMode === 'error',
-    });
-  }, [client, simulationMode]);
+  const activeClient = useMemo(
+    () => client ?? createLiveExplorerClient(),
+    [client],
+  );
+
+  // Hydrate country summaries from the live /v1/countries endpoint.
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    activeClient
+      .listCountries(controller.signal)
+      .then((items) => {
+        if (active && items.length > 0) setCountries(items);
+      })
+      .catch(() => {
+        // Observed Natural Earth 1:10m fallback summaries remain in place.
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [activeClient]);
 
   // Listen for territory clicks from the hero map on the landing page.
   useEffect(
@@ -160,8 +174,6 @@ export function CountryExplorerWorkspace({
           onStep={handleStep}
           onSelectCountry={handleSelect}
           onRetry={handleRetry}
-          simulationMode={simulationMode}
-          onSimulationModeChange={setSimulationMode}
         />
       </div>
     </div>

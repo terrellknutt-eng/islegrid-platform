@@ -62,6 +62,121 @@ class V1ItemResponse(BaseModel):
     item: dict[str, Any]
 
 
+class VenueLayoutApprovalStatusV1(BaseModel):
+    status: Literal["approved", "pending", "rejected", "unverified"]
+    operator_approved: bool
+    approved_by: str | None = None
+    approved_at: str | None = None
+    plan_reference: str | None = None
+    safety_note: str
+
+
+class VenueLayoutGeoAnchorV1(BaseModel):
+    crs: Literal["EPSG:4326"] = "EPSG:4326"
+    longitude: float
+    latitude: float
+    elevation_m: float | None = None
+    bearing_deg: float | None = None
+    country_iso: str
+    parish: str | None = None
+    address_label: str | None = None
+
+
+class VenueLayoutLocalGeometryV1(BaseModel):
+    units: Literal["meters"] = "meters"
+    origin: tuple[float, float] = (0.0, 0.0)
+    boundary_m: list[list[float]] = []
+    buildings: list[dict[str, Any]] = []
+    zones: list[dict[str, Any]] = []
+
+
+class VenueLayoutApprovedAssetV1(BaseModel):
+    id: str
+    kind: Literal["gltf", "glb", "cad_plan", "floorplan_geojson", "ortho_reference"]
+    url: str
+    mime_type: str
+    sha256: str | None = None
+    license: str
+    approved_at: str | None = None
+
+
+class VenueLayoutFacilityV1(BaseModel):
+    id: str
+    kind: Literal[
+        "entrance",
+        "bathroom",
+        "parking",
+        "bar",
+        "first_aid",
+        "accessibility",
+        "emergency_exit",
+        "other",
+    ]
+    name: str
+    coordinates: tuple[float, float]
+    local_xy_m: tuple[float, float] | None = None
+    accessible: bool | None = None
+    operator_approved: bool = False
+    metadata: dict[str, Any] = {}
+
+
+class VenueLayoutPathV1(BaseModel):
+    id: str
+    kind: Literal[
+        "pedestrian",
+        "accessible_route",
+        "emergency_egress",
+        "vehicle_dropoff",
+        "queue_corridor",
+    ]
+    name: str
+    coordinates: list[tuple[float, float]] = []
+    local_xy_m: list[tuple[float, float]] = []
+    width_m: float | None = None
+    step_free: bool | None = None
+    operator_approved: bool = False
+
+
+class VenueLayoutPermissionsV1(BaseModel):
+    visibility: Literal["public", "partner_restricted"] = "public"
+    allow_embed: bool = True
+    allow_download: bool = False
+    safety_navigation_permitted: bool = False
+
+
+class VenueLayoutAttributionV1(BaseModel):
+    source: str
+    source_url: str | None = None
+    license: str
+    data_kind: Literal["observed", "estimated"] = "observed"
+
+
+class VenueLayoutAvailabilityV1(BaseModel):
+    status: Literal["available", "unavailable"]
+    reason: str | None = None
+    required_evidence: list[str] = []
+
+
+class VenueLayoutResponseV1(BaseModel):
+    contract_version: Literal["1.0"] = "1.0"
+    venue_id: str
+    event_id: str | None = None
+    event_revision: str | None = None
+    layout_version: str | None = None
+    approval_status: VenueLayoutApprovalStatusV1
+    geo_anchor: VenueLayoutGeoAnchorV1 | None = None
+    local_geometry: VenueLayoutLocalGeometryV1 | None = None
+    approved_assets: list[VenueLayoutApprovedAssetV1] = []
+    facilities: list[VenueLayoutFacilityV1] = []
+    paths: list[VenueLayoutPathV1] = []
+    permissions: VenueLayoutPermissionsV1
+    attribution: VenueLayoutAttributionV1
+    last_verified_at: str | None = None
+    verified_by: str | None = None
+    availability: VenueLayoutAvailabilityV1
+    meta: V1ResponseMeta
+
+
 COUNTRIES_CATALOG: list[dict[str, Any]] = [
     {
         "iso2": "JM",
@@ -625,14 +740,21 @@ def create_v1_router(settings: Settings) -> APIRouter:
             request_id=req_id,
         )
 
-    @router.get("/venues/{venue_id}/layout")
+    @router.get(
+        "/venues/{venue_id}/layout",
+        response_model=VenueLayoutResponseV1,
+        summary="Get versioned approved venue layout (2D/3D)",
+    )
     def get_venue_layout(
         venue_id: str,
         request: Request,
         _response: Response,
         _client: Annotated[ApiClientPrincipal, Depends(require_scope("venues:read"))],
+        event_id: Annotated[str | None, Query(description="Optional event-specific layout revision")] = None,
+        layout_version: Annotated[str | None, Query(description="Optional pinned layout version")] = None,
     ) -> Response:
         """Never serve fictional or unapproved 3D layouts on public/partner endpoints."""
+        _ = (event_id, layout_version)
         req_id = getattr(request.state, "request_id", "unknown")
         raise v1_http_error(
             status_code=status.HTTP_404_NOT_FOUND,

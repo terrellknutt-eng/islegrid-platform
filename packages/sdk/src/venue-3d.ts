@@ -300,3 +300,176 @@ export function validateVenueLayoutInput(
     warnings,
   };
 }
+
+/** Version of the unified VenueMap / VenueLayout3D API and plugin contract. */
+export const VENUE_LAYOUT_CONTRACT_VERSION = '1.0' as const;
+
+export interface VenueLayoutApprovalStatusV1 {
+  status: 'approved' | 'pending' | 'rejected' | 'unverified';
+  operator_approved: boolean;
+  approved_by?: string | null;
+  approved_at?: string | null;
+  plan_reference?: string | null;
+  safety_note: string;
+}
+
+export interface VenueLayoutGeoAnchorV1 {
+  crs: 'EPSG:4326';
+  longitude: number;
+  latitude: number;
+  elevation_m?: number | null;
+  bearing_deg?: number | null;
+  country_iso: string;
+  parish?: string | null;
+  address_label?: string | null;
+}
+
+export interface VenueLayoutLocalGeometryV1 {
+  units: 'meters';
+  origin: readonly [number, number];
+  boundary_m: readonly (readonly [number, number])[];
+  buildings: readonly Record<string, unknown>[];
+  zones: readonly Record<string, unknown>[];
+}
+
+export interface VenueLayoutApprovedAssetV1 {
+  id: string;
+  kind: 'gltf' | 'glb' | 'cad_plan' | 'floorplan_geojson' | 'ortho_reference';
+  url: string;
+  mime_type: string;
+  sha256?: string | null;
+  license: string;
+  approved_at?: string | null;
+}
+
+export interface VenueLayoutFacilityV1 {
+  id: string;
+  kind:
+    | 'entrance'
+    | 'bathroom'
+    | 'parking'
+    | 'bar'
+    | 'first_aid'
+    | 'accessibility'
+    | 'emergency_exit'
+    | 'other';
+  name: string;
+  coordinates: GeoPosition;
+  local_xy_m?: readonly [number, number] | null;
+  accessible?: boolean | null;
+  operator_approved: boolean;
+  metadata?: Record<string, unknown>;
+}
+
+export interface VenueLayoutPathV1 {
+  id: string;
+  kind:
+    | 'pedestrian'
+    | 'accessible_route'
+    | 'emergency_egress'
+    | 'vehicle_dropoff'
+    | 'queue_corridor';
+  name: string;
+  coordinates: readonly GeoPosition[];
+  local_xy_m: readonly (readonly [number, number])[];
+  width_m?: number | null;
+  step_free?: boolean | null;
+  operator_approved: boolean;
+}
+
+export interface VenueLayoutPermissionsV1 {
+  visibility: 'public' | 'partner_restricted';
+  allow_embed: boolean;
+  allow_download: boolean;
+  safety_navigation_permitted: boolean;
+}
+
+export interface VenueLayoutAttributionV1 {
+  source: string;
+  source_url?: string | null;
+  license: string;
+  data_kind: Exclude<DataKind, 'synthetic'>;
+}
+
+export interface VenueLayoutAvailabilityV1 {
+  status: 'available' | 'unavailable';
+  reason?: string | null;
+  required_evidence: readonly string[];
+}
+
+/**
+ * Versioned response contract for `GET /v1/venues/{venue_id}/layout`
+ * (aligned with FastAPI OpenAPI `VenueLayoutResponseV1`).
+ */
+export interface VenueLayoutResponseV1 {
+  contract_version: typeof VENUE_LAYOUT_CONTRACT_VERSION;
+  venue_id: string;
+  event_id?: string | null;
+  event_revision?: string | null;
+  layout_version?: string | null;
+  approval_status: VenueLayoutApprovalStatusV1;
+  geo_anchor?: VenueLayoutGeoAnchorV1 | null;
+  local_geometry?: VenueLayoutLocalGeometryV1 | null;
+  approved_assets: readonly VenueLayoutApprovedAssetV1[];
+  facilities: readonly VenueLayoutFacilityV1[];
+  paths: readonly VenueLayoutPathV1[];
+  permissions: VenueLayoutPermissionsV1;
+  attribution: VenueLayoutAttributionV1;
+  last_verified_at?: string | null;
+  verified_by?: string | null;
+  availability: VenueLayoutAvailabilityV1;
+  meta: {
+    api_version: 'v1';
+    dataset_version: string;
+    last_updated: string;
+    data_kind: DataKind;
+    license: string;
+    source: string;
+    crs: 'EPSG:4326';
+    total: number;
+    limit: number;
+    offset: number;
+    has_more: boolean;
+  };
+}
+
+export interface VenueLayoutQueryOptions {
+  eventId?: string;
+  layoutVersion?: string;
+  signal?: AbortSignal;
+}
+
+export type VenuePluginStatus =
+  'loading' | 'ready' | 'unavailable' | 'restricted' | 'error';
+
+export interface VenuePluginError {
+  code: string;
+  message: string;
+}
+
+/**
+ * Single public VenueMap / VenueLayout3D plugin contract shared across
+ * React embeds and host integrations (e.g. JamaicaHub, CaribbeanHub).
+ * Database and commercial API keys remain strictly server-side.
+ */
+export interface VenueMapPluginContract {
+  venueId: string;
+  eventId?: string;
+  layoutVersion?: string;
+  /** Public `/v1` base URL or same-origin server proxy (never pass API secrets in browser). */
+  apiBaseUrl?: string;
+  /** BCP 47 locale tag for UI labels and number/distance formatting (default: `en-JM`). */
+  locale?: string;
+  /** Enabled venue layers (footprint, zones, entrances, bathrooms, parking, exits, etc.). */
+  enabledLayers?: readonly VenueLayerKey[];
+  /** Preferred viewer presentation mode. */
+  mode?: VenueViewerMode;
+  /** Accessible selection callback when a user clicks or keyboard-activates a feature. */
+  onSelectFeature?: (feature: VenueInfoPoint | null) => void;
+  /** Fired when the viewer switches between 2D, 3D, and map context modes. */
+  onModeChange?: (mode: VenueViewerMode) => void;
+  /** Fired whenever layout/layer loading transitions between states. */
+  onStatusChange?: (status: VenuePluginStatus) => void;
+  /** Fired on non-recoverable API or validation errors. */
+  onError?: (error: VenuePluginError) => void;
+}

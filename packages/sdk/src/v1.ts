@@ -1,4 +1,8 @@
 import type { DataKind } from './index';
+import type {
+  VenueLayoutQueryOptions,
+  VenueLayoutResponseV1,
+} from './venue-3d';
 
 export type V1ResponseFormat = 'json' | 'geojson';
 
@@ -278,11 +282,22 @@ export function createSpatialV1Client(
       );
     },
 
-    getVenueLayout(venueId: string, signal?: AbortSignal) {
-      return requestJson<V1ItemResponse<Record<string, unknown>>>(
-        `/v1/venues/${encodeURIComponent(venueId)}/layout`,
-        signal,
-      );
+    getVenueLayout(
+      venueId: string,
+      optionsOrSignal?: AbortSignal | VenueLayoutQueryOptions,
+    ) {
+      const isSignal =
+        optionsOrSignal !== undefined && 'aborted' in optionsOrSignal;
+      const opts: VenueLayoutQueryOptions = isSignal
+        ? { signal: optionsOrSignal }
+        : (optionsOrSignal ?? {});
+      const query = new URLSearchParams();
+      if (opts.eventId) query.set('event_id', opts.eventId);
+      if (opts.layoutVersion) query.set('layout_version', opts.layoutVersion);
+      const qs = query.toString() ? `?${query.toString()}` : '';
+      return requestJson<
+        VenueLayoutResponseV1 | V1ItemResponse<Record<string, unknown>>
+      >(`/v1/venues/${encodeURIComponent(venueId)}/layout${qs}`, opts.signal);
     },
 
     listEvents(params?: V1SpatialQueryParams) {

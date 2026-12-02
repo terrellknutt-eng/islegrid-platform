@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
+import { AppHeader } from '@/components/app-header';
 import { CountryExplorerRoute } from '@/components/explorer/country-explorer-route';
 import { SiteFooter } from '@/components/sections';
-import { Wordmark } from '@/components/site-header';
 
 export const metadata: Metadata = {
   title: 'Country Explorer — ISLE GRID',
@@ -14,40 +13,7 @@ export const metadata: Metadata = {
 export default function ExplorePage() {
   return (
     <div className="min-h-screen bg-black text-white">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/80 backdrop-blur-xl">
-        <div className="container-page flex h-16 items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="-m-2 p-2 transition-opacity hover:opacity-80"
-            aria-label="ISLE GRID — home"
-          >
-            <Wordmark />
-          </Link>
-          <nav
-            aria-label="Explorer navigation"
-            className="flex items-center gap-6"
-          >
-            <Link
-              href="/"
-              className="text-[13px] text-neutral-400 transition-colors hover:text-white"
-            >
-              ← Overview
-            </Link>
-            <Link
-              href="/data"
-              className="text-[13px] text-neutral-400 transition-colors hover:text-white"
-            >
-              Data Explorer
-            </Link>
-            <Link
-              href="/#developers"
-              className="hidden text-[13px] text-neutral-400 transition-colors hover:text-white sm:inline"
-            >
-              Developers
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <AppHeader activeRoute="explore" />
 
       <main id="main" className="container-page pb-24 pt-12 sm:pt-16">
         <div className="border-b border-white/12 pb-10">

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { AdminConsole } from '@/components/admin/admin-console';
+import { AppHeader } from '@/components/app-header';
 import { SiteFooter } from '@/components/sections';
-import { Wordmark } from '@/components/site-header';
 
 export const metadata: Metadata = {
   title: 'Internal Data Operations — ISLE GRID',
@@ -14,45 +13,7 @@ export const metadata: Metadata = {
 export default function AdminPage() {
   return (
     <div className="min-h-screen bg-black text-white">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/85 backdrop-blur-xl">
-        <div className="container-page flex h-16 items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="-m-2 p-2 transition-opacity hover:opacity-80"
-              aria-label="ISLE GRID — home"
-            >
-              <Wordmark />
-            </Link>
-            <span className="border border-white/25 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-300">
-              Internal
-            </span>
-          </div>
-          <nav
-            aria-label="Internal navigation"
-            className="flex items-center gap-5 text-[13px]"
-          >
-            <Link
-              href="/"
-              className="text-neutral-400 transition-colors hover:text-white"
-            >
-              Overview
-            </Link>
-            <Link
-              href="/explore"
-              className="hidden text-neutral-400 transition-colors hover:text-white sm:inline"
-            >
-              Explore
-            </Link>
-            <Link
-              href="/data"
-              className="hidden text-neutral-400 transition-colors hover:text-white sm:inline"
-            >
-              Data Explorer
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <AppHeader activeRoute="admin" badge="Internal" />
 
       <main id="main" className="container-page pb-24 pt-10 sm:pt-12">
         <div className="mb-8 border-b border-white/12 pb-6">

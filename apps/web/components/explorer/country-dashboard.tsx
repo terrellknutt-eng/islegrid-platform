@@ -15,8 +15,6 @@ import { formatLonLat, padBBox } from '@/lib/geo/geometry';
 
 const nf = new Intl.NumberFormat('en-US');
 
-export type SimulationMode = 'normal' | 'loading' | 'error';
-
 interface CountryDashboardProps {
   dashboard: CountryDashboardResponse | null;
   loading: boolean;
@@ -26,8 +24,6 @@ interface CountryDashboardProps {
   onStep: (delta: number) => void;
   onSelectCountry: (id: ExplorerCountryId) => void;
   onRetry: () => void;
-  simulationMode: SimulationMode;
-  onSimulationModeChange: (mode: SimulationMode) => void;
 }
 
 export function CountryDashboard({
@@ -39,8 +35,6 @@ export function CountryDashboard({
   onStep,
   onSelectCountry,
   onRetry,
-  simulationMode,
-  onSimulationModeChange,
 }: CountryDashboardProps) {
   const [mapMode, setMapMode] = useState<'dot-matrix' | 'vector'>('dot-matrix');
   const [categoryState, setCategoryState] = useState<{
@@ -158,15 +152,6 @@ export function CountryDashboard({
             <button type="button" onClick={onRetry} className="btn btn-light">
               Retry request
             </button>
-            {simulationMode === 'error' && (
-              <button
-                type="button"
-                onClick={() => onSimulationModeChange('normal')}
-                className="btn btn-outline-dark"
-              >
-                Return to normal mock mode
-              </button>
-            )}
           </div>
         </div>
       )}
@@ -472,48 +457,25 @@ export function CountryDashboard({
         </div>
       )}
 
-      {/* Mock API transparency & QA state controls */}
+      {/* API provenance transparency & QA state controls */}
       <div className="mt-10 border-t border-white/12 pt-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="font-mono text-[11px] text-neutral-400">
               <span className="border border-white/20 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-neutral-300">
-                Mock API
+                {dashboard?.apiSource === 'live' ? 'Live /v1 API' : 'Mock API'}
               </span>
               <span className="ml-2.5 text-neutral-500">
                 GET{' '}
                 {dashboard?.endpoint ??
-                  `/v1/countries/${territory?.iso ?? selectedId}/dashboard`}
+                  `/v1/datasets?country=${territory?.iso ?? selectedId}`}
               </span>
             </p>
-            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-600">
-              {dashboard?.mockNotice ??
-                'Temporary mock API response structured for later replacement by the ISLE GRID backend.'}
-            </p>
-          </div>
-          <div
-            role="group"
-            aria-label="Mock API response state"
-            className="flex shrink-0 items-center gap-1 self-start sm:self-center"
-          >
-            <span className="mr-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-600">
-              State
-            </span>
-            {(['normal', 'loading', 'error'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={simulationMode === mode}
-                onClick={() => onSimulationModeChange(mode)}
-                className={`border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
-                  simulationMode === mode
-                    ? 'border-white bg-white text-black'
-                    : 'border-white/15 text-neutral-500 hover:border-white/40 hover:text-neutral-200'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
+            {dashboard?.mockNotice && (
+              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-600">
+                {dashboard.mockNotice}
+              </p>
+            )}
           </div>
         </div>
       </div>

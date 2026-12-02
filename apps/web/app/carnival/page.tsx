@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppHeader } from '@/components/app-header';
 import { CarnivalWorkspace } from '@/components/carnival/carnival-workspace';
 import { SiteFooter } from '@/components/sections';
-import { Wordmark } from '@/components/site-header';
 
 export const metadata: Metadata = {
   title: 'Carnival Intelligence — ISLE GRID',
@@ -13,49 +12,7 @@ export const metadata: Metadata = {
 export default function CarnivalPage() {
   return (
     <div className="min-h-screen bg-black text-white">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/85 backdrop-blur-xl">
-        <div className="container-page flex h-16 items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="-m-2 p-2 transition-opacity hover:opacity-80"
-            aria-label="ISLE GRID — home"
-          >
-            <Wordmark />
-          </Link>
-          <nav
-            aria-label="Carnival intelligence navigation"
-            className="flex items-center gap-5 text-[13px]"
-          >
-            <Link
-              href="/"
-              className="text-neutral-400 transition-colors hover:text-white"
-            >
-              Overview
-            </Link>
-            <Link
-              href="/explore"
-              className="hidden text-neutral-400 transition-colors hover:text-white sm:inline"
-            >
-              Explore
-            </Link>
-            <Link
-              href="/intelligence"
-              className="hidden text-neutral-400 transition-colors hover:text-white sm:inline"
-            >
-              Entertainment
-            </Link>
-            <span aria-current="page" className="text-white">
-              Carnival
-            </span>
-            <Link
-              href="/simulation"
-              className="hidden text-neutral-400 transition-colors hover:text-white md:inline"
-            >
-              Simulation (synthetic)
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <AppHeader activeRoute="carnival" />
 
       <main id="main" className="container-page pb-24 pt-10 sm:pt-14">
         <div className="mb-8 border-b border-white/12 pb-8">

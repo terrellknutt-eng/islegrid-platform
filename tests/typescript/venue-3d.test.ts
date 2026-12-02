@@ -5,7 +5,11 @@ import {
   localMetersToWgs84,
   wgs84ToLocalMeters,
 } from '@islegrid/maps';
-import { validateVenueLayoutInput } from '@islegrid/sdk';
+import {
+  createIsleGridClient,
+  validateVenueLayoutInput,
+  VENUE_LAYOUT_CONTRACT_VERSION,
+} from '@islegrid/sdk';
 
 describe('3D Venue Mapping schema & projection (Step 16)', () => {
   it('provides a complete, clearly labeled fictional demonstration venue', () => {
@@ -66,5 +70,37 @@ describe('3D Venue Mapping schema & projection (Step 16)', () => {
     expect(isle.id).toBe('islegrid');
     expect(jh.id).toBe('jamaicahub');
     expect(isle.accentHex).not.toBe(jh.accentHex);
+  });
+
+  it('serializes event_id and layout_version on getVenueLayout v1 contract calls', async () => {
+    const urls: string[] = [];
+    const fetcher = (async (url: string) => {
+      urls.push(url);
+      return new Response(
+        JSON.stringify({
+          contract_version: VENUE_LAYOUT_CONTRACT_VERSION,
+          venue_id: 'VEN-JM-001',
+          event_id: 'EVT-2026-01',
+          layout_version: '2026.12.01',
+          availability: { status: 'unavailable', required_evidence: [] },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }) as typeof fetch;
+    const client = createIsleGridClient({
+      baseUrl: 'https://api.islegrid.test',
+      fetcher,
+    });
+    const res = await client.getVenueLayout('VEN-JM-001', {
+      eventId: 'EVT-2026-01',
+      layoutVersion: '2026.12.01',
+    });
+    expect(urls[0]).toBe(
+      'https://api.islegrid.test/v1/venues/VEN-JM-001/layout?event_id=EVT-2026-01&layout_version=2026.12.01',
+    );
+    expect(res).toMatchObject({
+      contract_version: '1.0',
+      venue_id: 'VEN-JM-001',
+    });
   });
 });

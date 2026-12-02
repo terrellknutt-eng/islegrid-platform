@@ -19,6 +19,7 @@ import {
   type MapTheme,
   type ThemeName,
   type VenueLayoutInput,
+  type VenueMapPluginContract,
 } from '@islegrid/sdk';
 import { mountIsleGridMap, type IsleGridMapHandle } from '../embed/core';
 
@@ -103,8 +104,8 @@ export function IsleGridMap({
   );
 }
 
-export interface VenueMapProps extends Omit<IsleGridMapProps, 'layers'> {
-  venueId: string;
+export interface VenueMapProps
+  extends Omit<IsleGridMapProps, 'layers' | 'venueId'>, VenueMapPluginContract {
   showParking?: boolean;
   showEvents?: boolean;
   /** Facilities (entrances, bathrooms…) come from the venue layout; see VenueLayout3D. */
@@ -115,8 +116,26 @@ export function VenueMap({
   venueId,
   showParking,
   showEvents,
+  eventId: _eventId,
+  layoutVersion: _layoutVersion,
+  locale: _locale,
+  enabledLayers: _enabledLayers,
+  mode: _mode,
+  onSelectFeature: _onSelectFeature,
+  onModeChange: _onModeChange,
+  onStatusChange: _onStatusChange,
+  onError: _onError,
   ...props
 }: VenueMapProps) {
+  void _eventId;
+  void _layoutVersion;
+  void _locale;
+  void _enabledLayers;
+  void _mode;
+  void _onSelectFeature;
+  void _onModeChange;
+  void _onStatusChange;
+  void _onError;
   const layers: MapLayerKey[] = ['venues'];
   if (showParking) layers.push('parking');
   if (showEvents) layers.push('events');
@@ -155,16 +174,14 @@ export function SpatialAnalyticsMap({
   return <IsleGridMap {...props} layers={metrics} />;
 }
 
-export interface VenueLayout3DProps {
-  venueId: string;
-  apiBaseUrl?: string;
+export interface VenueLayout3DProps extends VenueMapPluginContract {
   client?: IsleGridClient;
   /**
    * URL of the ISLE GRID hosted 3D viewer (e.g. https://islegrid.com/venues/3d). When set, the
    * existing Three.js viewer is embedded; otherwise a validated 2D footprint fallback is shown.
    */
   viewerUrl?: string;
-  theme?: ThemeName;
+  theme?: ThemeName | Partial<MapTheme>;
   height?: CSSProperties['height'];
   className?: string;
 }
@@ -177,10 +194,17 @@ type LayoutState =
 /** 3D venue layout. Fictional/unapproved layouts are always labelled; never use them for safety. */
 export function VenueLayout3D({
   venueId,
+  eventId,
+  layoutVersion,
   apiBaseUrl,
   client,
   viewerUrl,
   theme = 'islegrid',
+  locale = 'en-JM',
+  enabledLayers,
+  mode = '3d',
+  onStatusChange,
+  onError,
   height = 480,
   className,
 }: VenueLayout3DProps) {
@@ -198,9 +222,22 @@ export function VenueLayout3D({
 
   useEffect(() => {
     const controller = new AbortController();
-    const setState = (next: LayoutState) => setResult({ venueId, state: next });
+    onStatusChange?.('loading');
+    const setState = (next: LayoutState) => {
+      setResult({ venueId, state: next });
+      if (next.status === 'ready') onStatusChange?.('ready');
+      else if (next.status === 'missing') onStatusChange?.('unavailable');
+      else if (next.status === 'error') {
+        onStatusChange?.('error');
+        onError?.({ code: 'venue_layout_error', message: next.message });
+      }
+    };
     api
-      .getVenueLayout(venueId, controller.signal)
+      .getVenueLayout(venueId, {
+        eventId,
+        layoutVersion,
+        signal: controller.signal,
+      })
       .then((response) => {
         const raw = response as unknown as {
           item?: VenueLayoutInput;
@@ -217,27 +254,41 @@ export function VenueLayout3D({
           });
           return;
         }
-        const result = validateVenueLayoutInput(layout);
-        if (!result.valid)
-          setState({ status: 'error', message: result.errors.join('; ') });
-        else setState({ status: 'ready', layout, warnings: result.warnings });
+        const validation = validateVenueLayoutInput(layout);
+        if (!validation.valid)
+          setState({ status: 'error', message: validation.errors.join('; ') });
+        else
+          setState({ status: 'ready', layout, warnings: validation.warnings });
       })
-      .catch((error: { status?: number; message?: string }) => {
+      .catch((error: { status?: number; code?: string; message?: string }) => {
         if (controller.signal.aborted) return;
-        setState(
-          error.status === 404
-            ? {
-                status: 'missing',
-                message: 'No approved layout is available for this venue.',
-              }
-            : {
-                status: 'error',
-                message: error.message ?? 'Layout request failed',
-              },
-        );
+        if (error.status === 404) {
+          setState({
+            status: 'missing',
+            message: 'No approved layout is available for this venue.',
+          });
+        } else if (error.status === 401 || error.status === 403) {
+          setResult({
+            venueId,
+            state: {
+              status: 'error',
+              message: 'Layout access requires an authorized server proxy.',
+            },
+          });
+          onStatusChange?.('restricted');
+          onError?.({
+            code: error.code ?? 'restricted',
+            message: error.message ?? 'Layout access restricted',
+          });
+        } else {
+          setState({
+            status: 'error',
+            message: error.message ?? 'Layout request failed',
+          });
+        }
       });
     return () => controller.abort();
-  }, [api, venueId]);
+  }, [api, venueId, eventId, layoutVersion, onStatusChange, onError]);
 
   const box: CSSProperties = {
     height,
@@ -290,7 +341,18 @@ export function VenueLayout3D({
       {viewerUrl ? (
         <iframe
           title={`${layout.name} 3D layout`}
-          src={`${viewerUrl}?venueId=${encodeURIComponent(venueId)}&theme=${theme}&embed=1`}
+          src={`${viewerUrl}?${new URLSearchParams({
+            venueId,
+            ...(eventId ? { eventId } : {}),
+            ...(layoutVersion ? { layoutVersion } : {}),
+            ...(enabledLayers?.length
+              ? { layers: enabledLayers.join(',') }
+              : {}),
+            theme: typeof theme === 'string' ? theme : 'custom',
+            locale,
+            mode,
+            embed: '1',
+          }).toString()}`}
           style={{ width: '100%', height: 'calc(100% - 30px)', border: 0 }}
           loading="lazy"
           sandbox="allow-scripts allow-same-origin"

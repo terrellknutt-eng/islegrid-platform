@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import type { Bounds, SpatialPointFeature } from '@islegrid/maps';
 import {
   EXPLORER_COUNTRY_IDS,
@@ -18,11 +19,35 @@ import {
   getWorkbenchDataset,
 } from '@/lib/workbench/datasets';
 import { CollapsiblePanel } from '@/components/collapsible-panel';
+import { FilterChipsBar, type FilterChip } from '@/components/ui/filter-chips';
+import { SideDrawer } from '@/components/ui/side-drawer';
 import { AttributeTable } from './attribute-table';
 import { DownloadPanel } from './download-panel';
-import { CategoryBreakdownChart, TimeSeriesChart } from './echarts-panel';
-import { GeospatialMap, type MapLayerToggles } from './geospatial-map';
+import type { MapLayerToggles } from './geospatial-map';
 import { ProvenanceCard } from './provenance-card';
+
+const GeospatialMap = dynamic(
+  () => import('./geospatial-map').then((m) => m.GeospatialMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        className="h-full w-full border border-white/12 bg-neutral-950 motion-safe:animate-pulse"
+      />
+    ),
+  },
+);
+
+const CategoryBreakdownChart = dynamic(
+  () => import('./echarts-panel').then((m) => m.CategoryBreakdownChart),
+  { ssr: false },
+);
+
+const TimeSeriesChart = dynamic(
+  () => import('./echarts-panel').then((m) => m.TimeSeriesChart),
+  { ssr: false },
+);
 
 type WorkbenchMode = 'explore' | 'analyze' | 'download';
 
@@ -51,6 +76,7 @@ export function DataWorkbench() {
   const [selectedFeature, setSelectedFeature] =
     useState<SpatialPointFeature | null>(null);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [provenanceDrawerOpen, setProvenanceDrawerOpen] = useState(false);
 
   const dataset = useMemo(() => getWorkbenchDataset(datasetId), [datasetId]);
 
@@ -159,6 +185,7 @@ export function DataWorkbench() {
   );
 
   const handleResetFilters = () => {
+    setCountryId('ALL');
     setSearch('');
     setCategory('ALL');
     setRegion('ALL');
@@ -171,6 +198,58 @@ export function DataWorkbench() {
   const toggleLayer = (key: keyof MapLayerToggles) => {
     setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
+
+  const activeFilterChips = useMemo<FilterChip[]>(() => {
+    const list: FilterChip[] = [];
+    if (countryId !== 'ALL') {
+      list.push({
+        id: 'country',
+        label: 'Country',
+        value: getTerritory(countryId)?.name ?? countryId,
+        onRemove: () => handleCountryChange('ALL'),
+      });
+    }
+    if (category !== 'ALL') {
+      list.push({
+        id: 'category',
+        label: 'Category',
+        value: category,
+        onRemove: () => setCategory('ALL'),
+      });
+    }
+    if (region !== 'ALL') {
+      list.push({
+        id: 'region',
+        label: 'Region',
+        value: region,
+        onRemove: () => setRegion('ALL'),
+      });
+    }
+    if (search.trim()) {
+      list.push({
+        id: 'search',
+        label: 'Search',
+        value: search.trim(),
+        onRemove: () => setSearch(''),
+      });
+    }
+    if (withinViewport) {
+      list.push({
+        id: 'viewport',
+        label: 'Bounds',
+        value: 'Within viewport',
+        onRemove: () => setWithinViewport(false),
+      });
+    }
+    return list;
+  }, [
+    countryId,
+    category,
+    region,
+    search,
+    withinViewport,
+    handleCountryChange,
+  ]);
 
   const meanMetric = useMemo(() => {
     if (filteredPoints.length === 0) return null;
@@ -223,6 +302,13 @@ export function DataWorkbench() {
           </span>
           <button
             type="button"
+            onClick={() => setProvenanceDrawerOpen(true)}
+            className="border border-white/25 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-200 transition-colors hover:border-white hover:text-white"
+          >
+            Source &amp; license
+          </button>
+          <button
+            type="button"
             onClick={() => setMobileControlsOpen((o) => !o)}
             aria-expanded={mobileControlsOpen}
             className="border border-white/25 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-white lg:hidden"
@@ -231,6 +317,25 @@ export function DataWorkbench() {
           </button>
         </div>
       </div>
+
+      {/* Active filter chips & reset */}
+      <FilterChipsBar
+        chips={activeFilterChips}
+        onResetAll={() => {
+          handleCountryChange('ALL');
+          handleResetFilters();
+        }}
+        summary={`${filteredPoints.length} of ${dataset.points.length} features`}
+      />
+
+      <SideDrawer
+        open={provenanceDrawerOpen}
+        onClose={() => setProvenanceDrawerOpen(false)}
+        title="Dataset Provenance & Licensing"
+        subtitle={`${dataset.title} · ${dataset.crs}`}
+      >
+        <ProvenanceCard dataset={dataset} />
+      </SideDrawer>
 
       {/* Prominent fixture / classification banner */}
       {dataset.fixtureBanner && (

@@ -1,10 +1,13 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts';
 import type { SimulationRunResponse } from '@islegrid/sdk';
+import { SubTabs } from '@/components/ui/sub-tabs';
 import { EChartCanvas } from '@/components/workbench/echarts-panel';
 import { SyntheticBanner } from './synthetic-banner';
+
+type ChartGroup = 'arrivals-gates' | 'parking-parade' | 'all';
 
 interface SimulationChartsProps {
   run: SimulationRunResponse;
@@ -79,6 +82,7 @@ function yAxisDefaults(name: string) {
 }
 
 export function SimulationCharts({ run, selectedBin }: SimulationChartsProps) {
+  const [group, setGroup] = useState<ChartGroup>('all');
   const series = run.timeseries.series;
   const binLabels = useMemo(
     () => series.map((s) => formatBinLabel(s.bin_start)),
@@ -353,6 +357,7 @@ export function SimulationCharts({ run, selectedBin }: SimulationChartsProps) {
 
   const cards = [
     {
+      group: 'arrivals-gates' as const,
       title: 'Simulated Arrivals (Total & by Car)',
       subtitle:
         'Per-bin simulated arrivals, car arrivals, and refused-parking counts',
@@ -360,6 +365,7 @@ export function SimulationCharts({ run, selectedBin }: SimulationChartsProps) {
       label: 'Simulated arrivals total and by car chart',
     },
     {
+      group: 'arrivals-gates' as const,
       title: 'Simulated Entries & Exits per Gate',
       subtitle:
         'Solid lines: simulated entries · Dashed lines: simulated exits',
@@ -367,12 +373,14 @@ export function SimulationCharts({ run, selectedBin }: SimulationChartsProps) {
       label: 'Simulated entries and exits per gate chart',
     },
     {
+      group: 'arrivals-gates' as const,
       title: 'Simulated Max Queue & Mean Wait per Gate',
       subtitle: 'Bars: simulated max queue · Dotted lines: mean wait (minutes)',
       option: gateQueueOption,
       label: 'Simulated max queue and mean wait per gate chart',
     },
     {
+      group: 'parking-parade' as const,
       title: 'Simulated Parking Occupancy vs. Capacity',
       subtitle:
         'Peak simulated occupied cars per lot against configured capacity',
@@ -380,6 +388,7 @@ export function SimulationCharts({ run, selectedBin }: SimulationChartsProps) {
       label: 'Simulated parking occupancy against capacity chart',
     },
     {
+      group: 'parking-parade' as const,
       title: 'Simulated Parade Band Progress (%)',
       subtitle: 'Percentage of invented corridor traversed per band over time',
       option: bandProgressOption,
@@ -388,31 +397,46 @@ export function SimulationCharts({ run, selectedBin }: SimulationChartsProps) {
     },
   ];
 
+  const visibleCards =
+    group === 'all' ? cards : cards.filter((c) => c.group === group);
+
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      {cards.map((card) => (
-        <article
-          key={card.title}
-          className={`border border-white/12 bg-black ${
-            card.fullWidth ? 'lg:col-span-2' : ''
-          }`}
-        >
-          <SyntheticBanner variant="card" />
-          <div className="p-4 sm:p-5">
-            <h3 className="text-sm font-medium tracking-[-0.01em] text-white">
-              {card.title}
-            </h3>
-            <p className="mt-1 text-xs text-neutral-500">{card.subtitle}</p>
-            <div className="mt-4">
-              <EChartCanvas
-                option={card.option}
-                label={card.label}
-                height={card.fullWidth ? 220 : 240}
-              />
+    <section aria-label="Simulation analytical charts" className="space-y-5">
+      <SubTabs
+        label="Simulation chart groups"
+        value={group}
+        onChange={setGroup}
+        options={[
+          { id: 'all', label: 'All charts', count: cards.length },
+          { id: 'arrivals-gates', label: 'Arrivals & Gates', count: 3 },
+          { id: 'parking-parade', label: 'Parking & Parade', count: 2 },
+        ]}
+      />
+      <div className="grid gap-6 lg:grid-cols-2">
+        {visibleCards.map((card) => (
+          <article
+            key={card.title}
+            className={`border border-white/12 bg-black ${
+              card.fullWidth ? 'lg:col-span-2' : ''
+            }`}
+          >
+            <SyntheticBanner variant="card" />
+            <div className="p-4 sm:p-5">
+              <h3 className="text-sm font-medium tracking-[-0.01em] text-white">
+                {card.title}
+              </h3>
+              <p className="mt-1 text-xs text-neutral-500">{card.subtitle}</p>
+              <div className="mt-4">
+                <EChartCanvas
+                  option={card.option}
+                  label={card.label}
+                  height={card.fullWidth ? 220 : 240}
+                />
+              </div>
             </div>
-          </div>
-        </article>
-      ))}
-    </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

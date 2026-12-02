@@ -1,17 +1,36 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import type { EChartsCoreOption } from 'echarts';
 import {
   createFestivalClient,
   type FestivalIntelligenceResponse,
   type FestivalSummary,
 } from '@islegrid/sdk';
+import { API_BASE_URL } from '@/lib/api-config';
 import { CollapsiblePanel } from '@/components/collapsible-panel';
-import { EChartCanvas } from '@/components/workbench/echarts-panel';
-import { CarnivalMap, type CarnivalLayerToggles } from './carnival-map';
+import { FilterChipsBar, type FilterChip } from '@/components/ui/filter-chips';
+import type { CarnivalLayerToggles } from './carnival-map';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000';
+const CarnivalMap = dynamic(
+  () => import('./carnival-map').then((m) => m.CarnivalMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        className="h-[480px] border border-white/12 bg-neutral-950 motion-safe:animate-pulse"
+      />
+    ),
+  },
+);
+
+const EChartCanvas = dynamic(
+  () =>
+    import('@/components/workbench/echarts-panel').then((m) => m.EChartCanvas),
+  { ssr: false },
+);
 
 const nf = new Intl.NumberFormat('en-US');
 const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -88,6 +107,43 @@ export function CarnivalWorkspace() {
       controller.abort();
     };
   }, [client, festivalId, selectedYear, selectedSeason, reloadSeq]);
+
+  const activeChips = useMemo<FilterChip[]>(() => {
+    const chips: FilterChip[] = [];
+    if (selectedYear !== null) {
+      chips.push({
+        id: 'year',
+        label: 'Year',
+        value: String(selectedYear),
+        onRemove: () => setSelectedYear(null),
+      });
+    }
+    if (selectedSeason !== 'all') {
+      chips.push({
+        id: 'season',
+        label: 'Season',
+        value: selectedSeason,
+        onRemove: () => setSelectedSeason('all'),
+      });
+    }
+    if (bufferMeters !== 250) {
+      chips.push({
+        id: 'buffer',
+        label: 'Corridor buffer',
+        value: `${bufferMeters} m`,
+        onRemove: () => setBufferMeters(250),
+      });
+    }
+    if (catchmentMeters !== 1000) {
+      chips.push({
+        id: 'catchment',
+        label: 'Catchment',
+        value: `${catchmentMeters} m`,
+        onRemove: () => setCatchmentMeters(1000),
+      });
+    }
+    return chips;
+  }, [selectedYear, selectedSeason, bufferMeters, catchmentMeters]);
 
   const bufferChartOption = useMemo<EChartsCoreOption>(() => {
     const rows = data?.corridor_buffer_summary ?? [];
@@ -321,6 +377,21 @@ export function CarnivalWorkspace() {
           </select>
         </label>
       </div>
+
+      <FilterChipsBar
+        chips={activeChips}
+        onResetAll={() => {
+          setSelectedYear(null);
+          setSelectedSeason('all');
+          setBufferMeters(250);
+          setCatchmentMeters(1000);
+        }}
+        summary={
+          data
+            ? `${data.events.length} sourced events · ${data.counts.closures ?? 0} official closures`
+            : undefined
+        }
+      />
 
       {/* KPI Strip */}
       {data && (

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { SpatialPointFeature } from '@islegrid/maps';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 
 type SortKey = 'id' | 'name' | 'region' | 'category' | 'date' | 'value';
 
@@ -18,6 +19,8 @@ export function AttributeTable({
 }: AttributeTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [ascending, setAscending] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const sorted = useMemo(() => {
     const copy = [...features];
@@ -33,7 +36,15 @@ export function AttributeTable({
     return copy;
   }, [features, sortKey, ascending]);
 
+  const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pageSlice = useMemo(
+    () => sorted.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [sorted, safePage, pageSize],
+  );
+
   const toggleSort = (key: SortKey) => {
+    setPage(1);
     if (sortKey === key) setAscending((v) => !v);
     else {
       setSortKey(key);
@@ -90,7 +101,7 @@ export function AttributeTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-white/8 text-xs">
-            {sorted.map((feature) => {
+            {pageSlice.map((feature) => {
               const isSelected = feature.id === selectedId;
               return (
                 <tr
@@ -133,6 +144,16 @@ export function AttributeTable({
           </tbody>
         </table>
       </div>
+      <PaginationBar
+        total={sorted.length}
+        page={safePage}
+        pageSize={pageSize}
+        onPageChange={setPage}
+        onPageSizeChange={(next) => {
+          setPageSize(next);
+          setPage(1);
+        }}
+      />
     </div>
   );
 }

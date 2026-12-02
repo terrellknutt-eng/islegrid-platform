@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { getVenueThemePalette } from '@islegrid/maps';
 import {
   validateVenueLayoutInput,
@@ -11,9 +12,33 @@ import {
   type VenueViewerMode,
 } from '@islegrid/sdk';
 import { CollapsiblePanel } from '@/components/collapsible-panel';
-import { VenueGeoContext } from './venue-geo-context';
 import { VenuePlan2D } from './venue-plan-2d';
-import { VenueScene3D } from './venue-scene-3d';
+
+const VenueScene3D = dynamic(
+  () => import('./venue-scene-3d').then((m) => m.VenueScene3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        className="h-full w-full border border-white/12 bg-neutral-950 motion-safe:animate-pulse"
+      />
+    ),
+  },
+);
+
+const VenueGeoContext = dynamic(
+  () => import('./venue-geo-context').then((m) => m.VenueGeoContext),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        className="h-full w-full border border-white/12 bg-neutral-950 motion-safe:animate-pulse"
+      />
+    ),
+  },
+);
 
 export interface VenueLayoutViewerProps {
   venue: VenueLayoutInput;

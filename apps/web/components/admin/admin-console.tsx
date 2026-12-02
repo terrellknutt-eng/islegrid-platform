@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   ApiHttpError,
   createInternalClient,
@@ -16,13 +17,24 @@ import {
   type VenueRecord,
   type VerificationStatus,
 } from '@islegrid/sdk';
+import { API_BASE_URL } from '@/lib/api-config';
 import { EXPLORER_COUNTRY_IDS } from '@/lib/explorer/types';
 import { getTerritory } from '@/lib/geo/caribbean';
-import { PinEditorMap } from './pin-editor-map';
+
+const PinEditorMap = dynamic(
+  () => import('./pin-editor-map').then((m) => m.PinEditorMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        className="h-[360px] border border-white/12 bg-neutral-950 motion-safe:animate-pulse"
+      />
+    ),
+  },
+);
 
 type AdminTab = 'venues' | 'upload' | 'review' | 'datasets' | 'quality';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000';
 
 const TABS: readonly { id: AdminTab; label: string }[] = [
   { id: 'venues', label: 'Venues & Pins' },
@@ -57,26 +69,13 @@ const ROLES: readonly {
   },
 ];
 
-const SAMPLE_CSV = `name,region,category,longitude,latitude,source_url,evidence_notes
-Spanish Town Heritage Square (Fixture),St. Catherine,Entertainment,-76.9544,17.9912,https://example.org/islegrid-fixture/spanish-town-square,Synthetic CSV batch sample
-Kingston Harbour North Dock (Fixture),Kingston & St. Andrew,Mobility,-76.7920,17.9691,https://example.org/islegrid-fixture/harbour-north-dock,Proximity duplicate test near VEN-JM-001`;
+const CSV_HEADER_TEMPLATE =
+  'name,region,category,longitude,latitude,source_url,evidence_notes\n';
 
-const SAMPLE_GEOJSON = JSON.stringify(
+const GEOJSON_EMPTY_TEMPLATE = JSON.stringify(
   {
     type: 'FeatureCollection',
-    features: [
-      {
-        type: 'Feature',
-        geometry: { type: 'Point', coordinates: [-77.5071, 18.0417] },
-        properties: {
-          name: 'Mandeville Civic Hall (Fixture)',
-          region: 'Manchester',
-          category: 'Civic',
-          source_url: 'https://example.org/islegrid-fixture/mandeville-civic',
-          evidence_notes: 'Synthetic GeoJSON batch sample',
-        },
-      },
-    ],
+    features: [],
   },
   null,
   2,
@@ -116,10 +115,8 @@ export function AdminConsole() {
   const [formCountry, setFormCountry] = useState('JAM');
   const [formRegion, setFormRegion] = useState('Kingston & St. Andrew');
   const [formCategory, setFormCategory] = useState('Entertainment');
-  const [formSourceUrl, setFormSourceUrl] = useState(
-    'https://example.org/islegrid-fixture/new-venue',
-  );
-  const [formDataKind, setFormDataKind] = useState<DataKind>('synthetic');
+  const [formSourceUrl, setFormSourceUrl] = useState('');
+  const [formDataKind, setFormDataKind] = useState<DataKind>('observed');
   const [formEvidence, setFormEvidence] = useState('');
   const [formCoords, setFormCoords] = useState<[number, number]>([
     -76.7924, 17.9688,
@@ -129,11 +126,9 @@ export function AdminConsole() {
   // Upload state
   const [uploadFormat, setUploadFormat] = useState<'csv' | 'geojson'>('csv');
   const [uploadCountry, setUploadCountry] = useState('JAM');
-  const [uploadDataKind, setUploadDataKind] = useState<DataKind>('synthetic');
-  const [uploadSourceUrl, setUploadSourceUrl] = useState(
-    'https://example.org/islegrid-fixture/batch-upload',
-  );
-  const [uploadContent, setUploadContent] = useState(SAMPLE_CSV);
+  const [uploadDataKind, setUploadDataKind] = useState<DataKind>('observed');
+  const [uploadSourceUrl, setUploadSourceUrl] = useState('');
+  const [uploadContent, setUploadContent] = useState(CSV_HEADER_TEMPLATE);
   const [uploadResult, setUploadResult] = useState<UploadBatchResult | null>(
     null,
   );
@@ -144,7 +139,7 @@ export function AdminConsole() {
 
   // Publish state
   const [publishCountry, setPublishCountry] = useState('JAM');
-  const [publishVersion, setPublishVersion] = useState('0.2.0-fixture');
+  const [publishVersion, setPublishVersion] = useState('2026.12.01');
   const [publishNotes, setPublishNotes] = useState(
     'Approved venue candidates verified against source URLs and boundaries.',
   );
@@ -257,8 +252,8 @@ export function AdminConsole() {
     setFormCountry('JAM');
     setFormRegion('Kingston & St. Andrew');
     setFormCategory('Entertainment');
-    setFormSourceUrl('https://example.org/islegrid-fixture/new-venue');
-    setFormDataKind('synthetic');
+    setFormSourceUrl('');
+    setFormDataKind('observed');
     setFormEvidence('');
     setFormCoords([-76.7924, 17.9688]);
   };
@@ -850,7 +845,6 @@ export function AdminConsole() {
                     }
                     className="select-minimal w-full py-2 text-xs disabled:opacity-50"
                   >
-                    <option value="synthetic">synthetic</option>
                     <option value="observed">observed</option>
                     <option value="estimated">estimated</option>
                   </select>
@@ -956,22 +950,22 @@ export function AdminConsole() {
                   type="button"
                   onClick={() => {
                     setUploadFormat('csv');
-                    setUploadContent(SAMPLE_CSV);
+                    setUploadContent(CSV_HEADER_TEMPLATE);
                   }}
                   className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 hover:text-white"
                 >
-                  Load CSV sample
+                  Insert CSV headers
                 </button>
                 <span className="text-neutral-700">|</span>
                 <button
                   type="button"
                   onClick={() => {
                     setUploadFormat('geojson');
-                    setUploadContent(SAMPLE_GEOJSON);
+                    setUploadContent(GEOJSON_EMPTY_TEMPLATE);
                   }}
                   className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 hover:text-white"
                 >
-                  Load GeoJSON sample
+                  Insert GeoJSON template
                 </button>
               </div>
             </div>
@@ -1026,7 +1020,6 @@ export function AdminConsole() {
                   }
                   className="select-minimal w-full py-2 text-xs"
                 >
-                  <option value="synthetic">synthetic</option>
                   <option value="observed">observed</option>
                   <option value="estimated">estimated</option>
                 </select>
