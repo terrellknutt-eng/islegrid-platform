@@ -427,7 +427,7 @@ export function DataWorkbench() {
           </div>
 
           {/* Layer toggles */}
-          <CollapsiblePanel title="Map layers" compact defaultOpen={true}>
+          <CollapsiblePanel title="Map layers" compact defaultOpen={false}>
             <div className="space-y-2.5">
               {(
                 [
@@ -435,7 +435,7 @@ export function DataWorkbench() {
                   ['heatmap', 'Heatmap'],
                   ['hex', 'Hexagonal density'],
                   ['choropleth', 'Country choropleth'],
-                  ['boundaries', 'Observed boundaries'],
+                  ['boundaries', 'Administrative boundaries (1:10m)'],
                 ] as const
               ).map(([key, label]) => (
                 <label

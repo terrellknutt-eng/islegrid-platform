@@ -142,52 +142,76 @@ export function Datasets() {
 
         <div className="mt-16 lg:mt-24 lg:grid lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-9 lg:col-start-4">
-            <div className="hidden grid-cols-12 gap-6 border-b border-black pb-3 sm:grid">
-              <span className="eyebrow col-span-5 text-neutral-500">Layer</span>
-              <span className="eyebrow col-span-2 text-neutral-500">
-                Provenance
-              </span>
-              <span className="eyebrow col-span-3 text-neutral-500">
-                Geometry · Format
-              </span>
-              <span className="eyebrow col-span-2 text-right text-neutral-500">
-                Status
-              </span>
-            </div>
-            <ul className="border-t border-black sm:border-t-0">
-              {DATASETS.map((d, i) => (
-                <li
-                  key={d.name}
-                  className="grid grid-cols-12 items-baseline gap-x-6 gap-y-1.5 border-b border-black/12 py-5"
-                >
-                  <span className="col-span-12 flex items-baseline gap-4 text-[1.0625rem] tracking-[-0.01em] sm:col-span-5">
-                    <span className="font-mono text-xs tabular-nums text-neutral-400">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    {d.name}
+            <details className="group border-y border-black">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left [&::-webkit-details-marker]:hidden">
+                <div>
+                  <span className="eyebrow block text-neutral-500">
+                    Layer catalogue · {DATASETS.length} layers
                   </span>
-                  <span className="col-span-4 pl-9 text-sm text-neutral-700 sm:col-span-2 sm:pl-0">
-                    {d.kind}
+                  <span className="mt-1 block text-base font-medium tracking-[-0.01em] text-black">
+                    Administrative boundaries, roads, venues &amp; thematic
+                    layers
                   </span>
-                  <span className="col-span-8 font-mono text-xs text-neutral-500 sm:col-span-3">
-                    {d.geometry} · {d.format}
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-2 border border-black/25 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-black transition-colors group-hover:border-black">
+                  <span className="group-open:hidden">Show layers +</span>
+                  <span className="hidden group-open:inline">
+                    Hide layers −
                   </span>
-                  <span className="col-span-12 pl-9 text-sm sm:col-span-2 sm:pl-0 sm:text-right">
-                    <span
-                      className={
-                        d.status === 'Reference'
-                          ? 'text-black'
-                          : 'text-neutral-400'
-                      }
-                    >
-                      {d.status}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+                </span>
+              </summary>
 
-            <div className="mt-12 border-t border-black/12 pt-8">
+              <div className="pb-4 pt-2">
+                <div className="hidden grid-cols-12 gap-6 border-b border-black pb-3 sm:grid">
+                  <span className="eyebrow col-span-5 text-neutral-500">
+                    Layer
+                  </span>
+                  <span className="eyebrow col-span-2 text-neutral-500">
+                    Provenance
+                  </span>
+                  <span className="eyebrow col-span-3 text-neutral-500">
+                    Geometry · Format
+                  </span>
+                  <span className="eyebrow col-span-2 text-right text-neutral-500">
+                    Status
+                  </span>
+                </div>
+                <ul className="border-t border-black sm:border-t-0">
+                  {DATASETS.map((d, i) => (
+                    <li
+                      key={d.name}
+                      className="grid grid-cols-12 items-baseline gap-x-6 gap-y-1.5 border-b border-black/12 py-4 last:border-b-0"
+                    >
+                      <span className="col-span-12 flex items-baseline gap-4 text-[1.0625rem] tracking-[-0.01em] sm:col-span-5">
+                        <span className="font-mono text-xs tabular-nums text-neutral-400">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        {d.name}
+                      </span>
+                      <span className="col-span-4 pl-9 text-sm text-neutral-700 sm:col-span-2 sm:pl-0">
+                        {d.kind}
+                      </span>
+                      <span className="col-span-8 font-mono text-xs text-neutral-500 sm:col-span-3">
+                        {d.geometry} · {d.format}
+                      </span>
+                      <span className="col-span-12 pl-9 text-sm sm:col-span-2 sm:pl-0 sm:text-right">
+                        <span
+                          className={
+                            d.status === 'Reference'
+                              ? 'text-black'
+                              : 'text-neutral-400'
+                          }
+                        >
+                          {d.status}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+
+            <div className="mt-10 pt-2">
               <Link
                 href="/data"
                 className="inline-flex h-11 items-center gap-2.5 border border-black bg-black px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
