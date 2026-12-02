@@ -58,7 +58,7 @@ Reviewers record decisions in `data/raw/observed/<iso2>/venues-manual/review_dec
 - **Loader and intelligence engine:** they now need `human_verified` in the venue build. The manual record must be `verified` by a reviewer who isn't automated. The 12 pilot venues, verified only by automated research, are therefore **excluded** until a person reviews them.
 - **Never inferred:** capacity, prices, parking, gate positions, accessibility and emergency exits.
 
-## Jamaica run (2026-12-01)
+## Jamaica run (2026-12-02, `20261202T043756Z`)
 
 | Status               | Records |
 | -------------------- | ------: |
@@ -79,6 +79,6 @@ Flags:
 | `coordinates_copied_from_osm_unconfirmed` |       9 |
 | `stale_osm_check_date`                    |       1 |
 
-There are 27 merge proposals. All 16 evidence URLs returned HTTP 200 on 2026-12-01.
+There are 27 merge proposals. All 16 evidence URLs returned HTTP 200 on the 2026-12-02 re-run (build `1018af01d6321c33-i22b6b3fa-p2026.12.01`). The re-run matches the 2026-12-01 run exactly: `review_decisions.csv` still holds no human decisions. The 1,683-row field-level evidence ledger, the QGIS queue (`venue_review_queue.gpkg`/`.csv`) and the report are in `data/processed/observed/jm/venue-review/20261202T043756Z/` (git-ignored, restricted).
 
 No record is approved, because no human review has happened yet. The automated research shows the 15 pending records have current evidence, but **coordinates were not confirmed by map inspection or field visits**. That needs a reviewer with imagery access or a site visit.
