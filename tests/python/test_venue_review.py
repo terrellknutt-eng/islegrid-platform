@@ -64,16 +64,22 @@ def by_id(queue):
     return queue.set_index("candidate_id")
 
 
-def test_automated_verification_is_never_approved(tmp_path, classification) -> None:
+def test_automated_verification_is_labeled_auto_never_human_approved(
+    tmp_path, classification
+) -> None:
     directory, manual, decisions, alpha, candidates = setup(
         tmp_path, classification, verified_by="automated web research (Claude)"
     )
     assert approved_records(candidates).empty  # loader and intelligence exclude it
     queue, ledger, _, _ = review(directory, manual, decisions, {}, TODAY)
     row = by_id(queue).loc[alpha]
-    assert row["review_status"] == "pending_human_review"
+    assert row["review_status"] in {"auto_verified", "candidate"}
+    assert row["review_status"] != "approved"
     assert "automated_evidence_only" in row["review_flags"]
-    assert set(queue.review_status) <= {"pending_human_review", "candidate"}
+    assert "approved" not in set(queue.review_status)
+    auto = queue[queue.review_status == "auto_verified"]
+    assert (auto.verification_label == "automatically verified (source-backed)").all()
+    assert auto.verification_confidence.ge(0.7).all()
     assert (ledger.source_type == "osm_feature").any() and ledger.licence.notna().all()
 
 
@@ -175,3 +181,50 @@ def test_source_classification() -> None:
     assert source_type(None) == "none"
     assert at(0, 0)  # fixture helper importable
     assert pd.__version__
+
+
+def test_auto_assess_accepts_strong_records_and_routes_conflicts() -> None:
+    from types import SimpleNamespace
+
+    from islegrid_pipelines.venues.review import auto_assess
+
+    strong = SimpleNamespace(
+        name="Kingston Dubclub",
+        osm_urls="https://www.openstreetmap.org/node/1",
+        relevance="core",
+        osm_website="https://example.org",
+        osm_wikidata=None,
+        osm_operator=None,
+        addr_street="Skyline Drive",
+    )
+    status, confidence, reasons = auto_assess(strong, [], 0)
+    assert status == "auto_verified" and confidence >= 0.7 and reasons
+    assert auto_assess(strong, ["conflicting_coordinates"], 0)[0] == "needs_human_review"
+    assert auto_assess(strong, ["missing_provenance"], 0)[0] == "candidate"
+    weak = SimpleNamespace(**{**vars(strong), "name": None, "osm_website": None})
+    assert auto_assess(weak, ["ambiguous_name"], 0)[0] == "candidate"
+    possible = SimpleNamespace(**{**vars(strong), "relevance": "possible"})
+    assert auto_assess(possible, ["confirm_entertainment_use"], 0)[0] == "candidate"
+
+
+def test_exterior_heights_are_labeled_estimates_and_selection_prefers_large_venues() -> None:
+    import geopandas as gpd
+    from islegrid_pipelines.venues.exterior3d import (
+        DEFAULT_HEIGHT_M,
+        estimated_height,
+        select_venues,
+    )
+    from shapely.geometry import Point
+
+    assert estimated_height("stadium") > estimated_height("house")
+    assert estimated_height(None) == DEFAULT_HEIGHT_M
+    venues = gpd.GeoDataFrame(
+        {
+            "name": ["Bar A", "Stadium B"],
+            "category": ["bar", "stadium"],
+            "verification_confidence": [0.9, 0.75],
+        },
+        geometry=[Point(-76.8, 18.0), Point(-76.78, 18.0)],
+        crs="EPSG:4326",
+    )
+    assert select_venues(venues, 1).iloc[0]["name"] == "Stadium B"

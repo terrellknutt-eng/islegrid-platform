@@ -36,7 +36,64 @@ DECISION_COLUMNS = (
     "notes",
 )
 DECISIONS = {"approve", "reject", "duplicate", "needs_more_evidence"}
-STATUSES = ("approved", "pending_human_review", "candidate", "rejected", "duplicate")
+STATUSES = (
+    "approved",
+    "auto_verified",
+    "needs_human_review",
+    "pending_human_review",
+    "candidate",
+    "rejected",
+    "duplicate",
+)
+# Automated, evidence-based acceptance (development policy, 2026-12-02). Accepted records are
+# labeled `auto_verified` (source-backed), never human-approved.
+AUTO_THRESHOLD = 0.7
+AUTO_METHOD = "automated evidence scoring v1 (OSM identity + licence + independent evidence)"
+CONFLICT_FLAGS = {"conflicting_coordinates", "possible_duplicate", "stale_or_damaged_status"}
+OSM_POINT_ACCURACY_M = 30.0
+
+
+def auto_assess(c, flags: list[str], reachable_evidence: int) -> tuple[str, float, list[str]]:
+    """Score one candidate from its evidence; return (status, confidence, reasons).
+
+    Conflicts go to a human; records lacking identity or provenance stay candidates.
+    """
+    reasons = []
+    score = 0.0
+    if c.name and "ambiguous_name" not in flags:
+        score += 0.35
+        reasons.append("distinctive name")
+    has_osm = bool(getattr(c, "osm_urls", None))
+    if has_osm:
+        score += 0.25
+        reasons.append("licensed OSM feature (ODbL)")
+    if c.relevance == "core":
+        score += 0.15
+        reasons.append("core entertainment tag")
+    if reachable_evidence:
+        score += 0.15
+        reasons.append("reachable independent evidence")
+    if any(
+        isinstance(getattr(c, k, None), str) and getattr(c, k)
+        for k in ("osm_website", "osm_wikidata", "osm_operator")
+    ):
+        score += 0.05
+        reasons.append("website/wikidata/operator tag")
+    if isinstance(getattr(c, "addr_street", None), str) and c.addr_street:
+        score += 0.05
+        reasons.append("street address")
+    score = round(min(score, 1.0), 2)
+    if CONFLICT_FLAGS & set(flags):
+        return "needs_human_review", score, reasons
+    if "missing_provenance" in flags or "source_unreachable" in flags:
+        return "candidate", score, reasons
+    if "confirm_entertainment_use" in flags and not reachable_evidence:
+        return "candidate", score, reasons
+    if score >= AUTO_THRESHOLD:
+        return "auto_verified", score, reasons
+    return "candidate", score, reasons
+
+
 PRESS_DOMAINS = (
     "jamaicaobserver.com",
     "jamaica-gleaner.com",
@@ -338,10 +395,13 @@ def review(
             status = "rejected"
         elif decision and decision["decision"] == "duplicate":
             status = "duplicate"
-        elif len(non_osm) or decision:
+        elif decision:
             status = "pending_human_review"
         else:
-            status = "candidate"
+            status = None
+        auto_status, confidence, reasons = auto_assess(c, flags, reachable_evidence)
+        if status is None:
+            status = auto_status
         rows.append(
             {
                 "candidate_id": c.candidate_id,
@@ -361,8 +421,22 @@ def review(
                 "duplicate_of": decision["duplicate_of"] if decision else None,
                 "reviewer": decision["reviewer"] if decision else None,
                 "reviewed_on": decision["reviewed_on"] if decision else None,
-                "location_method": decision["location_method"] if decision else None,
-                "coordinate_accuracy_m": decision["coordinate_accuracy_m"] if decision else None,
+                "location_method": decision["location_method"]
+                if decision
+                else ("osm_feature" if c.osm_urls else "manual_record"),
+                "coordinate_accuracy_m": decision["coordinate_accuracy_m"]
+                if decision
+                else (OSM_POINT_ACCURACY_M if c.osm_urls else None),
+                "verification_confidence": confidence,
+                "verification_method": "human review"
+                if status in {"approved", "rejected", "duplicate"}
+                else AUTO_METHOD,
+                "verification_reasons": "; ".join(reasons) or None,
+                "verification_label": {
+                    "approved": "human-approved",
+                    "auto_verified": "automatically verified (source-backed)",
+                }.get(status, "unverified"),
+                "collected_on": today.isoformat(),
                 "last_verified_on": c.last_verified_on,
                 "licence": "ODbL 1.0 (OSM-derived)" if c.osm_urls else "see evidence ledger",
                 "restricted": True,
@@ -383,6 +457,11 @@ def write_outputs(out: Path, queue, ledger, proposals, rejected_decisions, meta:
     if len(proposals):
         pyogrio.write_dataframe(proposals, gpkg, layer="merge_proposals")
     pd.DataFrame(queue.drop(columns="geometry")).to_csv(out / "venue_review_queue.csv", index=False)
+    accepted = queue[queue.review_status.isin(["approved", "auto_verified"])]
+    if len(accepted):
+        pyogrio.write_dataframe(accepted, out / "verified_venues.gpkg", layer="verified_venues")
+        accepted.to_file(out / "verified_venues.geojson", driver="GeoJSON")
+    (out.parent / "LATEST").write_text(out.name + "\n")
     ledger.to_csv(out / "evidence_ledger.csv", index=False)
     counts = queue.review_status.value_counts().reindex(STATUSES, fill_value=0).to_dict()
     flags = pd.Series([f for v in queue.review_flags.dropna() for f in v.split(";")]).value_counts()
@@ -394,20 +473,23 @@ def write_outputs(out: Path, queue, ledger, proposals, rejected_decisions, meta:
         "merge_proposals": len(proposals),
         "rejected_decision_rows": rejected_decisions,
         "policy": [
-            "Only a named human reviewer can approve; automated evidence never approves.",
-            "Approval needs reachable non-OSM evidence (official, organizer, government or "
-            "press) or a field observation, a recorded location method, and no unresolved "
-            "duplicate, damage or ambiguous-name flags.",
+            "Records scoring >= 0.7 with no conflicts are `auto_verified` (source-backed), "
+            "labeled as automated, never as human-approved.",
+            "Coordinate, duplicate and status conflicts go to `needs_human_review`; weak or "
+            "unprovenanced records stay `candidate` and are never presented as verified.",
+            "Human approval (named reviewer) still overrides and is required for commercial "
+            "release and safety-critical layouts.",
             "Unreachable sources are recorded as unreachable, not as verification.",
             "Capacity, prices, parking, gates, accessibility and exits are never inferred.",
-            "Candidates stay restricted and are never published as verified.",
+            "Candidates stay restricted; only approved and auto_verified records are exported.",
         ],
     }
     (out / "review_report.json").write_text(json.dumps(report, indent=2, default=str))
     lines = [
         f"# Venue verification review ({meta['country']})",
         "",
-        "RESTRICTED: candidates are not published.",
+        "Candidates are restricted. Only approved and auto_verified records are exported "
+        "(`verified_venues.*`).",
         "",
         "| Status | Records |",
         "| --- | ---: |",

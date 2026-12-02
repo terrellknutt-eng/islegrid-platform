@@ -172,3 +172,38 @@ See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff.
 
 - `.venv/bin/python` symlinks outside the sandboxed workspace, so `npm run lint:python`, `npm run test:python`, and `npm run db:test` could not run inside the agent shell and must be executed in a local terminal.
 - Local PostgreSQL/Supabase was not running during R05; no destructive DB migrations were executed.
+
+## Frontend UX Architecture & Real-Data Alignment (2026-12-02)
+
+- **Shared monochrome UX primitives (`apps/web/components/`):** Added `AppHeader` (unified responsive header + full-viewport keyboard-accessible mobile drawer), `FilterChipsBar` (active filter chips + one-click reset), `SubTabs` (WAI-ARIA keyboard-navigable sub-tabs), `SideDrawer` (`Escape`/backdrop dismiss), and `PaginationBar` (`10/25/50` rows per page).
+- **Real-data compliance across all public and admin routes (`docs/DATA_POLICY.md`):**
+  - `/venues/3d` (`venue-3d-explorer.tsx`): Removed hardcoded `FICTIONAL_DEMO_VENUE`. Queries real approved venues from `/v1/venues` and `/v1/venues/{venue_id}/layout`, displaying verified 2D metadata (if present) and an honest **3D layout unavailable** evidence checklist when no operator-approved 3D plan exists.
+  - `/explore` (`country-explorer-workspace.tsx`, `country-dashboard.tsx`, `country-selector.tsx`): Removed `createMockExplorerClient` runtime import and the `"Mock API response state"` switcher; uses `createLiveExplorerClient()` exclusively (observed Natural Earth 1:10m boundaries only when API is unreachable) and added searchable market filtering.
+  - `/admin` (`admin-console.tsx`): Removed `SAMPLE_CSV` / `SAMPLE_GEOJSON` fixture rows, `example.org/islegrid-fixture` defaults, and the `synthetic` provenance option from operational venue/upload forms (defaults to `observed` with header-only templates).
+  - `/data`, `/intelligence`, `/carnival`, `/simulation`: Adopted unified `AppHeader`, active `FilterChipsBar` + unified reset, `Source & license` provenance `SideDrawer`, paginated `AttributeTable`, and chart group `SubTabs` on `/simulation`.
+- **Checks:** `npm run format`, `npm run check` (ESLint 0 warnings, strict TypeScript, Vitest, Prettier), and `npm run build` (Next.js static build across all 11 routes) passed. Desktop (`1440×900`), mobile (`390×844` including mobile drawer open/close via `Escape`), and keyboard flows were verified in the browser. No deployment performed.
+
+## Venue 3D layout pilot (2026-12-02): stopped, layout unavailable
+
+- **Precondition not met:** the pilot needs one approved Jamaican venue with written operator permission. The latest review (`data/processed/observed/jm/venue-review/20261202T043756Z`) has 0 approved venues, 15 pending human review and 549 candidates. No operator permission, licensed footprint, surveyed dimensions, elevations, site or floor plans, or approved facility, parking or access data is on file.
+- **Result:** nothing was selected, acquired, extruded or exported. No geometry was inferred, and no concept images were used. No Blender model was made. No 2D venue can be delivered either, because none is approved. Every venue's layout status stays **unavailable**, which matches `/v1/venues/{id}/layout` and the `/venues/3d` page.
+- **Unblock:**
+  1. A named reviewer approves a venue in `review_decisions.csv`.
+  2. The venue's operator gives written permission and supplies plans or surveyed dimensions.
+  3. The pilot then validates them in QGIS (EPSG:4326 anchor, EPSG:3448 local metric) and exports them through the venue pipeline, with an operator review sheet.
+- **Checks:** no new geometry was produced. The existing geometry tests pass: Python venue/geometry/layout tests 22 passed, and `tests/typescript/venue-3d.test.ts` 6 passed. The TypeScript test was run against the uncommitted working tree. No frontend files were edited and nothing was deployed.
+
+## Automated verification and 3D exteriors (2026-12-02, development policy rev. 03)
+
+- **Policy change:** routine venue approval is now automated and evidence-based ([DATA_POLICY.md](DATA_POLICY.md) rev. 03). Human review is only for evidence conflicts, restricted information, safety-critical layouts and the final commercial release.
+- **Jamaica review `20261202T075128Z`** (564 records): **340 `auto_verified`** (confidence 0.75–0.95, mean 0.77), 64 `needs_human_review` (coordinate, duplicate or status conflicts), 160 `candidate`, 0 human-approved. Outputs are `verified_venues.gpkg` / `.geojson` and the full queue with confidence, method, reasons, collection date and coordinate accuracy (OSM point ±30 m).
+- **Intelligence `129647c4fc-e2026.11.30`** (estimated): 340 venues, 21 DBSCAN clusters, 208 H3 cells (res 8), KDE peak 4.28 venues/km², parish accessibility. Event, price and seasonality metrics stay **unavailable**: there are 0 sourced event listings.
+- **3D exteriors `20261202T075233Z`:** Catherine Hall Sports Complex, Trelawny Stadium, National Stadium, Montego Bay Convention Centre and New Mas Camp. Each has real OSM footprints, roads and parking within 250 m, a WGS84 anchor and EPSG:3448 local coordinates, a manifest and an operator review sheet. All heights are **estimated by building type** (no measured heights in the source). The venue's own footprint was matched for 2 of 5. For the stadiums, the venue point lies more than 25 m from any footprint, so no footprint is matched to them. Interiors, gates, exits, capacity and occupancy stay unavailable.
+- **Automation:** `uv run islegrid-venues build --country JM`, then `uv run islegrid-venues review --country JM --check-urls`, `uv run islegrid-intelligence` and `uv run islegrid-venues exterior3d`.
+- **Checks:** all Python tests pass except `test_intelligence_api.py::test_entertainment_intelligence_endpoint_and_filters`, an API test that was already failing (see the handoff). Ruff passes.
+- **Handoff to Codex/Gemini:**
+  1. The API should serve `venue-review/LATEST/verified_venues.geojson` and show `verification_label` and `verification_confidence`, never the word "approved" for auto records.
+  2. Mount `venue-exteriors-3d/LATEST/buildings_3d.geojson` as a MapLibre `fill-extrusion` on `height_m`, with an "estimated height" legend.
+  3. Update the API eligibility gate to accept `auto_verified`.
+  4. Fix the stale API test.
+  5. `islegrid-venues load` (PostGIS) still loads human-approved records only; extend it once Docker or Supabase is running.

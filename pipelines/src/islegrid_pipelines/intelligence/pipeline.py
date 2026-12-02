@@ -34,7 +34,8 @@ CAVEATS = [
     "Accessibility and catchments use straight-line distance in the projected CRS, not travel "
     "time; allocation to the nearest venue is a modelling assumption.",
     "Prices are listed prices in their own currency; no currency conversion is applied.",
-    "Only venues and events with a current manual verification are analysed.",
+    "Only human-approved or automatically verified (source-backed) venues are analysed; "
+    "candidates are excluded.",
 ]
 
 
@@ -111,7 +112,19 @@ def load_jamaica_inputs(data_dir: Path, params: Params, events_path: Path | None
     venues = gpd.GeoDataFrame(
         columns=["venue_id", "name", "category", "geometry"], geometry="geometry", crs=WGS84
     )
-    if pointer.exists():
+    review_pointer = observed / "venue-review" / "LATEST"
+    review_dir = (
+        observed / "venue-review" / review_pointer.read_text().strip()
+        if review_pointer.exists()
+        else None
+    )
+    if review_dir is not None and (review_dir / "verified_venues.gpkg").exists():
+        # Approved plus automatically verified (source-backed) venues from the latest review.
+        accepted = pyogrio.read_dataframe(review_dir / "verified_venues.gpkg")
+        venues = accepted.rename(columns={"candidate_id": "venue_id"})[
+            ["venue_id", "name", "category", "source_refs", "verification_label", "geometry"]
+        ]
+    elif pointer.exists():
         build = observed / "venues" / pointer.read_text().strip()
         candidates = pyogrio.read_dataframe(build / "jamaica_venues.gpkg", layer="venue_candidates")
         verified = approved_records(candidates)

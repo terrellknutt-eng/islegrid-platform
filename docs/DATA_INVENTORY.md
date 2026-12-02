@@ -120,3 +120,18 @@ Audit date: 2026-12-01, against `main` at `e222b3b` (after R03 venue verificatio
 4. **Single data directory:** set `ISLEGRID_DATA_DIR` for every service, and remove the stale data in `~/.codex/worktrees/isle-sandbox`.
 5. **Licences:** review ADM1 (CC BY-SA 2.0 / ODbL share-alike) and the ODbL obligations for redistributed derived layers before JamaicaHub integration.
 6. **Events:** collect sourced events only for human-approved venues.
+
+## Revision 2b: Automated verification and 3D exteriors (2026-12-02, development policy rev. 03)
+
+- **Policy change:** routine venue approval is now automated and evidence-based ([DATA_POLICY.md](DATA_POLICY.md) rev. 03). Human review is only for evidence conflicts, restricted information, safety-critical layouts and the final commercial release.
+- **Jamaica review `20261202T075128Z`** (564 records): **340 `auto_verified`** (confidence 0.75–0.95, mean 0.77), 64 `needs_human_review` (coordinate, duplicate or status conflicts), 160 `candidate`, 0 human-approved. Outputs are `verified_venues.gpkg` / `.geojson` and the full queue with confidence, method, reasons, collection date and coordinate accuracy (OSM point ±30 m).
+- **Intelligence `129647c4fc-e2026.11.30`** (estimated): 340 venues, 21 DBSCAN clusters, 208 H3 cells (res 8), KDE peak 4.28 venues/km², parish accessibility. Event, price and seasonality metrics stay **unavailable**: there are 0 sourced event listings.
+- **3D exteriors `20261202T075233Z`:** Catherine Hall Sports Complex, Trelawny Stadium, National Stadium, Montego Bay Convention Centre and New Mas Camp. Each has real OSM footprints, roads and parking within 250 m, a WGS84 anchor and EPSG:3448 local coordinates, a manifest and an operator review sheet. All heights are **estimated by building type** (no measured heights in the source). The venue's own footprint was matched for 2 of 5. For the stadiums, the venue point lies more than 25 m from any footprint, so no footprint is matched to them. Interiors, gates, exits, capacity and occupancy stay unavailable.
+- **Automation:** `uv run islegrid-venues build --country JM`, then `uv run islegrid-venues review --country JM --check-urls`, `uv run islegrid-intelligence` and `uv run islegrid-venues exterior3d`.
+- **Checks:** all Python tests pass except `test_intelligence_api.py::test_entertainment_intelligence_endpoint_and_filters`, an API test that was already failing (see the handoff). Ruff passes.
+- **Handoff to Codex/Gemini:**
+  1. The API should serve `venue-review/LATEST/verified_venues.geojson` and show `verification_label` and `verification_confidence`, never the word "approved" for auto records.
+  2. Mount `venue-exteriors-3d/LATEST/buildings_3d.geojson` as a MapLibre `fill-extrusion` on `height_m`, with an "estimated height" legend.
+  3. Update the API eligibility gate to accept `auto_verified`.
+  4. Fix the stale API test.
+  5. `islegrid-venues load` (PostGIS) still loads human-approved records only; extend it once Docker or Supabase is running.

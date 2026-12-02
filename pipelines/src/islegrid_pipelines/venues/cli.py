@@ -18,6 +18,39 @@ DEFAULT_REGISTRY = Path("pipelines/venues/caribbean.toml")
 DEFAULT_CLASSIFICATION = Path("pipelines/venues/classification.toml")
 
 
+def _exterior3d(registry, args) -> int:
+    from datetime import UTC, datetime
+
+    from .exterior3d import build_sites
+
+    entry = registry.country(args.country)
+    iso = entry.country.iso2.lower()
+    observed = args.data_dir / "processed" / "observed" / iso
+    pointer = observed / "venue-review" / "LATEST"
+    release_pointer = args.data_dir / "release" / iso / "LATEST"
+    if not pointer.exists() or not release_pointer.exists():
+        print("need a venue review and a release; run review and islegrid-release", file=sys.stderr)
+        return 1
+    verified = observed / "venue-review" / pointer.read_text().strip() / "verified_venues.gpkg"
+    release_dir = args.data_dir / "release" / iso / release_pointer.read_text().strip()
+    release = next(release_dir.glob("*.gpkg"))
+    if not verified.exists():
+        print("no verified venues in the latest review", file=sys.stderr)
+        return 1
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    out = observed / "venue-exteriors-3d" / stamp
+    results = build_sites(
+        verified, release, out, args.count, args.radius_m, entry.projected_crs or "EPSG:3448"
+    )
+    (out.parent / "LATEST").write_text(stamp + "\n")
+    for r in results:
+        print(
+            f"{r.name}: {r.buildings} footprints, venue footprint found={r.venue_footprint_found}"
+        )
+    print(f"-> {out}")
+    return 0
+
+
 def _review(registry, args) -> int:
     from datetime import UTC, date, datetime
 
@@ -103,6 +136,12 @@ def main(argv: list[str] | None = None) -> int:
     rev.add_argument("--country", required=True)
     rev.add_argument("--check-urls", action="store_true", help="HTTP-check evidence URLs")
     rev.add_argument("--decisions", type=Path, help="Human review decisions CSV")
+    ext = commands.add_parser(
+        "exterior3d", help="3D exterior context (real footprints, estimated heights)"
+    )
+    ext.add_argument("--country", default="JM")
+    ext.add_argument("--count", type=int, default=5)
+    ext.add_argument("--radius-m", type=float, default=250.0)
     load = commands.add_parser("load", help="Load approved verified records to local PostGIS")
     load.add_argument("--country", required=True)
     load.add_argument("--database-url", help="Loopback URL; defaults to local Supabase status")
@@ -125,6 +164,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "review":
         return _review(registry, args)
+    if args.command == "exterior3d":
+        return _exterior3d(registry, args)
     if args.command == "build":
         entries = (
             [e for e in registry.countries if e.extract]
