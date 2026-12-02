@@ -261,15 +261,18 @@ def test_entertainment_intelligence_endpoint_and_filters(tmp_path: Path) -> None
         assert api.get("/intelligence/entertainment/jamaica/download/secret.csv").status_code == 404
 
 
-def test_resolve_skips_incomplete_processed_run_and_falls_back_to_synthetic(
+def test_resolve_rejects_incomplete_and_synthetic_runs_even_with_env_flag(
     tmp_path: Path, monkeypatch
 ) -> None:
-    # The synthetic fallback is opt-in only (development previews).
+    import pytest
+    from fastapi import HTTPException
+    from islegrid_api.intelligence import resolve_intelligence_run_dir
+
+    # Even if the legacy env var is set in development, synthetic runs are never served.
     monkeypatch.setenv("ISLEGRID_ALLOW_SYNTHETIC_DEMO", "1")
     monkeypatch.setenv("ISLEGRID_ENVIRONMENT", "development")
-    from islegrid_api.intelligence import build_entertainment_payload, resolve_intelligence_run_dir
 
-    # Create an incomplete 0-venue processed run (missing h3_cells.geojson & venues.geojson).
+    # Incomplete 0-venue processed run must be rejected.
     processed_base = tmp_path / "data" / "processed" / "estimated" / "jm" / "intelligence"
     incomplete_dir = processed_base / "empty-run"
     incomplete_dir.mkdir(parents=True)
@@ -281,30 +284,25 @@ def test_resolve_skips_incomplete_processed_run_and_falls_back_to_synthetic(
     )
     (processed_base / "LATEST").write_text("empty-run\n", encoding="utf-8")
 
-    # Create a complete synthetic demo run with nested summary.accessibility.
+    # Synthetic demo run must also never be served.
     synthetic_base = tmp_path / "data" / "synthetic" / "jm" / "intelligence"
-    syn_dir, syn_id = _write_minimal_run(synthetic_base)
-    analysis = json.loads((syn_dir / "analysis.json").read_text(encoding="utf-8"))
-    acc = analysis.pop("accessibility")
-    analysis["summary"] = {"accessibility": acc}
-    (syn_dir / "analysis.json").write_text(json.dumps(analysis), encoding="utf-8")
+    _, syn_id = _write_minimal_run(synthetic_base)
     (synthetic_base / "LATEST").write_text(f"{syn_id}\n", encoding="utf-8")
 
-    resolved_dir, resolved_id = resolve_intelligence_run_dir(repo_root=tmp_path)
-    assert resolved_dir == syn_dir
-    assert resolved_id == syn_id
-
-    payload = build_entertainment_payload(run_dir=resolved_dir, run_id=resolved_id)
-    assert payload.summary["population_weighted_mean_distance_km"] == 9.4
-    assert payload.summary["share_within_10km_pct"] == 62.0
+    with pytest.raises(HTTPException) as err:
+        resolve_intelligence_run_dir(repo_root=tmp_path)
+    assert err.value.status_code == 503
+    assert err.value.detail["status"] == "unavailable"
 
 
-def test_synthetic_fallback_is_off_by_default_and_never_in_production(
+def test_synthetic_fallback_is_disabled_in_all_environments(
     tmp_path: Path, monkeypatch
 ) -> None:
     import pytest
     from fastapi import HTTPException
-    from islegrid_api.intelligence import resolve_intelligence_run_dir
+    from islegrid_api.intelligence import resolve_intelligence_run_dir, synthetic_demo_allowed
+
+    assert synthetic_demo_allowed() is False
 
     synthetic_base = tmp_path / "data" / "synthetic" / "jm" / "intelligence"
     _, syn_id = _write_minimal_run(synthetic_base)

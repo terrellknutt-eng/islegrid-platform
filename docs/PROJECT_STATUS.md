@@ -148,3 +148,25 @@ A read-only audit was completed: see [DATA_INVENTORY.md](DATA_INVENTORY.md) and 
 **Quarantine:** 21 superseded or unsupported outputs were moved to `data/quarantine`, including the 0-venue intelligence run. Its metrics are `unavailable`.
 
 See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff.
+
+## R05: Server-side real-data publication enforcement (2026-12-01, `main`)
+
+**Completed**
+
+- **Shared eligibility policy (`apps/api/src/islegrid_api/eligibility.py`):** Added `resolve_data_root`, `evaluate_record_eligibility`, `filter_eligible_records`, `is_eligible_run_analysis`, and `build_typed_unavailable_payload`. Requires `approved` status, valid provenance (`observed`, or `estimated` with documented method, units, and lineage), non-placeholder source URLs, allowed license/access, and valid WGS84 coordinates.
+- **Public & partner API enforcement (`v1.py`, `intelligence.py`, `festivals.py`, `main.py`, `config.py`):**
+  - Removed all synthetic runtime constants (`DEMO_VENUE_LAYOUT_3D`, `SYNTHETIC_FOOT_TRAFFIC_AGGREGATES`, `SYNTHETIC_GATE_AGGREGATES`) and disabled synthetic intelligence/festival fallbacks across all environments (`synthetic_demo_allowed()` returns `False`).
+  - Bumped `CATALOG_VERSION` to `2026.12.01-r05` to invalidate prior ETags/caches and applied `Cache-Control: no-store` / `private, no-store` on unavailable responses.
+  - `/v1/venues` (when no approved run exists), `/v1/analytics/hotspots`, `/v1/analytics/foot-traffic`, and `/v1/gates` now return typed `status: "unavailable"` with empty `items: []` instead of invented zeros or synthetic counts; `/v1/venues/{venue_id}/layout` returns `404` (`venue_layout_not_available`).
+  - Gated `create_simulation_router()` so it mounts only in `test` or non-production with `ISLEGRID_ENABLE_SIMULATION_ROUTER=1`.
+  - Added `ISLEGRID_DATA_DIR` (`resolve_data_root`) to prevent stale worktree data reads.
+- **Internal admin store & seeding (`internal.py`, `scripts/seed-development.py`):**
+  - Disabled synthetic venue/dataset/release seeding in `InternalStore` outside `environment == "test"` and enforced `evaluate_record_eligibility` in `publish_release` to block publishing synthetic or placeholder-source records outside `test`.
+  - Gated `scripts/seed-development.py` behind `--allow-test-seed` or `ISLEGRID_ALLOW_TEST_SEED=1`.
+- **Web workbench (`apps/web/lib/workbench/datasets.ts`, `data-workbench.tsx`):** Removed `jam-synthetic-activity` and `jam-restricted-fixture` from runtime `WORKBENCH_DATASETS`, leaving only observed `caribbean-observed-boundaries`.
+- **Reversible cleanup script (`scripts/cleanup-non-approved-data.py`):** Dry-run scan confirmed `0` synthetic runtime artifacts in `data/` and `1` stale static export (`apps/web/out`, 5.77 MB); raw evidence in `data/raw/` is untouched.
+
+**Blockers & unrun checks**
+
+- `.venv/bin/python` symlinks outside the sandboxed workspace, so `npm run lint:python`, `npm run test:python`, and `npm run db:test` could not run inside the agent shell and must be executed in a local terminal.
+- Local PostgreSQL/Supabase was not running during R05; no destructive DB migrations were executed.

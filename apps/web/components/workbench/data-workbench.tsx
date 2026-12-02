@@ -34,17 +34,19 @@ const MODES: readonly { id: WorkbenchMode; label: string }[] = [
 
 export function DataWorkbench() {
   const [mode, setMode] = useState<WorkbenchMode>('explore');
-  const [countryId, setCountryId] = useState<ExplorerCountryId | 'ALL'>('JAM');
-  const [datasetId, setDatasetId] = useState<string>('jam-synthetic-activity');
+  const [countryId, setCountryId] = useState<ExplorerCountryId | 'ALL'>('ALL');
+  const [datasetId, setDatasetId] = useState<string>(
+    'caribbean-observed-boundaries',
+  );
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('ALL');
   const [region, setRegion] = useState('ALL');
   const [dateFrom, setDateFrom] = useState('2026-01-01');
-  const [dateTo, setDateTo] = useState('2026-11-30');
+  const [dateTo, setDateTo] = useState('2026-12-31');
   const [withinViewport, setWithinViewport] = useState(false);
   const [viewportBounds, setViewportBounds] = useState<Bounds | null>(null);
   const [layers, setLayers] = useState<MapLayerToggles>(
-    () => getWorkbenchDataset('jam-synthetic-activity').defaultLayers,
+    () => getWorkbenchDataset('caribbean-observed-boundaries').defaultLayers,
   );
   const [selectedFeature, setSelectedFeature] =
     useState<SpatialPointFeature | null>(null);

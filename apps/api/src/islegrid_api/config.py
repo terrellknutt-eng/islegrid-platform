@@ -18,7 +18,10 @@ class Settings(BaseSettings):
     supabase_secret_key: SecretStr | None = None
     internal_auth_secret: SecretStr = SecretStr("dev-only-change-in-production")
     # Optional JSON array of commercial API key records:
-    # [{"client_id":"...","name":"...","key_sha256":"...",
-    #   "role":"developer|partner|enterprise","rate_limit_per_min":120}]
+    # [{"client_id":"...","name":"...","key_sha256":"...","role":"developer|partner|enterprise","rate_limit_per_min":120}]
     api_keys_json: SecretStr | None = None
     rate_limit_per_minute: int = 60
+    # Optional single authoritative data directory (overrides default `<repo>/data`).
+    data_dir: Path | None = None
+    # Simulation router is isolated for local research/tests only; never enabled in production.
+    enable_simulation_router: bool = False

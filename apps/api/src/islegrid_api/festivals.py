@@ -16,7 +16,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from islegrid_api.intelligence import synthetic_demo_allowed
+from islegrid_api.eligibility import is_eligible_run_analysis, resolve_data_root
 
 DataKind = Literal["observed", "estimated", "synthetic"]
 
@@ -105,44 +105,48 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
+def _is_eligible_festival_run(run_dir: Path) -> bool:
+    analysis_path = run_dir / "analysis.json"
+    if not analysis_path.is_file():
+        return False
+    try:
+        analysis = json.loads(analysis_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return is_eligible_run_analysis(analysis).eligible
+
+
 def _discover_festival_dirs(repo_root: Path | None = None) -> dict[str, tuple[Path, str]]:
-    root = repo_root or _repo_root()
+    data_root = resolve_data_root(repo_root=repo_root)
     found: dict[str, tuple[Path, str]] = {}
-    search_bases = [root / "data" / "processed" / "estimated"]
-    if synthetic_demo_allowed():
-        search_bases.append(root / "data" / "synthetic")
-    for base in search_bases:
-        if not base.is_dir():
+    base = data_root / "processed" / "estimated"
+    if not base.is_dir():
+        return found
+    for country_dir in sorted(base.iterdir()):
+        fest_root = country_dir / "festivals"
+        if not fest_root.is_dir():
             continue
-        for country_dir in sorted(base.iterdir()):
-            fest_root = country_dir / "festivals"
-            if not fest_root.is_dir():
+        for fest_dir in sorted(fest_root.iterdir()):
+            if not fest_dir.is_dir() or fest_dir.name in found:
                 continue
-            for fest_dir in sorted(fest_root.iterdir()):
-                if not fest_dir.is_dir() or fest_dir.name in found:
-                    continue
-                latest_file = fest_dir / "LATEST"
-                run_dir: Path | None = None
-                run_id = ""
-                if latest_file.is_file():
-                    run_id = latest_file.read_text(encoding="utf-8").strip()
-                    candidate = fest_dir / run_id
-                    if (candidate / "analysis.json").is_file():
-                        run_dir = candidate
-                if run_dir is None:
-                    subdirs = sorted(
-                        (
-                            p
-                            for p in fest_dir.iterdir()
-                            if p.is_dir() and (p / "analysis.json").is_file()
-                        ),
-                        reverse=True,
-                    )
-                    if subdirs:
-                        run_dir = subdirs[0]
-                        run_id = subdirs[0].name
-                if run_dir is not None:
-                    found[fest_dir.name] = (run_dir, run_id)
+            latest_file = fest_dir / "LATEST"
+            run_dir: Path | None = None
+            run_id = ""
+            if latest_file.is_file():
+                run_id = latest_file.read_text(encoding="utf-8").strip()
+                candidate = fest_dir / run_id
+                if _is_eligible_festival_run(candidate):
+                    run_dir = candidate
+            if run_dir is None:
+                subdirs = sorted(
+                    (p for p in fest_dir.iterdir() if p.is_dir() and _is_eligible_festival_run(p)),
+                    reverse=True,
+                )
+                if subdirs:
+                    run_dir = subdirs[0]
+                    run_id = subdirs[0].name
+            if run_dir is not None:
+                found[fest_dir.name] = (run_dir, run_id)
     return found
 
 

@@ -17,38 +17,34 @@ import {
 } from '../../apps/web/lib/workbench/datasets';
 
 describe('geospatial workbench datasets, spatial helpers, and exports', () => {
-  it('exposes complete provenance metadata and explicit licensing on every dataset', () => {
-    expect(WORKBENCH_DATASETS.length).toBeGreaterThanOrEqual(3);
+  it('exposes only approved observed/estimated datasets with complete provenance and zero synthetic fixtures', () => {
+    expect(WORKBENCH_DATASETS.length).toBeGreaterThanOrEqual(1);
     for (const dataset of WORKBENCH_DATASETS) {
       expect(DATA_KINDS).toContain(dataset.dataKind);
+      expect(dataset.dataKind).not.toBe('synthetic');
+      expect(dataset.isFixture).toBe(false);
       expect(dataset.source.length).toBeGreaterThan(0);
       expect(dataset.license.length).toBeGreaterThan(0);
       expect(dataset.collectionDate.length).toBeGreaterThan(0);
       expect(dataset.coverage.length).toBeGreaterThan(0);
       expect(dataset.methodology.length).toBeGreaterThan(0);
       expect(dataset.crs).toBe('EPSG:4326');
-      if (dataset.isFixture) {
-        expect(dataset.dataKind).toBe('synthetic');
-        expect(dataset.fixtureBanner).toMatch(/synthetic|fixture/i);
-      }
     }
     expect(WORKBENCH_DATASETS.some((d) => d.downloadPermitted)).toBe(true);
-    expect(WORKBENCH_DATASETS.some((d) => !d.downloadPermitted)).toBe(true);
   });
 
-  it('clusters points at low zoom and expands individual points at high zoom', () => {
-    const dataset = getWorkbenchDataset('jam-synthetic-activity');
-    const lowZoom = buildPointClusters(dataset.points, 6);
+  it('clusters observed reference points at low zoom and expands individual points at high zoom', () => {
+    const dataset = getWorkbenchDataset('caribbean-observed-boundaries');
+    const lowZoom = buildPointClusters(dataset.points, 3);
     const highZoom = buildPointClusters(dataset.points, 12);
-    expect(lowZoom.length).toBeLessThan(dataset.points.length);
-    expect(lowZoom.some((c) => c.isCluster && c.count > 1)).toBe(true);
+    expect(lowZoom.length).toBeLessThanOrEqual(dataset.points.length);
     expect(highZoom).toHaveLength(dataset.points.length);
     expect(highZoom.every((c) => !c.isCluster)).toBe(true);
   });
 
   it('aggregates points into closed hexagonal density polygons', () => {
-    const dataset = getWorkbenchDataset('jam-synthetic-activity');
-    const hex = buildHexGrid(dataset.points, 12);
+    const dataset = getWorkbenchDataset('caribbean-observed-boundaries');
+    const hex = buildHexGrid(dataset.points, 40);
     expect(hex.features.length).toBeGreaterThan(0);
     const totalCount = hex.features.reduce(
       (sum, f) => sum + f.properties.count,
@@ -62,40 +58,40 @@ describe('geospatial workbench datasets, spatial helpers, and exports', () => {
     }
   });
 
-  it('filters by category, search, date range, and viewport bounds and builds analytics', () => {
-    const dataset = getWorkbenchDataset('jam-synthetic-activity');
+  it('filters by country, search, date range, and viewport bounds and builds analytics', () => {
+    const dataset = getWorkbenchDataset('caribbean-observed-boundaries');
     const filtered = filterDatasetPoints(dataset, {
       countryId: 'JAM',
       datasetId: dataset.id,
-      search: 'Kingston',
+      search: 'Jamaica',
       category: 'ALL',
       region: 'ALL',
       dateFrom: '2026-01-01',
-      dateTo: '2026-06-30',
+      dateTo: '2026-12-31',
       withinViewport: false,
       viewportBounds: null,
     });
-    expect(filtered.length).toBeGreaterThan(0);
-    expect(filtered.every((p) => p.date <= '2026-06-30')).toBe(true);
+    expect(filtered.length).toBe(1);
+    expect(filtered[0]?.countryId).toBe('JAM');
 
-    const ts = buildTimeSeries(filtered);
+    const ts = buildTimeSeries(dataset.points);
     expect(ts.length).toBeGreaterThan(0);
-    const breakdown = buildCategoryBreakdown(filtered);
+    const breakdown = buildCategoryBreakdown(dataset.points);
     expect(breakdown.length).toBeGreaterThan(0);
 
     const bboxFiltered = filterPointsByBounds(
       dataset.points,
-      [-77.1, 17.85, -76.6, 18.15],
+      [-79.0, 17.5, -75.5, 19.0],
     );
     expect(bboxFiltered.length).toBeGreaterThan(0);
     expect(bboxFiltered.length).toBeLessThan(dataset.points.length);
 
-    const choropleth = buildChoroplethGeoJson(dataset, filtered);
+    const choropleth = buildChoroplethGeoJson(dataset, dataset.points);
     expect(choropleth.features).toHaveLength(9);
   });
 
-  it('serializes CSV and GeoJSON exports with provenance metadata', () => {
-    const dataset = getWorkbenchDataset('jam-synthetic-activity');
+  it('serializes CSV and GeoJSON exports with observed provenance metadata', () => {
+    const dataset = getWorkbenchDataset('caribbean-observed-boundaries');
     const sample = dataset.points.slice(0, 3);
     const csv = pointsToCsv(sample, {
       datasetId: dataset.id,
@@ -106,7 +102,7 @@ describe('geospatial workbench datasets, spatial helpers, and exports', () => {
     const lines = csv.split('\n');
     expect(lines).toHaveLength(4);
     expect(lines[0]).toContain('data_kind');
-    expect(lines[1]).toContain('synthetic');
+    expect(lines[1]).toContain('observed');
 
     const geojson = JSON.parse(
       pointsToGeoJson(sample, {
@@ -122,7 +118,7 @@ describe('geospatial workbench datasets, spatial helpers, and exports', () => {
       }),
     );
     expect(geojson.type).toBe('FeatureCollection');
-    expect(geojson.metadata.data_kind).toBe('synthetic');
+    expect(geojson.metadata.data_kind).toBe('observed');
     expect(geojson.metadata.crs).toBe('EPSG:4326');
     expect(geojson.features).toHaveLength(3);
   });

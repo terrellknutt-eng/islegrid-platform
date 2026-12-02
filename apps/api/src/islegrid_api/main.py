@@ -86,7 +86,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(create_internal_router(settings))
     app.include_router(create_intelligence_router())
     app.include_router(create_festivals_router())
-    app.include_router(create_simulation_router())
+    # Isolated synthetic simulation router is never mounted in production; enabled only in tests
+    # or when explicitly opted in for local research.
+    if settings.environment == "test" or (
+        settings.environment != "production" and settings.enable_simulation_router
+    ):
+        app.include_router(create_simulation_router())
     app.include_router(create_v1_router(settings))
 
     return app

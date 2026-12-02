@@ -84,32 +84,33 @@ def test_v1_permission_boundaries_for_restricted_endpoints() -> None:
     assert api.get("/v1/gates", headers=dev_headers).status_code == 403
     assert api.get("/v1/analytics/foot-traffic", headers=dev_headers).status_code == 403
 
-    # Partner key (JamaicaHub) can access aggregated gates & foot traffic with private, no-store.
+    # Partner key (JamaicaHub) receives typed unavailable response (never synthetic counts)
+    # with private, no-store cache headers until approved real feeds exist.
     partner_headers = {"X-API-Key": "islegrid-partner-key"}
     gates = api.get("/v1/gates", headers=partner_headers)
     assert gates.status_code == 200
     assert "no-store" in gates.headers.get("cache-control", "")
-    g_items = gates.json()["items"]
-    assert len(g_items) >= 1
-    # Verify zero PII or ticket identity fields.
-    forbidden_keys = {"email", "phone", "ticket_id", "customer_name", "user_id", "device_id"}
-    for item in g_items:
-        assert forbidden_keys.isdisjoint(item.keys())
+    g_body = gates.json()
+    assert g_body["status"] == "unavailable"
+    assert g_body["items"] == []
+    assert g_body["meta"]["total"] == 0
 
     mobility = api.get("/v1/analytics/foot-traffic", headers=partner_headers)
     assert mobility.status_code == 200
-    assert mobility.json()["meta"]["data_kind"] == "synthetic"
-    for item in mobility.json()["items"]:
-        assert forbidden_keys.isdisjoint(item.keys())
+    assert "no-store" in mobility.headers.get("cache-control", "")
+    m_body = mobility.json()
+    assert m_body["status"] == "unavailable"
+    assert m_body["items"] == []
+    assert m_body["meta"]["total"] == 0
 
 
 def test_v1_venue_layout_and_rate_limiting() -> None:
     api = make_client(rate_limit=3)
 
+    # Fictional / synthetic demo venue layouts are never served on public endpoints.
     layout = api.get("/v1/venues/SYN-JM-DEMO-001/layout")
-    assert layout.status_code == 200
-    assert layout.json()["item"]["isFictional"] is True
-    assert layout.json()["item"]["operatorApproval"]["approved"] is False
+    assert layout.status_code == 404
+    assert layout.json()["detail"]["error"]["code"] == "venue_layout_not_available"
 
     missing = api.get("/v1/venues/NON-EXISTENT/layout")
     assert missing.status_code == 404

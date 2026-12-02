@@ -32,6 +32,7 @@ from islegrid_api.auth import (
     make_auth_dependencies,
 )
 from islegrid_api.config import Settings
+from islegrid_api.eligibility import evaluate_record_eligibility
 
 DataKind = Literal["observed", "estimated", "synthetic"]
 VerificationStatus = Literal["pending", "approved", "rejected", "duplicate"]
@@ -99,7 +100,7 @@ class VenueCreate(BaseModel):
     coordinates: tuple[float, float]
     source_url: AnyHttpUrl
     evidence_notes: str = Field(default="", max_length=600)
-    data_kind: DataKind = "synthetic"
+    data_kind: DataKind = "observed"
 
     @field_validator("coordinates")
     @classmethod
@@ -138,7 +139,7 @@ class UploadBatchRequest(BaseModel):
     format: Literal["csv", "geojson"]
     country_id: str = Field(min_length=2, max_length=4)
     default_source_url: AnyHttpUrl
-    data_kind: DataKind = "synthetic"
+    data_kind: DataKind = "observed"
     content: str = Field(min_length=1, max_length=MAX_UPLOAD_CHARS)
 
 
@@ -214,17 +215,17 @@ class PublishReleaseRequest(BaseModel):
 
 
 class InternalStore:
-    """Thread-safe in-memory store seeded with clearly labelled synthetic fixtures."""
+    """Thread-safe in-memory store; synthetic fixtures load only in test environment."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, seed_test_fixtures: bool = False) -> None:
         self._lock = threading.RLock()
         self._seq = 100
         self.venues: dict[str, VenueRecord] = {}
         self.datasets: dict[str, CountryDatasetRecord] = {}
         self.releases: list[PublishedRelease] = []
-        self._seed()
+        self._seed(seed_test_fixtures=seed_test_fixtures)
 
-    def _seed(self) -> None:
+    def _seed(self, *, seed_test_fixtures: bool = False) -> None:
         seed_venues = [
             VenueRecord(
                 id="VEN-JM-001",
@@ -305,22 +306,29 @@ class InternalStore:
                 review_notes="Rejected pending secondary source URL verification.",
             ),
         ]
-        for venue in seed_venues:
-            self.venues[venue.id] = venue
+        if seed_test_fixtures:
+            for venue in seed_venues:
+                self.venues[venue.id] = venue
 
         seed_datasets = [
-            CountryDatasetRecord(
-                id="DS-JAM-VENUES",
-                country_id="JAM",
-                country_name="Jamaica",
-                market_status="active",
-                title="Jamaica Venues & Cultural Geography (Synthetic Fixture)",
-                data_kind="synthetic",
-                verification_status="approved",
-                source_url="https://example.org/islegrid-fixture/jamaica-venues-registry",
-                license="Internal synthetic fixture — not measured data",
-                published_version="0.1.0-fixture",
-                last_updated="2026-11-30T09:15:00Z",
+            *(
+                [
+                    CountryDatasetRecord(
+                        id="DS-JAM-VENUES",
+                        country_id="JAM",
+                        country_name="Jamaica",
+                        market_status="active",
+                        title="Jamaica Venues & Cultural Geography (Synthetic Fixture)",
+                        data_kind="synthetic",
+                        verification_status="approved",
+                        source_url="https://example.org/islegrid-fixture/jamaica-venues-registry",
+                        license="Internal synthetic fixture — not measured data",
+                        published_version="0.1.0-fixture",
+                        last_updated="2026-11-30T09:15:00Z",
+                    )
+                ]
+                if seed_test_fixtures
+                else []
             ),
             CountryDatasetRecord(
                 id="DS-JAM-BOUNDARIES",
@@ -443,17 +451,18 @@ class InternalStore:
         for ds in seed_datasets:
             self.datasets[ds.id] = ds
 
-        self.releases.append(
-            PublishedRelease(
-                version="0.1.0-fixture",
-                country_id="JAM",
-                published_at="2026-11-28T15:00:00Z",
-                published_by="admin@islegrid.internal",
-                approved_record_count=2,
-                data_kind="synthetic",
-                notes="Initial synthetic fixture snapshot for internal review workflow testing.",
+        if seed_test_fixtures:
+            self.releases.append(
+                PublishedRelease(
+                    version="0.1.0-fixture",
+                    country_id="JAM",
+                    published_at="2026-11-28T15:00:00Z",
+                    published_by="admin@islegrid.internal",
+                    approved_record_count=2,
+                    data_kind="synthetic",
+                    notes="Initial synthetic fixture snapshot for internal review workflow testing.",
+                )
             )
-        )
 
     def next_venue_id(self, country_id: str) -> str:
         with self._lock:
@@ -503,7 +512,7 @@ DEV_ACCOUNTS: dict[InternalRole, tuple[str, str, str]] = {
 def create_internal_router(settings: Settings) -> APIRouter:
     router = APIRouter(prefix="/internal", tags=["internal"])
     get_current_user, require_permission = make_auth_dependencies(settings)
-    store = InternalStore()
+    store = InternalStore(seed_test_fixtures=(settings.environment == "test"))
 
     @router.post("/auth/dev-session", response_model=SessionResponse)
     def create_dev_session(payload: DevSessionRequest) -> SessionResponse:
@@ -916,6 +925,30 @@ def create_internal_router(settings: Settings) -> APIRouter:
                         "cannot publish an empty release"
                     ),
                 )
+            if settings.environment != "test":
+                ineligible = []
+                for rec in approved:
+                    decision = evaluate_record_eligibility(
+                        {
+                            "verification_status": rec.verification_status,
+                            "data_kind": rec.data_kind,
+                            "source_url": rec.source_url,
+                            "coordinates": list(rec.coordinates),
+                            "name": rec.name,
+                        },
+                        require_coordinates=True,
+                        require_license=False,
+                    )
+                    if not decision.eligible:
+                        ineligible.append(f"{rec.id}: {', '.join(decision.reasons)}")
+                if ineligible:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=(
+                            "Release blocked by real-data publication policy: "
+                            + "; ".join(ineligible)
+                        ),
+                    )
             data_kind: DataKind = (
                 "synthetic"
                 if any(v.data_kind == "synthetic" for v in approved)

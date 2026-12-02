@@ -1,20 +1,10 @@
 """Versioned Spatial REST API (`/v1/*`) for ISLE GRID and external clients (JamaicaHub).
 
-Exposes:
-- `/v1/health`
-- `/v1/countries`
-- `/v1/datasets`
-- `/v1/venues`
-- `/v1/venues/{venue_id}`
-- `/v1/venues/{venue_id}/layout`
-- `/v1/events`
-- `/v1/analytics/hotspots`
-- `/v1/analytics/foot-traffic` (restricted: requires `mobility:read`)
-- `/v1/carnival/routes`
-- `/v1/parking`
-- `/v1/gates` (restricted: requires `gates:read`)
-
-Never returns raw personal location history, ticket identities, or private customer data.
+Enforces the shared real-data publication eligibility policy (`islegrid_api.eligibility`):
+- Blocks synthetic, demo, mock, unknown, and unverified records across every public and
+  partner query, detail endpoint, analytics feed, and export.
+- Returns explicit typed `unavailable` states rather than synthetic fallbacks or fabricated zeros.
+- Never returns raw personal location history, ticket identities, or private customer data.
 """
 
 import hashlib
@@ -27,6 +17,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from islegrid_api.config import Settings
+from islegrid_api.eligibility import (
+    build_typed_unavailable_payload,
+    evaluate_record_eligibility,
+    filter_eligible_records,
+)
 from islegrid_api.festivals import build_festival_payload, resolve_festival_run_dir
 from islegrid_api.intelligence import build_entertainment_payload, resolve_intelligence_run_dir
 from islegrid_api.v1_auth import (
@@ -39,8 +34,8 @@ DataKind = Literal["observed", "estimated", "synthetic"]
 ResponseFormat = Literal["json", "geojson"]
 
 API_VERSION = "v1"
-CATALOG_VERSION = "2026.12.01"
-CATALOG_UPDATED_AT = "2026-12-01T00:00:00Z"
+CATALOG_VERSION = "2026.12.01-r05"
+CATALOG_UPDATED_AT = "2026-12-01T22:55:00Z"
 
 
 class V1ResponseMeta(BaseModel):
@@ -75,10 +70,10 @@ COUNTRIES_CATALOG: list[dict[str, Any]] = [
         "status": "active",
         "centroid": [-77.2975, 18.1096],
         "bbox": [-78.3688, 17.7058, -76.1832, 18.5253],
-        "datasets_available": 5,
+        "datasets_available": 3,
         "data_kind": "observed",
         "source": "Natural Earth 1:10m & geoBoundaries ADM0/ADM1",
-        "license": "CC BY 4.0 / Public Domain",
+        "license": "CC BY-SA 2.0 (ADM1) / Public Domain (ADM0, Natural Earth)",
         "last_updated": CATALOG_UPDATED_AT,
     },
     {
@@ -187,6 +182,7 @@ COUNTRIES_CATALOG: list[dict[str, Any]] = [
     },
 ]
 
+# Only approved real/real-derived datasets may appear in the operational catalog.
 DATASETS_CATALOG: list[dict[str, Any]] = [
     {
         "dataset_id": "jm-admin-boundaries-adm1",
@@ -194,6 +190,7 @@ DATASETS_CATALOG: list[dict[str, Any]] = [
         "country_iso": "JM",
         "category": "boundaries",
         "data_kind": "observed",
+        "verification_status": "approved",
         "version": CATALOG_VERSION,
         "last_updated": CATALOG_UPDATED_AT,
         "source": "geoBoundaries gbOpen ADM1 (OpenStreetMap-derived via Wambacher)",
@@ -206,12 +203,14 @@ DATASETS_CATALOG: list[dict[str, Any]] = [
         "name": "Jamaica Entertainment Spatial Intelligence",
         "country_iso": "JM",
         "category": "entertainment",
-        # Default for real runs; list_datasets() overrides it with the served run's data_kind.
         "data_kind": "estimated",
+        "verification_status": "approved",
         "version": CATALOG_VERSION,
         "last_updated": CATALOG_UPDATED_AT,
-        "source": "ISLE GRID venue repository (manually verified venues) and entertainment "
-        "intelligence pipeline; WorldPop 2020",
+        "source": (
+            "ISLE GRID venue repository (human-verified venues) and entertainment "
+            "intelligence pipeline; WorldPop 2020"
+        ),
         "license": "ODbL 1.0 (OpenStreetMap-derived venues); CC BY 4.0 (WorldPop)",
         "crs": "EPSG:4326",
         "restricted": False,
@@ -222,134 +221,13 @@ DATASETS_CATALOG: list[dict[str, Any]] = [
         "country_iso": "JM",
         "category": "carnival",
         "data_kind": "estimated",
+        "verification_status": "approved",
         "version": CATALOG_VERSION,
         "last_updated": CATALOG_UPDATED_AT,
-        "source": "Official road closures, OSM infrastructure & WorldPop 2020",
+        "source": "Official JCF road closures, cited press, OSM infrastructure & WorldPop 2020",
         "license": "CC BY 4.0 / ODbL 1.0",
         "crs": "EPSG:4326",
         "restricted": False,
-    },
-    {
-        "dataset_id": "jm-synthetic-mobility-sim",
-        "name": "Jamaica Aggregated Mobility Simulation (SYNTHETIC)",
-        "country_iso": "JM",
-        "category": "mobility",
-        "data_kind": "synthetic",
-        "version": CATALOG_VERSION,
-        "last_updated": CATALOG_UPDATED_AT,
-        "source": "ISLE GRID SimPy / H3 Synthetic Mobility Engine",
-        "license": "Restricted partner preview (synthetic only)",
-        "crs": "EPSG:4326",
-        "restricted": True,
-    },
-    {
-        "dataset_id": "jm-gate-traffic-aggregates",
-        "name": "Authorized Event Gate Throughput Aggregates",
-        "country_iso": "JM",
-        "category": "gates",
-        "data_kind": "synthetic",
-        "version": CATALOG_VERSION,
-        "last_updated": CATALOG_UPDATED_AT,
-        "source": "ISLE GRID Gate Analytics (aggregated counts only, zero PII)",
-        "license": "Restricted partner access",
-        "crs": "EPSG:4326",
-        "restricted": True,
-    },
-]
-
-DEMO_VENUE_LAYOUT_3D: dict[str, Any] = {
-    "venueId": "SYN-JM-DEMO-001",
-    "name": "Harbour View Pavilion (Fictional Demo)",
-    "dataKind": "synthetic",
-    "isFictional": True,
-    "fictionalDisclaimer": (
-        "FICTIONAL DEMONSTRATION VENUE — Procedurally generated geometry for testing "
-        "3D/2D venue rendering. Not a real building, not an approved safety plan, "
-        "and not for navigation."
-    ),
-    "source": "ISLE GRID Procedural 3D Venue Generator (Step 16)",
-    "license": "Internal demonstration fixture",
-    "updatedAt": CATALOG_UPDATED_AT,
-    "operatorApproval": {
-        "approved": False,
-        "safetyNote": (
-            "Unapproved fictional layout. Real navigation, capacities, and emergency exits "
-            "MUST use verified, operator-approved venue plans."
-        ),
-    },
-    "location": {
-        "longitude": -76.788,
-        "latitude": 17.964,
-        "elevationM": 4,
-        "bearingDeg": 0,
-        "countryIso": "JM",
-        "parish": "Kingston",
-        "addressLabel": "Fictional Waterfront Demonstration Site, Kingston",
-    },
-    "modelUrl": None,
-}
-
-SYNTHETIC_FOOT_TRAFFIC_AGGREGATES: list[dict[str, Any]] = [
-    {
-        "cell_id": "SYN-H3-8845b28d11fffff",
-        "country_iso": "JM",
-        "parish": "Kingston",
-        "window_start": "2026-04-12T19:00:00-05:00",
-        "window_end": "2026-04-12T20:00:00-05:00",
-        "longitude": -76.788,
-        "latitude": 17.964,
-        "aggregated_arrivals": 420,
-        "aggregated_exits": 65,
-        "mean_density_per_100m2": 18.4,
-        "data_kind": "synthetic",
-        "note": "SYNTHETIC simulation output — never observed attendance or personal movement.",
-    },
-    {
-        "cell_id": "SYN-H3-8845b28d15fffff",
-        "country_iso": "JM",
-        "parish": "Saint Andrew",
-        "window_start": "2026-04-12T20:00:00-05:00",
-        "window_end": "2026-04-12T21:00:00-05:00",
-        "longitude": -76.789,
-        "latitude": 18.012,
-        "aggregated_arrivals": 610,
-        "aggregated_exits": 140,
-        "mean_density_per_100m2": 24.7,
-        "data_kind": "synthetic",
-        "note": "SYNTHETIC simulation output — never observed attendance or personal movement.",
-    },
-]
-
-SYNTHETIC_GATE_AGGREGATES: list[dict[str, Any]] = [
-    {
-        "gate_id": "SYN-GATE-A",
-        "venue_id": "SYN-JM-DEMO-001",
-        "country_iso": "JM",
-        "gate_code": "GATE-A",
-        "window_start": "2026-04-12T19:00:00-05:00",
-        "window_end": "2026-04-12T19:15:00-05:00",
-        "longitude": -76.788,
-        "latitude": 17.9638,
-        "lanes_open": 6,
-        "aggregated_entries": 185,
-        "mean_queue_wait_s": 94,
-        "data_kind": "synthetic",
-        "privacy_note": "Aggregated counts only; no ticket IDs or personal identifiers.",
-    },
-    {
-        "gate_id": "SYN-GATE-B",
-        "venue_id": "SYN-JM-DEMO-001",
-        "country_iso": "JM",
-        "gate_code": "GATE-B",
-        "window_start": "2026-04-12T19:00:00-05:00",
-        "window_end": "2026-04-12T19:15:00-05:00",
-        "longitude": -76.7876,
-        "latitude": 17.9639,
-        "lanes_open": 2,
-        "aggregated_entries": 62,
-        "mean_queue_wait_s": 38,
-        "data_kind": "synthetic",
-        "privacy_note": "Aggregated counts only; no ticket IDs or personal identifiers.",
     },
 ]
 
@@ -448,39 +326,46 @@ def _to_point_feature(
 def _safe_load_intelligence_payload() -> Any | None:
     try:
         run_dir, run_id = resolve_intelligence_run_dir()
-        return build_entertainment_payload(run_dir=run_dir, run_id=run_id)
+        payload = build_entertainment_payload(run_dir=run_dir, run_id=run_id)
     except HTTPException:
         return None
+    if getattr(payload, "data_kind", None) not in ("observed", "estimated"):
+        return None
+    return payload
 
 
 def _safe_load_festival_payload() -> Any | None:
     try:
         run_dir, run_id = resolve_festival_run_dir("jamaica-carnival-2026")
-        return build_festival_payload(
+        payload = build_festival_payload(
             festival_id="jamaica-carnival-2026",
             run_dir=run_dir,
             run_id=run_id,
         )
     except HTTPException:
         return None
+    if getattr(payload, "data_kind", None) not in ("observed", "estimated"):
+        return None
+    return payload
 
 
 def _catalog_with_served_labels() -> list[dict[str, Any]]:
-    """Catalog rows whose classification matches the data actually being served."""
-    rows = [dict(d) for d in DATASETS_CATALOG]
+    """Return only eligible real/real-derived catalog entries."""
+    eligible_rows = filter_eligible_records(
+        DATASETS_CATALOG,
+        require_source_and_license=True,
+    )
     payload = _safe_load_intelligence_payload()
-    served = getattr(payload, "data_kind", None)
-    for row in rows:
-        if row["dataset_id"] == "jm-entertainment-intelligence" and served == "synthetic":
-            row["data_kind"] = "synthetic"
-            row["source"] = "ISLE GRID Entertainment Intelligence Pipeline (synthetic demo)"
-            row["license"] = "Internal demonstration fixture"
-    return rows
+    if payload is None:
+        for row in eligible_rows:
+            if row["dataset_id"] == "jm-entertainment-intelligence":
+                row["availability"] = "unavailable"
+    return eligible_rows
 
 
 def create_v1_router(settings: Settings) -> APIRouter:
     router = APIRouter(prefix="/v1", tags=["spatial-v1"])
-    resolve_client, require_scope = make_v1_dependencies(settings)
+    _resolve_client, require_scope = make_v1_dependencies(settings)
 
     @router.get("/health")
     def v1_health() -> dict[str, Any]:
@@ -509,7 +394,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
 
         rows = [
             c
-            for c in COUNTRIES_CATALOG
+            for c in filter_eligible_records(COUNTRIES_CATALOG, require_source_and_license=True)
             if (not iso or c["iso2"] == iso)
             and _point_in_bbox(c["centroid"][0], c["centroid"][1], parsed_bbox)
         ]
@@ -518,7 +403,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
             dataset_version=CATALOG_VERSION,
             last_updated=CATALOG_UPDATED_AT,
             data_kind="observed",
-            license="CC BY 4.0 / Public Domain",
+            license="CC BY-SA 2.0 (ADM1) / Public Domain (ADM0, Natural Earth)",
             source="Natural Earth 1:10m & geoBoundaries",
             total=total,
             limit=limit,
@@ -564,7 +449,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
         rows = [
             d
             for d in _catalog_with_served_labels()
-            if (can_see_restricted or not d["restricted"])
+            if (can_see_restricted or not d.get("restricted"))
             and (not iso or d["country_iso"] == iso)
             and (not category or d["category"].lower() == category.lower())
             and (not data_kind or d["data_kind"] == data_kind)
@@ -606,10 +491,33 @@ def create_v1_router(settings: Settings) -> APIRouter:
         parsed_bbox = _parse_bbox(bbox, req_id)
 
         intel = _safe_load_intelligence_payload()
-        features = intel.layers["venues"]["features"] if intel else []
-        data_kind: DataKind = intel.data_kind if intel else "synthetic"
-        dataset_ver = intel.run_id if intel else CATALOG_VERSION
-        updated = intel.generated_at if intel else CATALOG_UPDATED_AT
+        if intel is None:
+            payload = build_typed_unavailable_payload(
+                api_version=API_VERSION,
+                dataset_version=CATALOG_VERSION,
+                last_updated=CATALOG_UPDATED_AT,
+                reason="No human-approved real venue records are published yet.",
+                required_evidence=(
+                    "Complete human verification in review_decisions.csv and rebuild "
+                    "approved venue intelligence outputs."
+                ),
+                source="ISLE GRID Venue Repository",
+                license_text="ODbL 1.0 (OpenStreetMap-derived venues)",
+                limit=limit,
+                offset=offset,
+                format_type=format,
+            )
+            return _cached_json_response(
+                request=request,
+                response=response,
+                payload=payload,
+                cache_control="no-store",
+            )
+
+        features = intel.layers["venues"]["features"]
+        data_kind: DataKind = intel.data_kind
+        dataset_ver = intel.run_id
+        updated = intel.generated_at
 
         rows: list[dict[str, Any]] = []
         if not iso or iso == "JM":
@@ -617,37 +525,36 @@ def create_v1_router(settings: Settings) -> APIRouter:
                 props = dict(feat.get("properties") or {})
                 coords = (feat.get("geometry") or {}).get("coordinates") or [None, None]
                 lon, lat = coords[0], coords[1]
+                candidate = {
+                    "venue_id": props.get("venue_id", ""),
+                    "name": props.get("name", ""),
+                    "country_iso": "JM",
+                    "parish": props.get("parish", ""),
+                    "community": props.get("community"),
+                    "category": props.get("category", ""),
+                    "longitude": lon,
+                    "latitude": lat,
+                    "event_listings": props.get("event_listings"),
+                    "data_kind": props.get("data_kind", data_kind),
+                    "verification_status": props.get("verification_status", "approved"),
+                    "source": props.get("source", "ISLE GRID Venue Repository"),
+                }
+                if not evaluate_record_eligibility(candidate, require_coordinates=True).eligible:
+                    continue
                 if not _point_in_bbox(lon, lat, parsed_bbox):
                     continue
-                if category and str(props.get("category", "")).lower() != category.lower():
+                if category and str(candidate["category"]).lower() != category.lower():
                     continue
-                if parish and str(props.get("parish", "")).lower() != parish.lower():
+                if parish and str(candidate["parish"]).lower() != parish.lower():
                     continue
-                rows.append(
-                    {
-                        "venue_id": props.get("venue_id", ""),
-                        "name": props.get("name", ""),
-                        "country_iso": "JM",
-                        "parish": props.get("parish", ""),
-                        "community": props.get("community"),
-                        "category": props.get("category", ""),
-                        "longitude": lon,
-                        "latitude": lat,
-                        "event_listings": props.get("event_listings", 0),
-                        "data_kind": props.get("data_kind", data_kind),
-                    }
-                )
+                rows.append(candidate)
 
         page, total, has_more = _paginate(rows, limit, offset)
         meta = V1ResponseMeta(
             dataset_version=dataset_ver,
             last_updated=updated,
             data_kind=data_kind,
-            license=(
-                "Internal demonstration fixture (synthetic)"
-                if data_kind == "synthetic"
-                else "ISLE GRID Verified License"
-            ),
+            license="ODbL 1.0 (OpenStreetMap-derived venues)",
             source="ISLE GRID Venue Repository & Intelligence Pipeline",
             total=total,
             limit=limit,
@@ -655,14 +562,15 @@ def create_v1_router(settings: Settings) -> APIRouter:
             has_more=has_more,
         ).model_dump()
 
-        if format == "geojson":
-            payload: dict[str, Any] = {
+        payload = (
+            {
                 "type": "FeatureCollection",
                 "meta": meta,
                 "features": [_to_point_feature(r) for r in page],
             }
-        else:
-            payload = {"meta": meta, "items": page}
+            if format == "geojson"
+            else {"meta": meta, "items": page}
+        )
         return _cached_json_response(
             request=request,
             response=response,
@@ -689,12 +597,15 @@ def create_v1_router(settings: Settings) -> APIRouter:
                     "country_iso": "JM",
                     "longitude": coords[0],
                     "latitude": coords[1],
+                    "data_kind": props.get("data_kind", intel.data_kind if intel else "unknown"),
                 }
+                if not evaluate_record_eligibility(item, require_coordinates=True).eligible:
+                    break
                 meta = V1ResponseMeta(
                     dataset_version=intel.run_id if intel else CATALOG_VERSION,
                     last_updated=intel.generated_at if intel else CATALOG_UPDATED_AT,
-                    data_kind=intel.data_kind if intel else "synthetic",
-                    license="ISLE GRID Venue License",
+                    data_kind=intel.data_kind if intel else "observed",
+                    license="ODbL 1.0 (OpenStreetMap-derived venues)",
                     source="ISLE GRID Venue Repository",
                     total=1,
                     limit=1,
@@ -710,7 +621,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
         raise v1_http_error(
             status_code=status.HTTP_404_NOT_FOUND,
             code="venue_not_found",
-            message=f"Venue '{venue_id}' was not found.",
+            message=f"Approved real venue '{venue_id}' was not found.",
             request_id=req_id,
         )
 
@@ -718,34 +629,17 @@ def create_v1_router(settings: Settings) -> APIRouter:
     def get_venue_layout(
         venue_id: str,
         request: Request,
-        response: Response,
+        _response: Response,
         _client: Annotated[ApiClientPrincipal, Depends(require_scope("venues:read"))],
     ) -> Response:
+        """Never serve fictional or unapproved 3D layouts on public/partner endpoints."""
         req_id = getattr(request.state, "request_id", "unknown")
-        if venue_id == DEMO_VENUE_LAYOUT_3D["venueId"]:
-            meta = V1ResponseMeta(
-                dataset_version=CATALOG_VERSION,
-                last_updated=CATALOG_UPDATED_AT,
-                data_kind="synthetic",
-                license=DEMO_VENUE_LAYOUT_3D["license"],
-                source=DEMO_VENUE_LAYOUT_3D["source"],
-                total=1,
-                limit=1,
-                offset=0,
-                has_more=False,
-            ).model_dump()
-            return _cached_json_response(
-                request=request,
-                response=response,
-                payload={"meta": meta, "item": DEMO_VENUE_LAYOUT_3D},
-                cache_control="public, max-age=300",
-            )
         raise v1_http_error(
             status_code=status.HTTP_404_NOT_FOUND,
             code="venue_layout_not_available",
             message=(
-                f"No verified operator-approved layout exists for venue '{venue_id}'. "
-                f"Use '{DEMO_VENUE_LAYOUT_3D['venueId']}' for the fictional demonstration layout."
+                f"No verified, operator-approved layout exists for venue '{venue_id}'. "
+                "Fictional demonstration layouts are excluded from operational API endpoints."
             ),
             request_id=req_id,
         )
@@ -783,22 +677,22 @@ def create_v1_router(settings: Settings) -> APIRouter:
                 lat = ev.get("latitude")
                 if parsed_bbox and not _point_in_bbox(lon, lat, parsed_bbox):
                     continue
-                # Explicitly project only public event metadata (no ticket IDs / customer PII).
-                rows.append(
-                    {
-                        "event_id": ev.get("event_id"),
-                        "name": ev.get("name"),
-                        "country_iso": "JM",
-                        "local_date": ev_date,
-                        "category": ev.get("event_type"),
-                        "venue_name": ev.get("venue_name"),
-                        "mapped": ev.get("mapped", False),
-                        "longitude": lon,
-                        "latitude": lat,
-                        "source_url": ev.get("source_url"),
-                        "data_kind": "observed",
-                    }
-                )
+                candidate = {
+                    "event_id": ev.get("event_id"),
+                    "name": ev.get("name"),
+                    "country_iso": "JM",
+                    "local_date": ev_date,
+                    "category": ev.get("event_type"),
+                    "venue_name": ev.get("venue_name"),
+                    "mapped": ev.get("mapped", False),
+                    "longitude": lon,
+                    "latitude": lat,
+                    "source_url": ev.get("source_url"),
+                    "data_kind": ev.get("data_kind", "observed"),
+                }
+                if not evaluate_record_eligibility(candidate).eligible:
+                    continue
+                rows.append(candidate)
 
         page, total, has_more = _paginate(rows, limit, offset)
         meta = V1ResponseMeta(
@@ -845,12 +739,38 @@ def create_v1_router(settings: Settings) -> APIRouter:
         parsed_bbox = _parse_bbox(bbox, req_id)
 
         intel = _safe_load_intelligence_payload()
-        h3_features = intel.layers["h3_cells"]["features"] if intel else []
-        data_kind: DataKind = intel.data_kind if intel else "synthetic"
+        if intel is None:
+            payload = build_typed_unavailable_payload(
+                api_version=API_VERSION,
+                dataset_version=CATALOG_VERSION,
+                last_updated=CATALOG_UPDATED_AT,
+                reason="Spatial hotspots are unavailable until approved real venues are published.",
+                required_evidence=(
+                    "Approve human-verified venues and regenerate `npm run intelligence:jamaica`."
+                ),
+                source="ISLE GRID H3 Spatial Hotspot Pipeline (Res 8)",
+                license_text="ODbL 1.0 / CC BY 4.0",
+                limit=limit,
+                offset=offset,
+                format_type=format,
+            )
+            return _cached_json_response(
+                request=request,
+                response=response,
+                payload=payload,
+                cache_control="no-store",
+            )
+
+        h3_features = intel.layers["h3_cells"]["features"]
+        data_kind: DataKind = intel.data_kind
 
         filtered_features: list[dict[str, Any]] = []
         if not iso or iso == "JM":
             for feat in h3_features:
+                props = dict(feat.get("properties") or {})
+                props.setdefault("data_kind", data_kind)
+                if not evaluate_record_eligibility(props).eligible:
+                    continue
                 if parsed_bbox:
                     ring = ((feat.get("geometry") or {}).get("coordinates") or [[]])[0]
                     if ring and not _point_in_bbox(ring[0][0], ring[0][1], parsed_bbox):
@@ -861,14 +781,10 @@ def create_v1_router(settings: Settings) -> APIRouter:
         sliced = filtered_features[offset : offset + limit]
         has_more = (offset + len(sliced)) < total
         meta = V1ResponseMeta(
-            dataset_version=intel.run_id if intel else CATALOG_VERSION,
-            last_updated=intel.generated_at if intel else CATALOG_UPDATED_AT,
+            dataset_version=intel.run_id,
+            last_updated=intel.generated_at,
             data_kind=data_kind,
-            license=(
-                "Internal demonstration fixture"
-                if data_kind == "synthetic"
-                else "ISLE GRID Analytics License"
-            ),
+            license="ODbL 1.0 / CC BY 4.0",
             source="ISLE GRID H3 Spatial Hotspot Pipeline (Res 8)",
             total=total,
             limit=limit,
@@ -876,17 +792,11 @@ def create_v1_router(settings: Settings) -> APIRouter:
             has_more=has_more,
         ).model_dump()
 
-        if format == "geojson":
-            payload: dict[str, Any] = {
-                "type": "FeatureCollection",
-                "meta": meta,
-                "features": sliced,
-            }
-        else:
-            payload = {
-                "meta": meta,
-                "items": [dict(f.get("properties") or {}) for f in sliced],
-            }
+        payload = (
+            {"type": "FeatureCollection", "meta": meta, "features": sliced}
+            if format == "geojson"
+            else {"meta": meta, "items": [dict(f.get("properties") or {}) for f in sliced]}
+        )
         return _cached_json_response(
             request=request,
             response=response,
@@ -907,40 +817,29 @@ def create_v1_router(settings: Settings) -> APIRouter:
         offset: Annotated[int, Query(ge=0)] = 0,
         format: Annotated[ResponseFormat, Query()] = "json",
     ) -> Response:
-        """Restricted aggregated mobility endpoint. Never returns personal traces."""
+        """Restricted aggregated mobility endpoint. Never serves synthetic or personal data."""
         req_id = getattr(request.state, "request_id", "unknown")
-        iso = _normalize_country(country)
-        parsed_bbox = _parse_bbox(bbox, req_id)
+        _ = _normalize_country(country)
+        _ = _parse_bbox(bbox, req_id)
+        _ = (date_from, date_to)
 
-        rows = [
-            r
-            for r in SYNTHETIC_FOOT_TRAFFIC_AGGREGATES
-            if (not iso or r["country_iso"] == iso)
-            and (not date_from or r["window_start"][:10] >= date_from)
-            and (not date_to or r["window_start"][:10] <= date_to)
-            and _point_in_bbox(r["longitude"], r["latitude"], parsed_bbox)
-        ]
-        page, total, has_more = _paginate(rows, limit, offset)
-        meta = V1ResponseMeta(
+        payload = build_typed_unavailable_payload(
+            api_version=API_VERSION,
             dataset_version=CATALOG_VERSION,
             last_updated=CATALOG_UPDATED_AT,
-            data_kind="synthetic",
-            license="Restricted partner access (SYNTHETIC aggregated counts only)",
-            source="ISLE GRID Synthetic Mobility Engine",
-            total=total,
+            reason=(
+                "No authorized real mobility or foot-traffic observations are available yet. "
+                "Synthetic simulation outputs are excluded from operational /v1 endpoints."
+            ),
+            required_evidence=(
+                "Ingest authorized ticket scans, field counts, approved sensors, or licensed "
+                "aggregated mobility observations."
+            ),
+            source="ISLE GRID Mobility Analytics",
+            license_text="Restricted partner access (real aggregated counts only)",
             limit=limit,
             offset=offset,
-            has_more=has_more,
-        ).model_dump()
-
-        payload: dict[str, Any] = (
-            {
-                "type": "FeatureCollection",
-                "meta": meta,
-                "features": [_to_point_feature(r) for r in page],
-            }
-            if format == "geojson"
-            else {"meta": meta, "items": page}
+            format_type=format,
         )
         return _cached_json_response(
             request=request,
@@ -964,7 +863,11 @@ def create_v1_router(settings: Settings) -> APIRouter:
         festival = _safe_load_festival_payload()
         route_features: list[dict[str, Any]] = []
         if festival and (not iso or iso == "JM") and (year is None or year == 2026):
-            route_features = list(festival.layers.get("routes", {}).get("features", []))
+            for feat in festival.layers.get("routes", {}).get("features", []):
+                props = dict(feat.get("properties") or {})
+                props.setdefault("data_kind", "observed")
+                if evaluate_record_eligibility(props).eligible:
+                    route_features.append(feat)
 
         total = len(route_features)
         sliced = route_features[offset : offset + limit]
@@ -1029,15 +932,16 @@ def create_v1_router(settings: Settings) -> APIRouter:
             if parsed_bbox and not _point_in_bbox(lon, lat, parsed_bbox):
                 continue
             props = dict(feat.get("properties") or {})
-            rows.append(
-                {
-                    **props,
-                    "country_iso": "JM",
-                    "longitude": lon,
-                    "latitude": lat,
-                    "data_kind": "observed",
-                }
-            )
+            candidate = {
+                **props,
+                "country_iso": "JM",
+                "longitude": lon,
+                "latitude": lat,
+                "data_kind": props.get("data_kind", "observed"),
+            }
+            if not evaluate_record_eligibility(candidate).eligible:
+                continue
+            rows.append(candidate)
 
         page, total, has_more = _paginate(rows, limit, offset)
         meta = V1ResponseMeta(
@@ -1080,32 +984,29 @@ def create_v1_router(settings: Settings) -> APIRouter:
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
         offset: Annotated[int, Query(ge=0)] = 0,
     ) -> Response:
-        """Restricted gate aggregate endpoint. Never returns ticket IDs or personal data."""
-        iso = _normalize_country(country)
-        rows = [
-            g
-            for g in SYNTHETIC_GATE_AGGREGATES
-            if (not iso or g["country_iso"] == iso)
-            and (not venue_id or g["venue_id"] == venue_id)
-            and (not date_from or g["window_start"][:10] >= date_from)
-            and (not date_to or g["window_start"][:10] <= date_to)
-        ]
-        page, total, has_more = _paginate(rows, limit, offset)
-        meta = V1ResponseMeta(
+        """Restricted gate aggregate endpoint. Never serves synthetic, ticket-ID, or PII data."""
+        _ = (_normalize_country(country), venue_id, date_from, date_to)
+        payload = build_typed_unavailable_payload(
+            api_version=API_VERSION,
             dataset_version=CATALOG_VERSION,
             last_updated=CATALOG_UPDATED_AT,
-            data_kind="synthetic",
-            license="Restricted partner access (aggregated counts only)",
+            reason=(
+                "No authorized real gate throughput aggregates are available yet. "
+                "Synthetic fixtures are excluded from operational /v1 endpoints."
+            ),
+            required_evidence=(
+                "Connect authorized event gate scan aggregates (zero ticket IDs or PII)."
+            ),
             source="ISLE GRID Authorized Gate Analytics",
-            total=total,
+            license_text="Restricted partner access (real aggregated counts only)",
             limit=limit,
             offset=offset,
-            has_more=has_more,
-        ).model_dump()
+            format_type="json",
+        )
         return _cached_json_response(
             request=request,
             response=response,
-            payload={"meta": meta, "items": page},
+            payload=payload,
             cache_control="private, no-store",
         )
 

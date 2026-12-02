@@ -8,7 +8,6 @@ on every response and enforces an explicit download allowlist.
 
 import csv
 import json
-import os
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -16,6 +15,8 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+
+from islegrid_api.eligibility import is_eligible_run_analysis, resolve_data_root
 
 DataKind = Literal["observed", "estimated", "synthetic"]
 
@@ -127,7 +128,7 @@ SOURCE_CATALOG: list[dict[str, str]] = [
         "layer": "Jamaica Parish & Country Boundaries",
         "source": "geoBoundaries ADM1 & ADM0",
         "data_kind": "observed",
-        "license": "CC BY 4.0",
+        "license": "CC BY-SA 2.0 (ADM1 / OSM ODbL 1.0); Public Domain (ADM0)",
     },
     {
         "layer": "Roads & Community Places",
@@ -143,12 +144,9 @@ SOURCE_CATALOG: list[dict[str, str]] = [
     },
     {
         "layer": "Venues & Event Listings",
-        "source": (
-            "ISLE GRID entertainment intelligence pipeline "
-            "(seeded synthetic demo until verified records ship)"
-        ),
-        "data_kind": "synthetic",
-        "license": "Internal demonstration fixture (downloads permitted)",
+        "source": "ISLE GRID human-verified venues & event listings pipeline",
+        "data_kind": "observed",
+        "license": "Verified source-attributed records",
     },
 ]
 
@@ -217,44 +215,46 @@ def _read_geojson_or_empty(path: Path) -> dict[str, Any]:
 
 
 def synthetic_demo_allowed() -> bool:
-    """Synthetic demo outputs are served only when explicitly enabled, and never in production.
+    """Synthetic demo outputs are permanently disabled on runtime intelligence endpoints."""
+    return False
 
-    Without this opt-in, a missing or incomplete real run returns 503 instead of silently
-    substituting invented data.
-    """
-    return (
-        os.environ.get("ISLEGRID_ALLOW_SYNTHETIC_DEMO") == "1"
-        and os.environ.get("ISLEGRID_ENVIRONMENT", "development") != "production"
-    )
+
+def _is_eligible_run_dir(run_dir: Path) -> bool:
+    if not _is_complete_run_dir(run_dir):
+        return False
+    try:
+        analysis = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return is_eligible_run_analysis(analysis)
 
 
 def resolve_intelligence_run_dir(repo_root: Path | None = None) -> tuple[Path, str]:
-    """Locate the latest complete processed (verified) run; synthetic demo only if opted in."""
-    root = repo_root or _repo_root()
-    candidates = [root / "data" / "processed" / "estimated" / "jm" / "intelligence"]
-    if synthetic_demo_allowed():
-        candidates.append(root / "data" / "synthetic" / "jm" / "intelligence")
-    for base in candidates:
-        latest_file = base / "LATEST"
-        if latest_file.is_file():
-            run_id = latest_file.read_text(encoding="utf-8").strip()
-            run_dir = base / run_id
-            if _is_complete_run_dir(run_dir):
-                return run_dir, run_id
-        if base.is_dir():
-            subdirs = sorted(
-                (p for p in base.iterdir() if p.is_dir() and _is_complete_run_dir(p)),
-                reverse=True,
-            )
-            if subdirs:
-                return subdirs[0], subdirs[0].name
+    """Locate the latest complete, policy-eligible processed (verified) run."""
+    data_root = (repo_root / "data") if repo_root is not None else resolve_data_root(_repo_root())
+    base = data_root / "processed" / "estimated" / "jm" / "intelligence"
+    latest_file = base / "LATEST"
+    if latest_file.is_file():
+        run_id = latest_file.read_text(encoding="utf-8").strip()
+        run_dir = base / run_id
+        if _is_eligible_run_dir(run_dir):
+            return run_dir, run_id
+    if base.is_dir():
+        subdirs = sorted(
+            (p for p in base.iterdir() if p.is_dir() and _is_eligible_run_dir(p)),
+            reverse=True,
+        )
+        if subdirs:
+            return subdirs[0], subdirs[0].name
     raise HTTPException(
         status_code=503,
-        detail=(
-            "Entertainment intelligence outputs not found. Run `npm run intelligence:jamaica` "
-            "(verified data). For a labelled synthetic preview, run `npm run intelligence:demo` "
-            "and set ISLEGRID_ALLOW_SYNTHETIC_DEMO=1 (development only)."
-        ),
+        detail={
+            "status": "unavailable",
+            "reason": (
+                "No approved human-verified Jamaica entertainment intelligence run is available. "
+                "Synthetic demo fallbacks are disabled under docs/DATA_POLICY.md."
+            ),
+        },
     )
 
 
@@ -312,7 +312,9 @@ def build_entertainment_payload(
     genre_cluster_rows = _read_csv_rows(run_dir / "genre_clusters.csv")
     saturation_rows = _read_csv_rows(run_dir / "listing_saturation_by_day_h3.csv")
     competition_rows = _read_csv_rows(run_dir / "event_competition.csv")
-    events_rows = _read_csv_rows(run_dir / "synthetic_events.csv")
+    events_rows = _read_csv_rows(run_dir / "events.csv") or _read_csv_rows(
+        run_dir / "verified_events.csv"
+    )
 
     # Map venue_id -> parish and h3 cell from backend venues output.
     venue_parish: dict[str, str] = {}
@@ -442,7 +444,7 @@ def build_entertainment_payload(
                 ),
                 "median_price_min": props["median_price_min"],
                 "price_currency": props["price_currency"],
-                "data_kind": props.get("data_kind", analysis.get("data_kind", "synthetic")),
+                "data_kind": props.get("data_kind", analysis.get("data_kind", "estimated")),
             }
         )
     parish_table.sort(key=lambda r: r["venues"], reverse=True)
@@ -485,7 +487,7 @@ def build_entertainment_payload(
                 "mean_competing_listings": round(
                     _to_float(props.get("mean_competing_listings")), 2
                 ),
-                "data_kind": props.get("data_kind", analysis.get("data_kind", "synthetic")),
+                "data_kind": props.get("data_kind", analysis.get("data_kind", "estimated")),
             }
         )
     venue_table.sort(key=lambda r: r["event_listings"], reverse=True)
@@ -621,7 +623,7 @@ def build_entertainment_payload(
         if (run_dir / fname).is_file()
     ]
 
-    data_kind: DataKind = analysis.get("data_kind", "synthetic")
+    data_kind: DataKind = analysis.get("data_kind", "estimated")
     return EntertainmentIntelligenceResponse(
         run_id=run_id,
         data_kind=data_kind,
