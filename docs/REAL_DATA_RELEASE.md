@@ -88,3 +88,14 @@ Moved to quarantine:
    - human venue review (`review_decisions.csv`);
    - sourced event collection;
    - licence review of ADM1 and of the national STATIN/NSPIT layers.
+
+## Re-verification (2026-12-02)
+
+- **No new acquisition.** Every approved source already has a raw copy with a manifest; nothing newer was needed. The release was not rebuilt.
+- **Release files intact:** all 5 SHA-256 checksums in `release_manifest.json` match.
+- **Still missing, so still unavailable:**
+  - human-approved venues;
+  - published event dates and prices with currency;
+  - the Road March route;
+  - documented parking capacity and fees.
+- **Focused pipeline tests:** 68 passed, 1 failed. The failing test is `tests/python/test_intelligence_api.py::test_entertainment_intelligence_endpoint_and_filters`, in the API, not the pipelines. It expects 3 event listings from a synthetic fixture run, but the R05 eligibility gate now returns 0. It was already failing on `main` at `e222b3b`, so it is Codex's to fix.
