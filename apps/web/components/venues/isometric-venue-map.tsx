@@ -726,23 +726,46 @@ export function IsometricVenueMap({
     ],
   );
 
-  // Rebuild basemap style cleanly when brand theme or street toggle changes.
+  const syncDataLayersRef = useRef(syncDataLayers);
+  useEffect(() => {
+    syncDataLayersRef.current = syncDataLayers;
+  }, [syncDataLayers]);
+
+  // Rebuild basemap style ONLY when brand theme or street toggle changes.
+  const styleAppliedRef = useRef(false);
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
+    if (!styleAppliedRef.current) {
+      styleAppliedRef.current = true;
+      syncDataLayersRef.current(map);
+      return;
+    }
     map.setStyle(createArchitecturalStyle(palette, showStreets));
-    map.once('styledata', () => {
-      syncDataLayers(map);
+    map.once('style.load', () => {
+      syncDataLayersRef.current(map);
     });
-  }, [mapReady, palette, showStreets, syncDataLayers]);
+  }, [mapReady, palette, showStreets]);
 
-  // Smooth isometric flight when selected venue changes.
+  // Update GeoJSON data sources and visibility toggles without wiping the basemap style.
   useEffect(() => {
     const map = mapRef.current;
     if (!mapReady || !map) return;
     if (map.isStyleLoaded()) {
       syncDataLayers(map);
+    } else {
+      const onLoad = () => syncDataLayersRef.current(map);
+      map.once('style.load', onLoad);
+      return () => {
+        map.off('style.load', onLoad);
+      };
     }
+  }, [mapReady, syncDataLayers]);
+
+  // Smooth isometric flight when selected venue or 2D/3D mode changes.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
     map.easeTo({
       center: [anchorLon, anchorLat],
       zoom: 17.2,
@@ -750,7 +773,7 @@ export function IsometricVenueMap({
       bearing: is3D ? -32 : 0,
       duration: 900,
     });
-  }, [mapReady, anchorLon, anchorLat, is3D, syncDataLayers]);
+  }, [mapReady, anchorLon, anchorLat, is3D]);
 
   const handleZoom = (delta: number) => {
     const map = mapRef.current;

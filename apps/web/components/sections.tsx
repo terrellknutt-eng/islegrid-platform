@@ -142,7 +142,7 @@ export function Datasets() {
 
         <div className="mt-16 lg:mt-24 lg:grid lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-9 lg:col-start-4">
-            <details className="group border-y border-black">
+            <details open className="group border-y border-black">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left [&::-webkit-details-marker]:hidden">
                 <div>
                   <span className="eyebrow block text-neutral-500">

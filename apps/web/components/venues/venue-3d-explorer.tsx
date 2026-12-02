@@ -68,8 +68,11 @@ export function Venue3DExplorer() {
         if (rows.length > 0) {
           const urlId = params.get('venueId');
           const match = rows.find((v) => v.venue_id === urlId);
+          const first3d = rows.find((v) => v.has_3d_exterior);
           setSelectedVenueId(
-            match ? match.venue_id : (rows[0]?.venue_id ?? ''),
+            match
+              ? match.venue_id
+              : (first3d?.venue_id ?? rows[0]?.venue_id ?? ''),
           );
         }
 

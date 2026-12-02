@@ -427,7 +427,7 @@ export function DataWorkbench() {
           </div>
 
           {/* Layer toggles */}
-          <CollapsiblePanel title="Map layers" compact defaultOpen={false}>
+          <CollapsiblePanel title="Map layers" compact defaultOpen={true}>
             <div className="space-y-2.5">
               {(
                 [

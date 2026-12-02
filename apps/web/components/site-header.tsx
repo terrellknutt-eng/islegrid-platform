@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 
 const LINKS = [
-  { href: '#explore', label: 'Explore' },
-  { href: '#datasets', label: 'Datasets' },
-  { href: '#intelligence', label: 'Intelligence' },
-  { href: '/simulation', label: 'Simulation (synthetic)' },
-  { href: '#developers', label: 'Developers' },
-  { href: '#about', label: 'About' },
+  { href: '/explore', label: 'Explore' },
+  { href: '/data', label: 'Datasets' },
+  { href: '/intelligence', label: 'Intelligence' },
+  { href: '/carnival', label: 'Carnival' },
+  { href: '/venues/3d', label: '3D Venues' },
+  { href: '/simulation', label: 'Simulation' },
+  { href: '/admin', label: 'Admin' },
 ] as const;
 
 export function Wordmark() {
