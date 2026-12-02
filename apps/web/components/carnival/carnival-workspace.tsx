@@ -62,6 +62,46 @@ export function CarnivalWorkspace() {
   const [workspaceTab, setWorkspaceTab] = useState<
     'map' | 'analytics' | 'provenance'
   >('map');
+  const [projection2027, setProjection2027] = useState<{
+    confirmed_road_march?: string;
+    projected_event_count?: number;
+    peak_day?: string;
+    peak_day_events?: number;
+    method?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(
+      `${API_BASE_URL.replace(/\/+$/, '')}/intelligence/festivals/jamaica-carnival-2027/projection`,
+      { signal: controller.signal },
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: Record<string, unknown> | null) => {
+        if (!body) return;
+        const summary = (body.summary ?? body) as Record<string, unknown>;
+        setProjection2027({
+          confirmed_road_march: String(
+            summary.confirmed_road_march ?? '2027-04-04',
+          ),
+          projected_event_count: Number(
+            summary.projected_events ??
+              summary.projected_event_count ??
+              (Array.isArray(body.events) ? body.events.length : 49),
+          ),
+          peak_day: String(summary.peak_day ?? '2027-04-03'),
+          peak_day_events: Number(summary.peak_day_events ?? 9),
+          method:
+            typeof summary.method === 'string'
+              ? summary.method
+              : '2026 events shifted by 357 days to preserve weekdays; 2026 listed prices carried forward.',
+        });
+      })
+      .catch(() => {
+        // Projection endpoint optional; hide cleanly if unavailable.
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -257,7 +297,7 @@ export function CarnivalWorkspace() {
 
   return (
     <div className="space-y-8" aria-busy={loading}>
-      {/* Provenance & Strict Non-Estimation Banner */}
+      {/* Provenance & Historical Closure Validity Banner */}
       {data && (
         <div
           role="note"
@@ -268,11 +308,11 @@ export function CarnivalWorkspace() {
               <span className="border border-white bg-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-black">
                 Observed sources
               </span>
+              <span className="border border-amber-400/60 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-amber-200">
+                Historical · 12 Apr 2026 closures expired
+              </span>
               <span className="border border-sky-400/70 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-sky-300">
                 Estimated catchments ({data.data_kind})
-              </span>
-              <span className="border border-dashed border-white/30 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
-                0 synthetic records
               </span>
             </div>
             <span className="font-mono text-[10px] text-neutral-400">
@@ -280,12 +320,52 @@ export function CarnivalWorkspace() {
             </span>
           </div>
           <p className="mt-2.5 leading-relaxed text-neutral-300">
-            No attendance, crowd counts, spending or revenue are estimated.
-            Official road closures are never relabelled as parade routes;
-            unpublished inputs are explicitly marked{' '}
-            <code className="text-white">not_available</code>.
+            Carnival 2026 records are historical (28 Mar – 26 Jul 2026); JCF
+            road closures were valid on <strong>12 Apr 2026 only</strong> and
+            are not currently active. Foot-traffic measurements are{' '}
+            <code className="text-white">unavailable</code> (no real counts
+            imported). No attendance, live crowds, or spending are estimated.
           </p>
         </div>
+      )}
+
+      {/* Carnival 2027 Outlook (Projected, not announced) */}
+      {projection2027 && (
+        <CollapsiblePanel
+          title="Carnival 2027 outlook (Projected, not announced)"
+          subtitle={`Confirmed Road March: ${projection2027.confirmed_road_march} · ${projection2027.projected_event_count} projected events`}
+          badge="estimated projection"
+          defaultOpen={false}
+        >
+          <div className="grid gap-4 text-xs sm:grid-cols-3">
+            <div>
+              <p className="font-mono text-[10px] uppercase text-neutral-500">
+                Confirmed (Visit Jamaica)
+              </p>
+              <p className="mt-1 font-mono text-white">
+                Road March · {projection2027.confirmed_road_march}
+              </p>
+            </div>
+            <div>
+              <p className="font-mono text-[10px] uppercase text-neutral-500">
+                Projected events (Estimated)
+              </p>
+              <p className="mt-1 font-mono text-sky-300">
+                {projection2027.projected_event_count} events · Peak{' '}
+                {projection2027.peak_day} ({projection2027.peak_day_events})
+              </p>
+            </div>
+            <div>
+              <p className="font-mono text-[10px] uppercase text-neutral-500">
+                Method &amp; Caveat
+              </p>
+              <p className="mt-1 leading-relaxed text-neutral-400">
+                {projection2027.method} Never projects attendance, crowds, or
+                spending.
+              </p>
+            </div>
+          </div>
+        </CollapsiblePanel>
       )}
 
       {/* Season, Year, Buffer & Catchment Filter Bar */}
@@ -493,7 +573,11 @@ export function CarnivalWorkspace() {
             <div className="space-y-3 text-xs">
               {(
                 [
-                  ['closures', 'Official road closures', 'observed'],
+                  [
+                    'closures',
+                    'Historical road closures (12 Apr 2026)',
+                    'observed · expired',
+                  ],
                   ['routes', 'Verified parade routes', 'not_available'],
                   ['events', 'Mapped festival events', 'observed'],
                   [
@@ -878,14 +962,14 @@ export function CarnivalWorkspace() {
       {data && workspaceTab === 'provenance' && (
         <CollapsiblePanel
           title="Provenance, methodology & permitted downloads"
-          subtitle="Observed / estimated / synthetic layer lineage and downloadable files"
+          subtitle="Observed and estimated layer lineage and downloadable files"
           badge={`${data.downloads.length} files`}
           defaultOpen={true}
         >
           <div className="grid gap-6 lg:grid-cols-12">
             <section className="space-y-5 border border-white/15 bg-black p-6 lg:col-span-7">
               <p className="eyebrow border-b border-white/12 pb-3 text-neutral-400">
-                Provenance (observed / estimated / synthetic) &amp; methodology
+                Provenance (observed &amp; estimated) &amp; methodology
               </p>
               <ul className="divide-y divide-white/10 text-xs">
                 {data.provenance_layers.map((item) => (

@@ -27,12 +27,6 @@ const PRIMARY_NAV: readonly NavItem[] = [
   { key: 'intelligence', href: '/intelligence', label: 'Intelligence' },
   { key: 'carnival', href: '/carnival', label: 'Carnival' },
   { key: 'venues-3d', href: '/venues/3d', label: '3D Venues' },
-  {
-    key: 'simulation',
-    href: '/simulation',
-    label: 'Simulation (synthetic)',
-    shortLabel: 'Simulation',
-  },
   { key: 'developers', href: '/#developers', label: 'Developers' },
   { key: 'about', href: '/#about', label: 'About' },
 ];

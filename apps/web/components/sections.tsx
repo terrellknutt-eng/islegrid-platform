@@ -27,8 +27,8 @@ export function FactStrip() {
     { term: 'Reference', value: 'EPSG:4326', note: 'WGS 84, longitude first' },
     {
       term: 'Provenance',
-      value: '3 classes',
-      note: 'Observed, estimated and synthetic — never mixed',
+      value: '2 classes',
+      note: 'Observed and estimated — source-backed on every record',
     },
   ];
   return (
@@ -120,11 +120,7 @@ const PROVENANCE = [
   },
   {
     kind: 'Estimated',
-    text: 'Inferred, interpolated or modelled. Ships with lineage, method and uncertainty where applicable.',
-  },
-  {
-    kind: 'Synthetic',
-    text: 'Generated for testing and demonstration. Always visibly labelled; never presented as observation.',
+    text: 'Derived from approved real inputs. Ships with lineage, method, units and uncertainty where applicable.',
   },
 ];
 
@@ -221,7 +217,7 @@ export function Datasets() {
               </Link>
             </div>
 
-            <div className="mt-16 grid gap-10 sm:grid-cols-3 sm:gap-8">
+            <div className="mt-16 grid gap-10 sm:grid-cols-2 sm:gap-8">
               {PROVENANCE.map((p) => (
                 <div key={p.kind}>
                   <p className="flex items-center gap-3 text-[0.9375rem] font-medium">
@@ -336,12 +332,7 @@ export function Intelligence() {
             {
               href: '/carnival',
               title: 'Carnival intelligence',
-              meta: 'Official road closures · catchments · parking · overlap',
-            },
-            {
-              href: '/simulation',
-              title: 'Mobility simulation (synthetic)',
-              meta: 'Discrete-event flows · gate queues · parade progression',
+              meta: 'Historical 2026 closures · 2027 projection · catchments · parking',
             },
             {
               href: '/data',
@@ -426,10 +417,10 @@ export function Intelligence() {
               {id === 'mobility' && (
                 <div className="mt-6 flex flex-wrap gap-5">
                   <Link
-                    href="/simulation"
+                    href="/data"
                     className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-black underline underline-offset-4 hover:text-neutral-600"
                   >
-                    Simulation (synthetic) →
+                    Open network layers →
                   </Link>
                 </div>
               )}
@@ -596,7 +587,6 @@ export function SiteFooter() {
     { label: 'Intelligence', href: '/intelligence' },
     { label: 'Carnival', href: '/carnival' },
     { label: '3D Venues', href: '/venues/3d' },
-    { label: 'Simulation (synthetic)', href: '/simulation' },
     { label: 'Developers', href: '/#developers' },
     { label: 'About', href: '/#about' },
     { label: 'Admin', href: '/admin' },

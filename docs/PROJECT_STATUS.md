@@ -246,3 +246,19 @@ See [REAL_DATA_RELEASE.md](REAL_DATA_RELEASE.md) for the Codex handoff.
   - **Visibility:** the `anon` role sees nothing until the dataset is published.
   - **Schema drift:** the local database also has two migrations from another branch; see [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) §8.
 - **Next:** switch `/v1/venues`, `/v1/events` and `/v1/parking` to read from PostGIS (Codex), and add base-map overview layers.
+
+## Frontend Real-Data Continuation & Public Simulation Retirement (2026-12-02, branch `codex/real-data-frontend`)
+
+- **Public simulation retired from normal user journeys:**
+  - Removed `/simulation` from `AppHeader`, `SiteHeader`, `SiteFooter`, homepage workspace directory, and Mobility card.
+  - Replaced `apps/web/app/simulation/page.tsx` with a calm retired-route page directing users to verified observed/estimated workspaces (`/intelligence`, `/carnival`, `/venues/3d`, `/data`); kept SDK types and isolated tests intact.
+  - Updated homepage `FactStrip` and `PROVENANCE` copy to drop `synthetic` (`Observed and estimated — source-backed on every record`).
+- **Carnival 2026 historical status & 2027 projection (`carnival-workspace.tsx`):**
+  - Explicitly badged Carnival 2026 closures as **Historical · 12 Apr 2026 closures expired** (never active) and disclosed foot-traffic measurements as `unavailable`.
+  - Connected `GET /intelligence/festivals/jamaica-carnival-2027/projection` into a collapsible **Carnival 2027 outlook (Projected, not announced)** card (confirmed Road March `2027-04-04`, 49 projected events, peak `2027-04-03`).
+- **3D Venues & Entertainment Intelligence honest labeling & zoom-dependent detail (`isometric-venue-map.tsx`, `entertainment-dashboard.tsx`):**
+  - Added zoom-dependent visibility thresholds (`arch-admin-boundaries-line` `0–14.5`, `osm-streets-layer` `minzoom: 10`, `arch-buildings-3d` / shadows / outlines `minzoom: 14`) so Jamaica stays legible from regional zoom down to street level without loading national buildings at once.
+  - Renamed heatmap controls to **Venue density (H3 res 8)** (never "live crowds"); handled missing heights as flat `0.4 m` footprints and WebGL failures with a 2D coordinate fallback card.
+  - Updated `/intelligence` KPIs to display `Unavailable` when `event_listings === 0` or `median_price_jmd === null` instead of `0`.
+- **Checks:** `npm run format`, `npm run check` (`eslint --max-warnings 0`, strict TypeScript across all workspaces, Vitest, Prettier), and `npm run build` (all 11 Next.js routes) passed in the worktree. Live browser QA could not run in this turn because no active webview browser window was connected to the Language Server (`webview_browser` returned `no active webview browser windows connected`); the worktree dev server is running on `http://127.0.0.1:3000` for immediate manual/browser verification.
+- **Scope:** Frontend-only on isolated branch `codex/real-data-frontend` (worktree `/Users/terrellknutt/Desktop/islegrid-platform-real-data`); not merged to `main`, not pushed, not deployed.

@@ -311,13 +311,21 @@ export function EntertainmentDashboard() {
           />
           <Kpi
             label="Event listings"
-            value={nf.format(data.summary.event_listings)}
-            sub="Listings only"
+            value={
+              data.summary.event_listings > 0
+                ? nf.format(data.summary.event_listings)
+                : 'Unavailable'
+            }
+            sub={
+              data.summary.event_listings > 0
+                ? 'Listings only (not crowds)'
+                : '0 venue-linked listings'
+            }
           />
           <Kpi
             label="H3 cells / DBSCAN"
             value={`${data.summary.h3_cells} / ${data.summary.dbscan_clusters}`}
-            sub="Res 8 · 300 m"
+            sub="Venue density · Res 8"
           />
           <Kpi
             label="Mean distance"
@@ -329,7 +337,7 @@ export function EntertainmentDashboard() {
             value={
               data.summary.median_price_jmd !== null
                 ? `JMD ${nf.format(data.summary.median_price_jmd)}`
-                : '—'
+                : 'Unavailable'
             }
             sub="Listed min"
           />
@@ -594,7 +602,7 @@ export function EntertainmentDashboard() {
                 <div className="grid gap-4 lg:grid-cols-2">
                   <CollapsiblePanel
                     title="Source information & provenance"
-                    subtitle="Observed, estimated, and synthetic layer attribution"
+                    subtitle="Observed and estimated layer attribution"
                     badge={`${data.sources.length} layers`}
                     defaultOpen={false}
                   >

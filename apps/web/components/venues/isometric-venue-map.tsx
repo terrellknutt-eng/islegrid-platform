@@ -219,6 +219,7 @@ function createArchitecturalStyle(
       id: 'osm-streets-layer',
       type: 'raster',
       source: 'osm-streets',
+      minzoom: 10,
       paint: palette.isDark
         ? {
             'raster-opacity': 0.24,
@@ -516,6 +517,8 @@ export function IsometricVenueMap({
           id: 'arch-admin-boundaries-line',
           type: 'line',
           source: 'arch-admin-boundaries',
+          minzoom: 0,
+          maxzoom: 14.5,
           paint: {
             'line-color': palette.isDark
               ? 'rgba(255,255,255,0.28)'
@@ -583,6 +586,7 @@ export function IsometricVenueMap({
           id: 'arch-shadows-fill',
           type: 'fill',
           source: 'arch-shadows',
+          minzoom: 14,
           paint: {
             'fill-color': palette.shadowColor,
             'fill-opacity': 0.85,
@@ -595,6 +599,7 @@ export function IsometricVenueMap({
           id: 'arch-buildings-3d',
           type: 'fill-extrusion',
           source: 'arch-buildings',
+          minzoom: 14,
           paint: {
             'fill-extrusion-color': [
               'case',
@@ -603,9 +608,10 @@ export function IsometricVenueMap({
               palette.buildingBase,
             ],
             'fill-extrusion-height': [
-              'coalesce',
+              'case',
+              ['>', ['coalesce', ['to-number', ['get', 'height_m']], 0], 0],
               ['to-number', ['get', 'height_m']],
-              6,
+              0.4,
             ],
             'fill-extrusion-base': 0,
             'fill-extrusion-opacity': 0.96,
@@ -650,6 +656,7 @@ export function IsometricVenueMap({
           id: 'arch-buildings-outline',
           type: 'line',
           source: 'arch-buildings',
+          minzoom: 14,
           paint: {
             'line-color': [
               'case',
@@ -891,10 +898,26 @@ export function IsometricVenueMap({
       />
 
       {mapError && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/85 p-6">
+        <div
+          role="region"
+          aria-label="2D venue location fallback"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-black/92 p-6"
+        >
           <div className="max-w-md border border-white/15 bg-black p-6 text-white">
-            <p className="eyebrow text-neutral-400">WebGL unavailable</p>
-            <p className="mt-2 text-sm text-neutral-300">{mapError}</p>
+            <p className="eyebrow text-neutral-400">
+              2D location fallback · WebGL unavailable
+            </p>
+            <h3 className="mt-2 text-base font-medium">
+              {activeVenue?.name ?? 'Selected venue'}
+            </h3>
+            <p className="mt-2 font-mono text-xs text-neutral-300">
+              Anchor (EPSG:4326): {anchorLat.toFixed(5)}°N,{' '}
+              {Math.abs(anchorLon).toFixed(5)}°W
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-neutral-400">
+              {mapError}. Verified 2D coordinates and site metadata remain
+              available below.
+            </p>
           </div>
         </div>
       )}
@@ -985,7 +1008,7 @@ export function IsometricVenueMap({
             [
               ['isometric', '3D Isometric'],
               ['layout-2d', '2D Layout'],
-              ...(hasHeatmap ? ([['heat', 'Heat']] as const) : []),
+              ...(hasHeatmap ? ([['heat', 'Venue density']] as const) : []),
             ] as readonly (readonly [VenueViewMode, string])[]
           ).map(([id, label]) => {
             const active = viewMode === id;
@@ -1152,7 +1175,7 @@ export function IsometricVenueMap({
                   ...(hasHeatmap
                     ? [
                         {
-                          label: 'Spatial heatmap layer',
+                          label: 'Venue density (H3 res 8)',
                           checked: showHeatmap || viewMode === 'heat',
                           onChange: () => setShowHeatmap((v) => !v),
                         },
