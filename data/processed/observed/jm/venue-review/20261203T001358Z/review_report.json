@@ -1,0 +1,36 @@
+{
+  "country": "Jamaica",
+  "build": "1018af01d6321c33-i22b6b3fa-p2026.12.01",
+  "reviewed_at": "20261203T001358Z",
+  "url_checks": 16,
+  "decisions_file": "/Users/terrellknutt/Desktop/islegrid-platform/data/raw/observed/jm/venues-manual/review_decisions.csv",
+  "restricted": true,
+  "counts": {
+    "approved": 0,
+    "auto_verified": 340,
+    "needs_human_review": 64,
+    "pending_human_review": 0,
+    "candidate": 160,
+    "rejected": 0,
+    "duplicate": 0
+  },
+  "flags": {
+    "ambiguous_name": 143,
+    "confirm_entertainment_use": 56,
+    "possible_duplicate": 45,
+    "stale_or_damaged_status": 23,
+    "automated_evidence_only": 20,
+    "coordinates_copied_from_osm_unconfirmed": 9,
+    "stale_osm_check_date": 1
+  },
+  "merge_proposals": 27,
+  "rejected_decision_rows": [],
+  "policy": [
+    "Records scoring >= 0.7 with no conflicts are `auto_verified` (source-backed), labeled as automated, never as human-approved.",
+    "Coordinate, duplicate and status conflicts go to `needs_human_review`; weak or unprovenanced records stay `candidate` and are never presented as verified.",
+    "Human approval (named reviewer) still overrides and is required for commercial release and safety-critical layouts.",
+    "Unreachable sources are recorded as unreachable, not as verification.",
+    "Capacity, prices, parking, gates, accessibility and exits are never inferred.",
+    "Candidates stay restricted; only approved and auto_verified records are exported."
+  ]
+}

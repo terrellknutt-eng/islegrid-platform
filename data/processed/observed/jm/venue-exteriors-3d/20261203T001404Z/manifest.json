@@ -1,0 +1,163 @@
+{
+  "data_kind": "observed footprints; estimated heights",
+  "source": "/Users/terrellknutt/Desktop/islegrid-platform/data/release/jm/20261201T200437Z/islegrid_jamaica_release.gpkg",
+  "licence": "ODbL 1.0 (\u00a9 OpenStreetMap contributors)",
+  "height_policy": "No measured heights; estimated by building type for illustration.",
+  "sites": [
+    {
+      "venue_id": "40e63800-b6a4-5e92-8a3d-4000f8288908",
+      "name": "Catherine Hall Sports Complex",
+      "category": "stadium",
+      "verification_label": "automatically verified (source-backed)",
+      "verification_confidence": 0.8,
+      "source_refs": "manual:JM-PILOT-10;node/2289216139;way/180250402",
+      "anchor_wgs84": [
+        -77.9213705,
+        18.4577505
+      ],
+      "local_crs": "EPSG:3448",
+      "local_origin": [
+        652674.446,
+        700907.563
+      ],
+      "local_units": "metre",
+      "transform": "EPSG:4326 -> EPSG:3448 (pyproj, always_xy); local = projected - origin",
+      "coordinate_accuracy_m": 30.0,
+      "radius_m": 250.0,
+      "venue_footprint_found": false,
+      "layout_status": "unavailable",
+      "unavailable": [
+        "measured building heights",
+        "interior layout and facilities",
+        "gates, entrances and emergency exits",
+        "capacity",
+        "parking occupancy",
+        "attendance and live foot traffic"
+      ]
+    },
+    {
+      "venue_id": "b67feb0a-8ed9-5cf2-b0a4-ea0958815141",
+      "name": "Trelawny Stadium",
+      "category": "stadium",
+      "verification_label": "automatically verified (source-backed)",
+      "verification_confidence": 0.8,
+      "source_refs": "manual:JM-PILOT-19;way/426290935",
+      "anchor_wgs84": [
+        -77.6332168,
+        18.4740782
+      ],
+      "local_crs": "EPSG:3448",
+      "local_origin": [
+        683118.517,
+        702587.258
+      ],
+      "local_units": "metre",
+      "transform": "EPSG:4326 -> EPSG:3448 (pyproj, always_xy); local = projected - origin",
+      "coordinate_accuracy_m": 30.0,
+      "radius_m": 250.0,
+      "venue_footprint_found": false,
+      "layout_status": "unavailable",
+      "unavailable": [
+        "measured building heights",
+        "interior layout and facilities",
+        "gates, entrances and emergency exits",
+        "capacity",
+        "parking occupancy",
+        "attendance and live foot traffic"
+      ]
+    },
+    {
+      "venue_id": "c497d47c-4013-59b4-a8f2-a3bce639130a",
+      "name": "National Stadium",
+      "category": "stadium",
+      "verification_label": "automatically verified (source-backed)",
+      "verification_confidence": 0.75,
+      "source_refs": "manual:JM-PILOT-01;way/25748731",
+      "anchor_wgs84": [
+        -76.7726311,
+        18.0014244
+      ],
+      "local_crs": "EPSG:3448",
+      "local_origin": [
+        774079.299,
+        650172.412
+      ],
+      "local_units": "metre",
+      "transform": "EPSG:4326 -> EPSG:3448 (pyproj, always_xy); local = projected - origin",
+      "coordinate_accuracy_m": 30.0,
+      "radius_m": 250.0,
+      "venue_footprint_found": false,
+      "layout_status": "unavailable",
+      "unavailable": [
+        "measured building heights",
+        "interior layout and facilities",
+        "gates, entrances and emergency exits",
+        "capacity",
+        "parking occupancy",
+        "attendance and live foot traffic"
+      ]
+    },
+    {
+      "venue_id": "684fc404-9f72-5f1b-8989-c9776dac642b",
+      "name": "Montego Bay Convention Centre",
+      "category": "event_venue",
+      "verification_label": "automatically verified (source-backed)",
+      "verification_confidence": 0.9,
+      "source_refs": "manual:JM-PILOT-13;way/371375941",
+      "anchor_wgs84": [
+        -77.8213955,
+        18.5198667
+      ],
+      "local_crs": "EPSG:3448",
+      "local_origin": [
+        663265.316,
+        707733.515
+      ],
+      "local_units": "metre",
+      "transform": "EPSG:4326 -> EPSG:3448 (pyproj, always_xy); local = projected - origin",
+      "coordinate_accuracy_m": 30.0,
+      "radius_m": 250.0,
+      "venue_footprint_found": true,
+      "layout_status": "unavailable",
+      "unavailable": [
+        "measured building heights",
+        "interior layout and facilities",
+        "gates, entrances and emergency exits",
+        "capacity",
+        "parking occupancy",
+        "attendance and live foot traffic"
+      ]
+    },
+    {
+      "venue_id": "657211cd-80c3-5068-832b-80e5c323f1d7",
+      "name": "New Mas Camp",
+      "category": "event_venue",
+      "verification_label": "automatically verified (source-backed)",
+      "verification_confidence": 0.9,
+      "source_refs": "manual:JM-PILOT-07;way/1201416511",
+      "anchor_wgs84": [
+        -76.7721391,
+        18.0029776
+      ],
+      "local_crs": "EPSG:3448",
+      "local_origin": [
+        774131.199,
+        650344.39
+      ],
+      "local_units": "metre",
+      "transform": "EPSG:4326 -> EPSG:3448 (pyproj, always_xy); local = projected - origin",
+      "coordinate_accuracy_m": 30.0,
+      "radius_m": 250.0,
+      "venue_footprint_found": true,
+      "layout_status": "unavailable",
+      "unavailable": [
+        "measured building heights",
+        "interior layout and facilities",
+        "gates, entrances and emergency exits",
+        "capacity",
+        "parking occupancy",
+        "attendance and live foot traffic"
+      ]
+    }
+  ]
+}

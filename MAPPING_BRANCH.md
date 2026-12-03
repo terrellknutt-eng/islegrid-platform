@@ -47,3 +47,7 @@ For the Antigravity step-by-step plan to connect this map to JamaicaHub, see `do
 ## Current guide
 
 `docs/JAMAICAHUB_BUILD_GUIDE.pdf` (3 Dec 2026) replaces `docs/JAMAICAHUB_INTEGRATION.pdf`. Antigravity is manager, backend and frontend builder; steps A1–A7.
+
+## Data on this branch
+
+The venue list and 3D building data the API needs are committed under `data/processed/observed/jm/`. They are OpenStreetMap-derived (ODbL) and contain no personal data. See the README in that folder. Run `npm run dev:api` from this folder and `/v1/venues` works without the pipelines.
