@@ -39,3 +39,7 @@ npm run dev:web
 - Friend location is opt-in and visible only to the crew.
 
 The plan and the prompts are in `docs/MAPPING_GUIDE.pdf`.
+
+## JamaicaHub integration
+
+For the Antigravity step-by-step plan to connect this map to JamaicaHub, see `docs/JAMAICAHUB_INTEGRATION.pdf` (steps A1–A6).
