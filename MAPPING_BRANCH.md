@@ -43,3 +43,7 @@ The plan and the prompts are in `docs/MAPPING_GUIDE.pdf`.
 ## JamaicaHub integration
 
 For the Antigravity step-by-step plan to connect this map to JamaicaHub, see `docs/JAMAICAHUB_INTEGRATION.pdf` (steps A1–A6).
+
+## Current guide
+
+`docs/JAMAICAHUB_BUILD_GUIDE.pdf` (3 Dec 2026) replaces `docs/JAMAICAHUB_INTEGRATION.pdf`. Antigravity is manager, backend and frontend builder; steps A1–A7.
