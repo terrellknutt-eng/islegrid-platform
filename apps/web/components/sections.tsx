@@ -582,14 +582,8 @@ export function About() {
 
 export function SiteFooter() {
   const links = [
-    { label: 'Explore', href: '/explore' },
-    { label: 'Datasets', href: '/data' },
-    { label: 'Intelligence', href: '/intelligence' },
-    { label: 'Carnival', href: '/carnival' },
-    { label: '3D Venues', href: '/venues/3d' },
-    { label: 'Developers', href: '/#developers' },
-    { label: 'About', href: '/#about' },
-    { label: 'Admin', href: '/admin' },
+    { label: 'Home', href: '/' },
+    { label: 'Party Map', href: '/venues/3d' },
   ];
   return (
     <footer className="bg-black text-white">

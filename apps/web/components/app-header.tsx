@@ -4,15 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Wordmark } from './site-header';
 
-export type AppRouteKey =
-  | 'home'
-  | 'explore'
-  | 'data'
-  | 'intelligence'
-  | 'carnival'
-  | 'venues-3d'
-  | 'simulation'
-  | 'admin';
+export type AppRouteKey = 'home' | 'venues-3d';
 
 interface NavItem {
   key: AppRouteKey | 'developers' | 'about';
@@ -21,14 +13,9 @@ interface NavItem {
   shortLabel?: string;
 }
 
+// Mapping branch: only the party / venue mapping product is exposed.
 const PRIMARY_NAV: readonly NavItem[] = [
-  { key: 'explore', href: '/explore', label: 'Explore' },
-  { key: 'data', href: '/data', label: 'Datasets' },
-  { key: 'intelligence', href: '/intelligence', label: 'Intelligence' },
-  { key: 'carnival', href: '/carnival', label: 'Carnival' },
-  { key: 'venues-3d', href: '/venues/3d', label: '3D Venues' },
-  { key: 'developers', href: '/#developers', label: 'Developers' },
-  { key: 'about', href: '/#about', label: 'About' },
+  { key: 'venues-3d', href: '/venues/3d', label: 'Party Map' },
 ];
 
 interface AppHeaderProps {
@@ -93,17 +80,6 @@ export function AppHeader({ activeRoute, badge }: AppHeaderProps) {
                 </Link>
               );
             })}
-            <Link
-              href="/admin"
-              aria-current={activeRoute === 'admin' ? 'page' : undefined}
-              className={`border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
-                activeRoute === 'admin'
-                  ? 'border-white bg-white text-black'
-                  : 'border-white/20 text-neutral-400 hover:border-white/50 hover:text-white'
-              }`}
-            >
-              Admin
-            </Link>
           </nav>
 
           <button
@@ -177,21 +153,6 @@ export function AppHeader({ activeRoute, badge }: AppHeaderProps) {
                   </li>
                 );
               })}
-              <li>
-                <Link
-                  href="/admin"
-                  onClick={() => setOpen(false)}
-                  aria-current={activeRoute === 'admin' ? 'page' : undefined}
-                  className={`flex items-baseline justify-between py-4 text-xl font-medium tracking-[-0.02em] ${
-                    activeRoute === 'admin' ? 'text-white' : 'text-neutral-400'
-                  }`}
-                >
-                  Admin (Internal)
-                  <span className="font-mono text-xs text-neutral-600">
-                    RBAC
-                  </span>
-                </Link>
-              </li>
             </ul>
             <p className="eyebrow pt-8 text-neutral-600">
               ISLE GRID · Caribbean spatial intelligence
