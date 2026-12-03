@@ -46,7 +46,7 @@ For the Antigravity step-by-step plan to connect this map to JamaicaHub, see `do
 
 ## Current guide
 
-`docs/JAMAICAHUB_BUILD_GUIDE.pdf` (3 Dec 2026) replaces `docs/JAMAICAHUB_INTEGRATION.pdf`. Antigravity is manager, backend and frontend builder; steps A1–A7.
+`docs/JAMAICAHUB_BUILD_GUIDE.pdf` (3 Dec 2026) replaces `docs/JAMAICAHUB_INTEGRATION.pdf`. Antigravity is manager, backend and frontend builder; steps A1–A8 (A8 = go live on jamaicahub.co).
 
 ## Data on this branch
 
