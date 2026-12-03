@@ -3,9 +3,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ISLE GRID — Caribbean Spatial Intelligence',
+  title: 'ISLE GRID — Jamaica Party Map',
   description:
-    'The Caribbean, quantified. Explore the region through maps, data and spatial intelligence.',
+    '3D maps of Jamaica parties: find your way around the venue and find your friends.',
 };
 
 export const viewport: Viewport = {

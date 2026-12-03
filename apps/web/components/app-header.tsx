@@ -155,7 +155,7 @@ export function AppHeader({ activeRoute, badge }: AppHeaderProps) {
               })}
             </ul>
             <p className="eyebrow pt-8 text-neutral-600">
-              ISLE GRID · Caribbean spatial intelligence
+              ISLE GRID · Jamaica party map
             </p>
           </nav>
         </div>

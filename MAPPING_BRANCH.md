@@ -11,13 +11,13 @@ This branch contains **only the party and venue mapping product**. The full ISLE
 
 ## What is here
 
-| Path | Contents |
-| --- | --- |
-| `apps/web/app/page.tsx` | Mapping home page |
+| Path                     | Contents                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `apps/web/app/page.tsx`  | Mapping home page                                                                    |
 | `apps/web/app/venues/3d` | 3D party / venue map: real OpenStreetMap footprints, with estimated heights labelled |
-| `packages/maps` | Reusable MapLibre / 3D map component that JamaicaHub can embed |
-| `packages/sdk` | Typed API client |
-| `apps/api` | FastAPI backend: venues, exterior and layout endpoints |
+| `packages/maps`          | Reusable MapLibre / 3D map component that JamaicaHub can embed                       |
+| `packages/sdk`           | Typed API client                                                                     |
+| `apps/api`               | FastAPI backend: venues, exterior and layout endpoints                               |
 
 The backend data pipelines are still in the repo, but the website on this branch no longer exposes them.
 

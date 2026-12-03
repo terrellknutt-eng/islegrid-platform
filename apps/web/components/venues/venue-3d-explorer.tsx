@@ -35,15 +35,14 @@ export function Venue3DExplorer() {
   const [selectedVenueId, setSelectedVenueId] = useState<string>('');
   const [layoutLoading, setLayoutLoading] = useState(false);
   const [layout, setLayout] = useState<VenueLayoutV1Payload | null>(null);
-  const [heatmapData, setHeatmapData] =
-    useState<HeatmapFeatureCollection | null>(null);
+  const heatmapData: HeatmapFeatureCollection | null = null;
 
   const [brandPreset, setBrandPreset] =
     useState<IsometricBrandPreset>('islegrid-light');
   const [customBrandName, setCustomBrandName] = useState('CaribbeanHub');
   const [customAccent, setCustomAccent] = useState('#2563eb');
 
-  // Load approved/source-backed venues and optional heatmap layer from /v1 API.
+  // Load approved/source-backed venues from /v1 API.
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
@@ -74,28 +73,6 @@ export function Venue3DExplorer() {
               ? match.venue_id
               : (first3d?.venue_id ?? rows[0]?.venue_id ?? ''),
           );
-        }
-
-        // Opportunistically fetch hotspot heatmap layer; gracefully omit if unavailable.
-        try {
-          const hs = await fetch(
-            `${API_BASE_URL.replace(/\/+$/, '')}/v1/analytics/hotspots?format=geojson&limit=200`,
-            { signal: controller.signal },
-          );
-          if (hs.ok && active) {
-            const fc = (await hs.json()) as HeatmapFeatureCollection & {
-              status?: string;
-            };
-            if (
-              fc.status !== 'unavailable' &&
-              Array.isArray(fc.features) &&
-              fc.features.length > 0
-            ) {
-              setHeatmapData(fc);
-            }
-          }
-        } catch {
-          // Heatmap is optional; hide gracefully when unavailable.
         }
       } catch (err) {
         if (!active || controller.signal.aborted) return;
