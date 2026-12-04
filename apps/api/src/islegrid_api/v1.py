@@ -7,6 +7,7 @@ Enforces the shared real-data publication eligibility policy (`islegrid_api.elig
 - Never returns raw personal location history, ticket identities, or private customer data.
 """
 
+import csv
 import hashlib
 import json
 from datetime import UTC, datetime
@@ -483,6 +484,25 @@ def _safe_load_festival_payload() -> Any | None:
     return payload
 
 
+def _load_venue_parishes() -> dict[str, str]:
+    """Map venue_id -> parish name from venue-parishes/LATEST (geoBoundaries ADM1)."""
+    resolved = resolve_latest_dir(
+        resolve_data_root() / "processed" / "observed" / "jm" / "venue-parishes"
+    )
+    if resolved is None:
+        return {}
+    path = resolved[0] / "venue_parishes.csv"
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            return {
+                row["venue_id"]: row["parish"]
+                for row in csv.DictReader(handle)
+                if row.get("venue_id") and row.get("parish")
+            }
+    except OSError:
+        return {}
+
+
 def _load_verified_venues() -> tuple[list[dict[str, Any]], str, str] | None:
     """Load latest human-approved + auto_verified venues from venue-review/LATEST."""
     data_root = resolve_data_root()
@@ -664,6 +684,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
         parsed_bbox = _parse_bbox(bbox, req_id)
 
         verified = _load_verified_venues()
+        parishes = _load_venue_parishes()
         intel = _safe_load_intelligence_payload()
         exteriors = _load_venue_exteriors_3d()
         exterior_ids = (
@@ -730,7 +751,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
                     "venue_id": vid,
                     "name": props.get("name", ""),
                     "country_iso": "JM",
-                    "parish": intel_props.get("parish") or props.get("parish") or "Jamaica",
+                    "parish": intel_props.get("parish") or props.get("parish") or parishes.get(vid),
                     "community": intel_props.get("community") or props.get("community"),
                     "category": props.get("category", ""),
                     "longitude": lon,
@@ -758,7 +779,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
                     continue
                 if category and str(candidate["category"]).lower() != category.lower():
                     continue
-                if parish and str(candidate["parish"]).lower() != parish.lower():
+                if parish and str(candidate["parish"] or "").lower() != parish.lower():
                     continue
                 rows.append(candidate)
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadMapModules } from '@islegrid/maps';
 import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 import { buildCaribbeanBoundariesGeoJson } from '@/lib/workbench/datasets';
+import { groupVenues, venueOptionLabel } from '@/lib/venue-groups';
 
 export type IsometricBrandPreset =
   'islegrid-light' | 'islegrid-dark' | 'jamaicahub' | 'custom';
@@ -71,8 +72,10 @@ export interface VenueLayoutV1Payload {
 export interface VenueSummaryOption {
   venue_id: string;
   name: string;
-  parish: string;
+  parish: string | null;
+  community?: string | null;
   category: string;
+  has_3d_exterior?: boolean;
   longitude: number | null;
   latitude: number | null;
 }
@@ -944,14 +947,22 @@ export function IsometricVenueMap({
             }}
             className="max-w-[220px] bg-transparent pr-2 text-xs font-medium tracking-[-0.01em] focus:outline-none sm:max-w-[280px] sm:text-[13px]"
           >
-            {venues.map((v) => (
-              <option
-                key={v.venue_id}
-                value={v.venue_id}
+            {groupVenues(venues).map((group) => (
+              <optgroup
+                key={group.label}
+                label={group.label}
                 className="bg-black text-white"
               >
-                {v.name}
-              </option>
+                {group.venues.map((v) => (
+                  <option
+                    key={v.venue_id}
+                    value={v.venue_id}
+                    className="bg-black text-white"
+                  >
+                    {venueOptionLabel(v)}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
           {layoutLoading && (

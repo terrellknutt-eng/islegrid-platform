@@ -95,7 +95,7 @@ export interface V1VenueRecord {
   venue_id: string;
   name: string;
   country_iso: string;
-  parish: string;
+  parish: string | null;
   community: string | null;
   category: string;
   longitude: number | null;

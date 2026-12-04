@@ -52,7 +52,9 @@ class EligibilityDecision(BaseModel):
     reasons: list[str]
 
 
-def resolve_data_root(repo_root: Path | None = None, configured_data_dir: Path | None = None) -> Path:
+def resolve_data_root(
+    repo_root: Path | None = None, configured_data_dir: Path | None = None
+) -> Path:
     """Resolve the single authoritative data directory.
 
     Priority: explicit `configured_data_dir` > `ISLEGRID_DATA_DIR` env var > `<repo>/data`.
@@ -110,12 +112,16 @@ def evaluate_record_eligibility(
     if raw_kind not in ALLOWED_PUBLIC_DATA_KINDS:
         reasons.append(f"disallowed_data_kind:{raw_kind or 'missing'}")
 
-    raw_status = str(
-        record.get("verification_status")
-        or record.get("review_status")
-        or record.get("approval_status")
-        or ""
-    ).strip().lower()
+    raw_status = (
+        str(
+            record.get("verification_status")
+            or record.get("review_status")
+            or record.get("approval_status")
+            or ""
+        )
+        .strip()
+        .lower()
+    )
     if raw_status and raw_status in BLOCKED_VERIFICATION_STATUSES:
         reasons.append(f"unapproved_status:{raw_status}")
 

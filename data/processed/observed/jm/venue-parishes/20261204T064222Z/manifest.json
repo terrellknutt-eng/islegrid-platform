@@ -1,0 +1,13 @@
+{
+  "data_kind": "observed",
+  "generated_at": "20261204T064222Z",
+  "venue_review_run": "20261203T001358Z",
+  "parish_source": "geoBoundaries gbOpen JAM ADM1 (2011), from OpenStreetMap contributors",
+  "parish_license": "CC BY-SA 2.0 / ODbL 1.0 (see geoBoundaries lineage)",
+  "method": "Point-in-polygon in EPSG:3448; venues outside every polygon get the nearest parish only within 2000 m, otherwise null.",
+  "counts": {
+    "within": 337,
+    "nearest": 3
+  },
+  "venues": 340
+}

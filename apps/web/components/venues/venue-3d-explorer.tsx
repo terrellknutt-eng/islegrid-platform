@@ -49,14 +49,20 @@ export function Venue3DExplorer() {
 
     async function loadInitial() {
       try {
-        const res = (await client.listVenues({
-          format: 'json',
-          limit: 100,
-          signal: controller.signal,
-        })) as V1CollectionResponse<V1VenueRecord>;
+        // Page through every published venue (the API caps a page at 200).
+        const rows: V1VenueRecord[] = [];
+        for (let offset = 0; offset < 2000; offset += 200) {
+          const res = (await client.listVenues({
+            format: 'json',
+            limit: 200,
+            offset,
+            signal: controller.signal,
+          })) as V1CollectionResponse<V1VenueRecord>;
+          const page = Array.isArray(res.items) ? res.items : [];
+          rows.push(...page);
+          if (page.length < 200) break;
+        }
         if (!active || controller.signal.aborted) return;
-
-        const rows = Array.isArray(res.items) ? res.items : [];
         setVenues(rows);
         setListError(null);
 
