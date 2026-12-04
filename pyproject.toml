@@ -26,6 +26,7 @@ islegrid-api = { workspace = true }
 islegrid-pipelines = { workspace = true }
 
 [tool.pytest.ini_options]
+pythonpath = ["apps/api/src", "pipelines/src", "tests/python"]
 testpaths = ["tests/python"]
 addopts = "-q"
 

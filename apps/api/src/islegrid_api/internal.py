@@ -462,7 +462,9 @@ class InternalStore:
                     published_by="admin@islegrid.internal",
                     approved_record_count=2,
                     data_kind="synthetic",
-                    notes="Initial synthetic fixture snapshot for internal review workflow testing.",
+                    notes=(
+                        "Initial synthetic fixture snapshot for internal review workflow testing."
+                    ),
                 )
             )
 

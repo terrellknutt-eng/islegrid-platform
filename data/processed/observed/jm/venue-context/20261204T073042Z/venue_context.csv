@@ -1,0 +1,341 @@
+venue_id,noise_flag,noise_label,noise_within_100m,noise_within_250m,noise_within_500m,nearest_sensitive_name,nearest_sensitive_kind,nearest_sensitive_distance_m,parking_status,parking_count_500m,parking_total_area_m2,parking_nearest_distance_m,parking_osm_capacity,parking_estimated_spaces,parking_data_kind,parking_method,transit_status,transit_count_500m,transit_nearest_distance_m,foot_traffic_status
+d573fa66-6c93-5a96-a514-673eae80a522,review,"screening, not measured sound",4,6,11,Independence City,residential,0.0,unavailable,,,,,,,,available,1,489.8,unavailable
+7de10464-1fb4-5cb9-bfaf-e0d2bdadf8f2,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,available,1,121.9,unavailable
+3099cbdc-824d-5c3f-ac5e-f4795db832ee,review,"screening, not measured sound",2,2,9,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+a722c3a2-a970-52d6-b182-559bb1379ba4,review,"screening, not measured sound",0,2,9,Residential area,residential,109.3,available,7,3084.9,97.8,,123,estimated,floor(area_m2 / 25),available,1,155.8,unavailable
+1dab9d9b-7887-5f18-b8c7-8c2b70ea6401,review,"screening, not measured sound",1,4,11,Montego Bay,residential,0.0,available,11,18395.3,17.6,,735,estimated,floor(area_m2 / 25),available,1,246.5,unavailable
+7d3e336e-27ae-5aac-b6c2-5dcb2f8e86c1,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+02fec1ae-7c15-5586-b3b8-5eeccedfb5bf,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+8b0ad5ad-65c2-5a38-85af-4a766a9e197f,review,"screening, not measured sound",2,5,9,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+9e92fdc9-0d66-59f8-a496-b0f3666f2dac,review,"screening, not measured sound",1,2,2,Residential area,residential,0.0,unavailable,,,,,,,,available,1,198.0,unavailable
+35ef32fc-19f6-5e3c-af22-bd4478c247df,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,available,2,107.6,unavailable
+d3758708-518a-571c-bc45-f43dfa72e686,review,"screening, not measured sound",0,2,5,Residential area,residential,166.2,available,1,1344.1,199.0,,53,estimated,floor(area_m2 / 25),available,4,120.5,unavailable
+1fb16055-c009-5374-89f3-884584fbc158,review,"screening, not measured sound",1,3,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+e2063c21-b113-5bf9-9953-418d7a9436da,review,"screening, not measured sound",1,3,8,University of the West Indies (Mona),university,0.0,available,2,503.8,100.1,,20,estimated,floor(area_m2 / 25),available,4,430.6,unavailable
+33350132-f291-593b-98c5-cd604462c66c,review,"screening, not measured sound",1,3,3,Residential area,residential,5.1,unavailable,,,,,,,,available,1,69.8,unavailable
+8368f784-aa31-5b4c-8ea6-553d6bd191c1,review,"screening, not measured sound",2,3,3,Scott's Pass,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+4e58bf0b-1489-542c-a3c2-1e132d8d6194,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+3f68c761-111d-5b6e-8f2d-4d3e3198189f,review,"screening, not measured sound",0,1,2,Lilliput,residential,123.4,available,1,2656.4,239.0,,106,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+cf55047e-0167-52f8-803c-1c5836ff4270,review,"screening, not measured sound",0,1,1,Acqua (private residence),residential,247.7,unavailable,,,,,,,,unavailable,,,unavailable
+2cbd2271-997d-51f7-8605-76ceb5fbfdb1,clear,"screening, not measured sound",0,0,6,Place Of Worship,place_of_worship,280.4,unavailable,,,,,,,,available,1,422.5,unavailable
+d9a7c310-1544-5a04-b636-3b1ee23fa66c,review,"screening, not measured sound",2,6,12,Residential area,residential,0.0,available,1,630.4,362.0,,25,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+bd6da15a-6102-55b5-b056-f70ebe8693c4,review,"screening, not measured sound",0,1,4,First Baptist Church,place_of_worship,188.7,available,2,4744.5,371.5,,189,estimated,floor(area_m2 / 25),available,4,315.0,unavailable
+558ef86b-f44d-5d51-9aee-2b493a11e849,review,"screening, not measured sound",2,4,12,Residential area,residential,0.0,available,3,1741.8,48.9,,69,estimated,floor(area_m2 / 25),available,1,183.6,unavailable
+8f7b949a-933c-576d-912f-267b78914bfb,review,"screening, not measured sound",1,5,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+df8eb7e9-69ce-5019-a06d-bf53a5fc4bff,review,"screening, not measured sound",1,2,2,Residential area,residential,97.1,unavailable,,,,,,,,unavailable,,,unavailable
+65f91fc7-bac6-557f-834f-0b1c35b05014,review,"screening, not measured sound",3,5,8,Annotto Bay,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+1fef9df3-e34f-5d20-83a9-bd62589cc8b3,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+52a3173a-4920-5d4a-a33d-9b363fb6d522,review,"screening, not measured sound",1,3,6,Residential area,residential,0.0,available,2,753.6,201.2,,30,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+50f7a423-f6e5-53ce-aac0-d3e8f0bb2ce5,review,"screening, not measured sound",2,5,6,Whitfield Town,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+70f29d83-5da6-5c7c-854d-6355659a1780,review,"screening, not measured sound",1,3,8,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+54666a89-c659-520c-9ad1-835b0c2964a4,review,"screening, not measured sound",1,2,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+a25cc2b3-c255-5b4f-b9c7-aff5f5ccaa01,review,"screening, not measured sound",2,3,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+32bde5e4-25d1-56a5-a9ec-9d586b2acffe,review,"screening, not measured sound",2,2,11,Calabar All Age,school,25.1,available,3,7947.7,439.5,,317,estimated,floor(area_m2 / 25),available,6,57.5,unavailable
+b0616459-371f-5afe-bcd0-5ffc80fadffa,review,"screening, not measured sound",3,7,14,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+02b09b29-affa-5c10-bc8a-c57c34f51cd3,review,"screening, not measured sound",0,1,2,Acqua (private residence),residential,228.4,unavailable,,,,,,,,unavailable,,,unavailable
+1a50c72c-fa73-5054-a572-a0a72a273182,review,"screening, not measured sound",2,3,6,Cumberland Meadows,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+717a80c5-c866-5da9-b410-e9c7ada7c6ca,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+2aa96932-9367-50a5-8ed4-289c0a1fd2a7,review,"screening, not measured sound",0,4,4,Residential area,residential,141.8,unavailable,,,,,,,,unavailable,,,unavailable
+3689327c-9221-52ef-9a2a-2e0942a27de3,review,"screening, not measured sound",1,1,4,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+a22ccc28-0f6e-5ae0-92a3-43a899314004,review,"screening, not measured sound",2,8,17,Fletchers Land,residential,0.0,available,4,9135.3,82.7,,365,estimated,floor(area_m2 / 25),available,2,390.0,unavailable
+83a61d3b-149b-5b1d-9cb5-8f231d1a684d,review,"screening, not measured sound",3,3,7,Molyne's Medical Complex,clinic,3.7,unavailable,,,,,,,,available,4,98.6,unavailable
+60eede2a-4bc3-5243-9478-7c3c88a56035,review,"screening, not measured sound",2,2,4,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+05927806-2f8c-5b62-a5d3-af4fcb76c241,review,"screening, not measured sound",1,3,3,Residential area,residential,0.0,unavailable,,,,,,,,available,1,35.3,unavailable
+fa93905b-b02a-567c-be95-d28b97c9c1b1,review,"screening, not measured sound",2,4,12,Collins Green,residential,0.0,available,4,2187.0,450.8,,87,estimated,floor(area_m2 / 25),available,1,476.6,unavailable
+7d5a19f2-a628-561c-9b78-cead166f5477,review,"screening, not measured sound",0,9,20,Place Of Worship,place_of_worship,142.2,available,2,6434.8,376.0,,257,estimated,floor(area_m2 / 25),available,7,167.0,unavailable
+9a6205a0-df1f-5d6d-9d40-9d5f19b8218e,review,"screening, not measured sound",2,4,8,Denham Town High School,school,34.4,unavailable,,,,,,,,available,1,263.1,unavailable
+8c5cc03f-7181-5169-8c72-1da93b656960,review,"screening, not measured sound",2,6,11,Goodness Outreach Ministry,place_of_worship,9.5,unavailable,,,,,,,,available,6,158.1,unavailable
+5076961c-3b6b-5122-ba36-4a93b803657f,clear,"screening, not measured sound",0,0,1,Universal Church of God,place_of_worship,442.9,unavailable,,,,,,,,unavailable,,,unavailable
+9ab62b4b-ddfd-587a-8a24-dca3cca0d7cb,review,"screening, not measured sound",1,1,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+5844a27e-fa36-5961-8a4d-aee72c164301,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+929763c4-cd3b-56e8-a978-b256028c9b0b,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+a93150b9-5d1a-5df4-bad5-469a4fa19816,review,"screening, not measured sound",1,1,1,Residential area,residential,78.7,unavailable,,,,,,,,available,1,84.4,unavailable
+33eea571-0636-59bf-85fa-986ad4a80177,review,"screening, not measured sound",1,2,9,Montego Bay,residential,0.0,available,1,839.6,415.6,,33,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+8dd3ab39-46dc-5435-9786-dc9e206275b9,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+935710c5-f8f4-5505-ada6-695ec7e1fd60,review,"screening, not measured sound",3,9,12,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+4e2f6311-0390-50b4-8437-29509498887c,review,"screening, not measured sound",1,2,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+15e240b9-4b7d-58c7-978e-e7bf91b0d211,review,"screening, not measured sound",1,1,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+bbfdb08d-0630-5fac-b5a5-a8b9ff7d70cb,clear,"screening, not measured sound",0,0,1,Worthington Friends Meeting,place_of_worship,336.9,available,33,98437.1,22.6,170,3937,observed,osm_capacity_tag,available,6,240.2,unavailable
+b31d7855-21fb-541f-b3af-2a847266c495,review,"screening, not measured sound",2,3,4,Hampstead Park,residential,0.0,unavailable,,,,,,,,available,6,37.2,unavailable
+b5589148-2746-5c20-bc47-bcbd43800c99,review,"screening, not measured sound",0,1,3,Place Of Worship,place_of_worship,175.6,unavailable,,,,,,,,unavailable,,,unavailable
+46d8a04a-018b-5808-b18f-7b413b2bcb55,clear,"screening, not measured sound",0,0,0,,,,available,3,3186.8,208.0,,127,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+3529f1af-7a91-5824-a2d4-a03f096b4864,review,"screening, not measured sound",1,2,7,May Pen Medical Centre,clinic,32.9,unavailable,,,,,,,,available,1,167.7,unavailable
+50e6239c-7e21-5c1c-9633-5143810baf3f,clear,"screening, not measured sound",0,0,5,Residential area,residential,252.3,available,5,5878.3,39.3,,235,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+3bca926d-da47-5251-b619-221b4ab0adbb,clear,"screening, not measured sound",0,0,0,,,,available,1,936.5,492.3,,37,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+8b6dcbbe-f962-5ef6-bb95-cb279857b954,review,"screening, not measured sound",0,1,4,Residential area,residential,176.0,available,5,5878.3,153.6,,235,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+3ecbdc68-7492-58f7-abb8-d42f1057988b,review,"screening, not measured sound",1,3,7,Residential area,residential,0.0,unavailable,,,,,,,,available,4,118.3,unavailable
+70b15884-9796-5af8-85d6-94e794efd52b,review,"screening, not measured sound",1,6,25,Allman Town,residential,0.0,available,2,6804.0,428.0,,272,estimated,floor(area_m2 / 25),available,8,307.2,unavailable
+d9417fef-c8f0-5d6b-84d8-321ddfba58bf,review,"screening, not measured sound",0,1,1,Red Hills,residential,235.2,available,1,1498.0,438.3,,59,estimated,floor(area_m2 / 25),available,1,498.3,unavailable
+4e50e4e5-cfdd-59b6-9ebf-df4e4543fd87,review,"screening, not measured sound",1,1,5,Residential area,residential,0.0,unavailable,,,,,,,,available,2,343.8,unavailable
+4c83c424-66ad-5be7-b540-a700a1a9e43d,review,"screening, not measured sound",2,4,5,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+19db1037-2fc7-5c5c-8072-8abb8bf1cf5c,clear,"screening, not measured sound",0,0,1,Anglican Church,place_of_worship,298.0,unavailable,,,,,,,,available,1,339.9,unavailable
+573a2874-b749-5dd9-a840-3dc1d79473de,review,"screening, not measured sound",2,2,4,Residential area,residential,0.0,unavailable,,,,,,,,available,1,146.8,unavailable
+60dcae75-8fa4-5e67-a4f8-36fb5587f09b,review,"screening, not measured sound",1,3,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+f8c57d3f-a1fa-56e1-9dde-f4e15e0a559d,clear,"screening, not measured sound",0,0,1,Jubilee Baptist,place_of_worship,432.3,unavailable,,,,,,,,unavailable,,,unavailable
+dc29942d-cb18-5b53-a43c-59651f262986,review,"screening, not measured sound",2,2,6,Residential area,residential,0.0,available,1,1711.4,238.7,,68,estimated,floor(area_m2 / 25),available,2,375.6,unavailable
+8818146d-b0f9-5a50-9c62-95aee4fe438e,review,"screening, not measured sound",3,4,11,South Boro,residential,40.3,unavailable,,,,,,,,available,1,283.1,unavailable
+b5719b7b-6d4a-52bf-a1e3-7ddd75c2bf6c,review,"screening, not measured sound",1,4,11,Residential area,residential,0.0,available,2,1414.4,155.1,,56,estimated,floor(area_m2 / 25),available,2,182.8,unavailable
+fa191c24-6842-5979-86e7-94f166199849,review,"screening, not measured sound",1,4,15,Residential area,residential,0.0,available,3,2559.4,247.4,,102,estimated,floor(area_m2 / 25),available,1,199.6,unavailable
+1dc8d5c6-57c3-5fd0-9efa-80782a44d0f7,review,"screening, not measured sound",3,6,15,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+c4e48cb8-fa1c-5a24-938a-d142cded0f93,review,"screening, not measured sound",3,3,4,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+9e6ef581-b389-5fd3-b86c-a54cd61e84bb,review,"screening, not measured sound",3,6,11,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+c41ff36f-e784-5d41-b081-f1a33f5091a5,review,"screening, not measured sound",1,2,4,Place Of Worship,place_of_worship,46.5,unavailable,,,,,,,,unavailable,,,unavailable
+dedf8b88-e11d-5e8b-a61c-7664d946a437,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+6df93db9-c490-56f3-8a76-3a53528a3e68,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+904bd115-f205-5792-82b1-9eb58ec2ed4e,review,"screening, not measured sound",1,1,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+c4b83b14-8006-5844-b916-fe4ddb67c585,review,"screening, not measured sound",2,2,23,Allman Town,residential,0.0,available,3,7379.0,413.6,,295,estimated,floor(area_m2 / 25),available,3,336.1,unavailable
+125b7b5d-2e5f-5510-8f1d-f442993080f4,review,"screening, not measured sound",0,3,9,Port Henderson Primary School,school,193.6,unavailable,,,,,,,,available,1,150.8,unavailable
+cd1e58e6-fceb-509d-b00f-164c0ae2cb1f,review,"screening, not measured sound",3,8,12,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+7e21c4d8-ddda-56d6-87fb-79706f557d6d,review,"screening, not measured sound",3,4,16,Residential area,residential,0.0,available,5,13845.3,230.7,,553,estimated,floor(area_m2 / 25),available,2,128.6,unavailable
+1f433b12-64b4-5cc0-9e8c-b074ef0f3dd4,review,"screening, not measured sound",1,2,6,Jacaranda,residential,40.1,unavailable,,,,,,,,unavailable,,,unavailable
+77864ee3-4b27-5fe1-8777-4181447c0d8f,review,"screening, not measured sound",3,5,11,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+9e6dd54b-20a5-5137-88fb-e92875c19404,review,"screening, not measured sound",1,4,4,Residential area,residential,18.5,unavailable,,,,,,,,available,2,60.8,unavailable
+bcc0533b-0944-52e9-b641-994a7673d276,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+1b4c1775-d983-57e7-bed7-3099573bb917,review,"screening, not measured sound",2,2,2,Residential area,residential,0.0,unavailable,,,,,,,,available,1,262.9,unavailable
+5e154d8d-390a-5d9e-affc-c7fe05faf3d8,review,"screening, not measured sound",1,1,3,Residential area,residential,0.0,unavailable,,,,,,,,available,1,496.4,unavailable
+7f2bb2a6-e4ac-512e-bf24-cf8be8d9eda7,review,"screening, not measured sound",2,2,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+74fd188c-f807-5f6f-aa9e-ee8d58b206be,review,"screening, not measured sound",1,1,2,Kingsland Meadows,residential,25.1,unavailable,,,,,,,,unavailable,,,unavailable
+95d81326-90ad-507f-8b27-73560e8401d6,review,"screening, not measured sound",4,5,8,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+5f8de718-1dc7-5d2a-bdf5-2aed4fe9f908,review,"screening, not measured sound",1,1,2,New Testament Church of God,place_of_worship,78.6,unavailable,,,,,,,,available,3,49.5,unavailable
+3f7293e2-bf87-547b-ad92-3d95e05d7efc,review,"screening, not measured sound",1,1,3,Residential area,residential,60.9,unavailable,,,,,,,,unavailable,,,unavailable
+4ab1c360-83ab-52f9-99f9-bf33d2f323be,review,"screening, not measured sound",1,2,22,Allman Town,residential,0.0,unavailable,,,,,,,,available,6,248.6,unavailable
+d3568fde-21fb-5834-84a3-9f3e48e325dc,clear,"screening, not measured sound",0,0,1,Negril All Age School,school,437.5,unavailable,,,,,,,,unavailable,,,unavailable
+f05f5ada-9a2e-5e8b-91c4-9ec05b58d5d2,review,"screening, not measured sound",0,2,2,Great bay grace and truth assembly hall,place_of_worship,110.3,unavailable,,,,,,,,unavailable,,,unavailable
+29f4d21b-98c0-53fa-bec7-552f53e04813,review,"screening, not measured sound",1,2,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+9e677fed-1c1b-510e-9846-823ede54195c,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+3d45b536-cfd5-5dc1-b1b3-ad0e743939ab,review,"screening, not measured sound",1,2,5,Residential area,residential,37.9,unavailable,,,,,,,,unavailable,,,unavailable
+ad753cf2-dc6f-5ebf-8588-7690cb55ee44,review,"screening, not measured sound",1,8,22,Holy Childhood Catholic High School,school,95.7,available,9,4082.7,90.7,,163,estimated,floor(area_m2 / 25),available,2,153.0,unavailable
+1cbc491a-b1bf-58f8-9ffd-e8805c17cade,review,"screening, not measured sound",5,9,18,Fletchers Land,residential,0.0,available,3,3404.0,128.6,,136,estimated,floor(area_m2 / 25),available,2,363.6,unavailable
+8f18352a-519e-53f6-a40c-cbba5d09d1d1,review,"screening, not measured sound",1,2,7,May Pen Medical Centre,clinic,63.7,unavailable,,,,,,,,available,1,116.4,unavailable
+8a6c8340-18ba-5a70-9ef4-856c27fd930c,review,"screening, not measured sound",2,2,3,Trench Town,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+a1edac0a-1e09-59fa-970a-85261c8b1cdc,clear,"screening, not measured sound",0,0,1,Four Paths,residential,474.9,unavailable,,,,,,,,unavailable,,,unavailable
+c955a529-4b44-5d96-919a-a3aa3bcc9345,review,"screening, not measured sound",1,1,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+d759de1c-9418-5659-a1b9-3a9f2c18278f,review,"screening, not measured sound",0,3,12,The Diabetes Centre,clinic,142.1,available,4,23776.4,460.5,120,951,observed,osm_capacity_tag,available,9,53.7,unavailable
+03dc5d90-4da7-5f51-aed6-498e2efcea15,review,"screening, not measured sound",1,6,14,Papine High School,school,60.2,available,4,,335.1,,,observed,osm_point_only_no_area,available,1,318.7,unavailable
+5c1f2d1f-1634-5363-970b-8af02233f2a1,review,"screening, not measured sound",0,3,9,Port Henderson Primary School,school,203.5,unavailable,,,,,,,,available,2,162.2,unavailable
+44734318-c64e-5321-a7ce-26aa7d6181d1,review,"screening, not measured sound",3,9,12,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+c22f16e2-ae24-52d5-b7e6-41beb7c7941d,clear,"screening, not measured sound",0,0,3,Avondale Heights,residential,333.7,unavailable,,,,,,,,unavailable,,,unavailable
+0f7a2537-e7b4-574e-a74f-ce7fc9848eb0,review,"screening, not measured sound",2,2,4,St Ann's Bay,residential,0.0,unavailable,,,,,,,,available,1,357.1,unavailable
+f86b00f0-f1aa-5672-99f3-822fea8573c9,review,"screening, not measured sound",1,4,11,Residential area,residential,0.0,available,2,1414.4,187.6,,56,estimated,floor(area_m2 / 25),available,3,303.7,unavailable
+908d4cc4-2475-5e31-8fd3-44fb7b927c8c,review,"screening, not measured sound",0,1,1,Jehovah's Witnesses,place_of_worship,156.9,unavailable,,,,,,,,unavailable,,,unavailable
+01969d94-fa16-503a-84e7-552549031598,review,"screening, not measured sound",1,5,13,Residential area,residential,0.0,unavailable,,,,,,,,available,2,433.0,unavailable
+871c0441-1a8e-54e7-b889-b208e4bfbfdb,review,"screening, not measured sound",1,2,3,Residential area,residential,0.0,unavailable,,,,,,,,available,1,416.2,unavailable
+57479f73-7023-5372-b45f-a6eba57d4bfa,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,available,1,50.4,unavailable
+ffc30074-7712-51d2-b1d9-1df6e4bd5401,review,"screening, not measured sound",0,2,6,Worthington Friends Meeting,place_of_worship,139.1,available,16,45802.6,218.8,170,1832,observed,osm_capacity_tag,available,9,268.4,unavailable
+d8aea02a-867d-59fa-8ba1-2383d2e16f44,review,"screening, not measured sound",2,4,8,Residential area,residential,0.0,unavailable,,,,,,,,available,3,271.3,unavailable
+54825bba-d59a-5b38-be82-19ca6f8e7aec,review,"screening, not measured sound",2,4,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+6c187f83-c75b-507a-becc-6b9641436d4c,clear,"screening, not measured sound",0,0,3,Clinic,clinic,329.5,available,3,5090.5,249.8,,203,estimated,floor(area_m2 / 25),available,2,295.4,unavailable
+b7a3d6c8-a2ad-5473-9efb-892a8a802523,review,"screening, not measured sound",3,8,11,Residential area,residential,0.0,available,1,630.4,466.3,,25,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+fa08d7c2-5f46-5e8e-8153-b754ec08ce97,review,"screening, not measured sound",1,1,3,Residential area,residential,0.0,available,1,4374.4,406.3,,174,estimated,floor(area_m2 / 25),available,1,159.8,unavailable
+a9be7644-92b2-501d-afc2-d361552cc2e3,review,"screening, not measured sound",1,1,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+a6dfba2b-7d0d-5979-8ee8-b684e53e5b43,review,"screening, not measured sound",0,2,4,Jeffrey Town New Apostolic Church,place_of_worship,124.8,unavailable,,,,,,,,unavailable,,,unavailable
+fed92a2d-02dc-5b35-8305-4ebee677b36f,review,"screening, not measured sound",1,7,13,Residential area,residential,0.0,unavailable,,,,,,,,available,2,395.4,unavailable
+b86b916c-2496-5ffd-875c-78a434660946,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+d763dceb-8f3a-5215-b720-13b92416c5f9,review,"screening, not measured sound",1,2,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+6d57cd48-0e30-5f5d-8daf-5b5bc1233f4a,review,"screening, not measured sound",1,5,18,Residential area,residential,0.0,available,6,14126.8,252.0,,565,estimated,floor(area_m2 / 25),available,2,158.4,unavailable
+33d29e1d-a25a-52eb-a7d2-ee88fe7f69be,clear,"screening, not measured sound",0,0,0,,,,available,1,936.5,69.8,,37,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+efe92ffa-556c-5e5c-ac5d-8d850b2f80b0,review,"screening, not measured sound",2,4,12,Jacisera Park,residential,0.0,available,2,368.0,373.8,,14,estimated,floor(area_m2 / 25),available,4,53.3,unavailable
+7bda459f-d67a-5945-9e15-92f1b10f1a99,review,"screening, not measured sound",1,1,1,Residential area,residential,44.3,available,1,2852.4,479.5,,114,estimated,floor(area_m2 / 25),available,2,131.3,unavailable
+7c84a051-834f-5982-926d-7b206f380cca,review,"screening, not measured sound",2,3,6,Residential area,residential,0.0,unavailable,,,,,,,,available,3,214.1,unavailable
+c66982a5-28bb-5234-a102-d8a3a06c20d3,review,"screening, not measured sound",1,3,25,Allman Town,residential,0.0,available,2,5975.6,231.6,,239,estimated,floor(area_m2 / 25),available,3,131.5,unavailable
+5ef7acb5-993f-5184-896c-2b88ec690741,review,"screening, not measured sound",0,1,4,King's Gate Preparatory,school,246.0,available,1,528.2,444.2,,21,estimated,floor(area_m2 / 25),available,1,495.9,unavailable
+b80e2a44-5759-5cca-8bbc-a1cb6168428c,review,"screening, not measured sound",2,2,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+e56f4caf-c888-5d2e-be7a-a60366059f37,review,"screening, not measured sound",2,3,4,Residential area,residential,0.0,available,1,2500.0,55.8,,99,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+dc74e5f4-08d3-5f6e-b059-f8f3c41126a7,review,"screening, not measured sound",1,2,10,The Diabetes Centre,clinic,88.2,available,2,17635.7,361.3,,705,estimated,floor(area_m2 / 25),available,11,51.8,unavailable
+9a9b2f76-be38-5998-9c27-728b0a39749c,review,"screening, not measured sound",1,3,6,St. Joseph's Teachers' College,school,69.2,available,5,12371.7,310.0,120,494,observed,osm_capacity_tag,available,6,153.1,unavailable
+4a8f1003-b155-5615-8dd3-27ee2779ee31,review,"screening, not measured sound",1,3,4,Residential area,residential,0.0,unavailable,,,,,,,,available,1,50.4,unavailable
+ffce1cfe-1fde-5fc8-9a2b-4ce5dcf871dd,review,"screening, not measured sound",1,1,3,Pitfour,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+f9f5ee71-a01e-5127-aeb8-d3d7de0a6000,review,"screening, not measured sound",2,4,5,Majestic Gardens,residential,21.3,available,3,6402.9,3.3,,256,estimated,floor(area_m2 / 25),available,2,228.9,unavailable
+d1363152-ac1b-5fec-b36d-61b647d03df5,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+751f6f88-b6c6-5a28-a4a1-448cf230cb8b,review,"screening, not measured sound",0,2,8,Dunrobin Primary School,school,196.8,available,13,21279.3,15.4,,851,estimated,floor(area_m2 / 25),available,8,142.7,unavailable
+7f45fbc2-7981-56fe-a2f7-ac0e80f0d2ae,review,"screening, not measured sound",5,10,18,Rockfort,residential,0.0,unavailable,,,,,,,,available,11,34.4,unavailable
+6cb5ebd4-f3c9-5769-a553-dcc7dc2c1708,review,"screening, not measured sound",1,2,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+20577100-cddc-5765-b6a2-340ebf00f0d2,clear,"screening, not measured sound",0,0,1,Acqua (private residence),residential,438.1,unavailable,,,,,,,,unavailable,,,unavailable
+6436d58a-1aba-598e-8ca2-8d40301294a1,review,"screening, not measured sound",0,2,6,Embassy Apartments,residential,141.5,available,2,4317.6,7.1,,172,estimated,floor(area_m2 / 25),available,5,392.3,unavailable
+43d1b3da-a658-5ab7-aa7f-66ec71487ebc,review,"screening, not measured sound",0,1,1,Mary Gate of Heaven,place_of_worship,152.7,unavailable,,,,,,,,unavailable,,,unavailable
+f135f7d0-60ac-55fd-8777-e0334bf3e489,review,"screening, not measured sound",0,1,2,Jubilee Baptist,place_of_worship,109.1,unavailable,,,,,,,,unavailable,,,unavailable
+c1609148-0034-5d1e-802b-05b859cc5421,review,"screening, not measured sound",1,2,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+f422f831-26fe-5e7a-bb52-39473527e778,review,"screening, not measured sound",1,3,21,Allman Town,residential,0.0,available,1,5731.3,308.8,,229,estimated,floor(area_m2 / 25),available,5,255.5,unavailable
+342a65a0-8479-58df-ba2e-740818f02129,review,"screening, not measured sound",2,2,5,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+684fc404-9f72-5f1b-8989-c9776dac642b,clear,"screening, not measured sound",0,0,0,,,,available,3,12379.2,115.6,,495,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+5df44a06-6746-51e9-9b64-a0c5b07ee36d,review,"screening, not measured sound",1,1,1,Residential area,residential,93.4,unavailable,,,,,,,,unavailable,,,unavailable
+9016f97c-af2d-5e54-a27d-22a8c1497504,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+c2b6fc17-5e29-5328-9e61-a8c4a96ad959,review,"screening, not measured sound",2,3,3,Residential area,residential,0.0,unavailable,,,,,,,,available,1,212.0,unavailable
+89e4c09f-d5dc-5d7c-9a49-4ddc4e6cf414,review,"screening, not measured sound",0,2,7,The Montego Bay Community College,college,170.3,available,2,13071.0,392.3,,522,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+2bb377c1-29eb-5fa5-8061-070dbde7b70d,review,"screening, not measured sound",1,2,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+cb760143-fe0c-5153-9a47-7bc483dff2d3,review,"screening, not measured sound",4,6,15,August Town,residential,0.0,unavailable,,,,,,,,available,5,15.5,unavailable
+405eb766-1cdc-5862-b613-cd1f9bae1ae2,clear,"screening, not measured sound",0,0,0,,,,available,1,936.5,332.6,,37,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+89a1c0b5-8c5d-5554-b212-8d7bb2cce213,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+a7f0f8c5-59b6-5b58-8daf-d96ce7a5a73c,review,"screening, not measured sound",3,5,12,Residential area,residential,0.0,unavailable,,,,,,,,available,7,330.2,unavailable
+f4d22311-b206-539a-8845-52da21ce3788,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+3a262985-d2ef-5e13-9567-58b4cbe2543d,clear,"screening, not measured sound",0,0,1,Place Of Worship,place_of_worship,312.1,unavailable,,,,,,,,unavailable,,,unavailable
+ee0dfbc5-64bd-52fa-b22f-425a7f839dea,clear,"screening, not measured sound",0,0,2,Calvary Assembly Of God,place_of_worship,436.4,unavailable,,,,,,,,unavailable,,,unavailable
+6eb9c51d-7b5a-53f9-aee2-e756ac2a145f,review,"screening, not measured sound",3,6,9,Residential area,residential,0.0,unavailable,,,,,,,,available,7,367.0,unavailable
+a8f83dba-9f0a-5f22-a6f8-250211e1954b,review,"screening, not measured sound",1,4,5,Drax Hall,residential,0.0,unavailable,,,,,,,,available,1,88.1,unavailable
+657211cd-80c3-5068-832b-80e5c323f1d7,clear,"screening, not measured sound",0,0,4,Nannyville,residential,327.5,available,1,17011.2,32.1,,680,estimated,floor(area_m2 / 25),available,4,99.2,unavailable
+249e5d9b-33ee-59a1-a47f-f05a607848ca,review,"screening, not measured sound",1,5,13,Montego Bay,residential,0.0,available,11,18395.3,97.2,,735,estimated,floor(area_m2 / 25),available,1,348.7,unavailable
+8396ea3b-1fe0-51dd-9600-2c240324f18c,clear,"screening, not measured sound",0,0,1,Palm Grove Church of God,place_of_worship,322.7,unavailable,,,,,,,,unavailable,,,unavailable
+1f15a871-103f-5a38-b30c-cf9bc98ed40c,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+b05eebb0-8bbf-56d0-b29a-6d6822465a6f,review,"screening, not measured sound",1,2,4,Church of God and Christ Jesus Apostolic,place_of_worship,29.4,unavailable,,,,,,,,unavailable,,,unavailable
+0f7810d1-db27-5526-8cf3-9799015e6014,review,"screening, not measured sound",1,4,12,Montego Bay,residential,0.0,available,11,18395.3,52.6,,735,estimated,floor(area_m2 / 25),available,1,303.4,unavailable
+5f7fa2a4-b41e-5823-9252-c180841ebf9b,review,"screening, not measured sound",2,3,9,Residential area,residential,0.0,unavailable,,,,,,,,available,8,85.0,unavailable
+60b6cde1-26ef-50df-be12-cd70ca0fb273,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+82bed45f-38e4-59fe-a3aa-8313cc6f948e,review,"screening, not measured sound",3,9,12,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+35b6db20-897b-5554-85fc-4184eb9c7957,review,"screening, not measured sound",2,4,10,West Ascot (1 North),residential,49.2,available,1,1272.5,490.3,,50,estimated,floor(area_m2 / 25),available,3,224.8,unavailable
+ec375ec5-06b7-5bd0-b5c6-2f8677cbc11b,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,available,1,471.7,unavailable
+df6e2d36-a716-54ed-bd4a-8d878a30f909,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+5f0c73d7-d613-554b-9c73-bbc88f9e8f47,clear,"screening, not measured sound",0,0,2,Residential area,residential,321.8,unavailable,,,,,,,,available,2,62.1,unavailable
+3d1735fc-4773-5db9-a549-f3313c466bef,review,"screening, not measured sound",1,8,13,Residential area,residential,0.0,unavailable,,,,,,,,available,1,399.1,unavailable
+477357ef-16ef-524d-aaa0-31b06f9188f2,review,"screening, not measured sound",1,2,16,Universal Church of the Kingdom of God,place_of_worship,58.9,available,4,8112.2,260.0,,324,estimated,floor(area_m2 / 25),available,17,133.3,unavailable
+40c7f5dc-0d78-5750-8885-94895f96ac07,review,"screening, not measured sound",1,10,25,Allman Town,residential,0.0,available,1,1072.7,374.0,,42,estimated,floor(area_m2 / 25),available,7,182.5,unavailable
+adadc360-4cf4-50f3-9139-3319882f56df,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+a77242b5-1713-581d-a3a0-f8031e92cc1d,review,"screening, not measured sound",2,2,5,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+897d15de-087f-54c0-b3ba-bcbc39beea26,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+aa84bcf3-3d1f-5745-a500-496c1a53787d,review,"screening, not measured sound",1,1,7,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+e65b8949-2518-5d71-92b5-f26b38cfa672,review,"screening, not measured sound",3,7,11,Whitfield Town,residential,0.0,unavailable,,,,,,,,available,6,77.2,unavailable
+4390b19d-81d8-5a9e-b2f7-6c0b2b296cf0,review,"screening, not measured sound",3,9,16,Vineyard Town,residential,0.0,available,1,1072.7,144.1,,42,estimated,floor(area_m2 / 25),available,8,82.7,unavailable
+c66f420f-d742-5719-8b5a-aad6541b8e06,review,"screening, not measured sound",2,2,7,University of the West Indies (Mona),university,0.0,available,14,8324.2,36.9,,332,estimated,floor(area_m2 / 25),available,4,336.3,unavailable
+a3d0852a-0575-5444-a117-228e7e274e5f,review,"screening, not measured sound",3,5,8,Residential area,residential,0.0,available,1,1711.4,452.4,,68,estimated,floor(area_m2 / 25),available,3,200.5,unavailable
+787011fb-bb39-53ef-be40-43a30f745b72,clear,"screening, not measured sound",0,0,2,Lydia Dialysis Centre,clinic,376.0,available,32,92999.1,48.1,,3719,estimated,floor(area_m2 / 25),available,6,222.9,unavailable
+d1993c53-1ab8-55b5-89d6-69e51b159c39,review,"screening, not measured sound",2,9,20,Apostolic Church,place_of_worship,26.0,available,10,4082.7,176.7,,163,estimated,floor(area_m2 / 25),available,11,74.6,unavailable
+da99d6a0-009e-5bb7-89fe-ff5938582d87,review,"screening, not measured sound",1,3,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+28d050da-9f07-55b4-9202-57f3db04617c,clear,"screening, not measured sound",0,0,0,,,,available,1,1277.8,40.5,,51,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+08fee7be-9e70-5368-a0f4-15ef2d80834c,review,"screening, not measured sound",3,5,8,Residential area,residential,0.0,available,2,1414.4,354.5,,56,estimated,floor(area_m2 / 25),available,3,328.1,unavailable
+5352bddf-4dd1-5eb5-958a-6bc634330b46,review,"screening, not measured sound",1,5,9,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+86983ba9-e155-58ef-857d-fdcdc90412f5,clear,"screening, not measured sound",0,0,1,Worthington Friends Meeting,place_of_worship,381.6,available,32,93198.9,78.1,50,3727,observed,osm_capacity_tag,available,6,234.8,unavailable
+74682b87-49b4-5063-9eb7-88cb5a7cf009,review,"screening, not measured sound",0,3,9,Church of the Open Bible,place_of_worship,105.8,unavailable,,,,,,,,available,1,380.4,unavailable
+4c29bb1d-5f02-54e3-9d8c-0114f48f996a,review,"screening, not measured sound",0,2,2,Residential area,residential,205.6,unavailable,,,,,,,,available,3,133.4,unavailable
+9565c49c-4e93-5781-87af-12074349b706,review,"screening, not measured sound",1,2,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+ab04a1e8-455f-53ca-8eb1-76aaddb31e3a,review,"screening, not measured sound",1,1,2,Residential area,residential,57.7,unavailable,,,,,,,,unavailable,,,unavailable
+a8e5917e-f7b7-5bbf-9756-ce050d2c2f4b,review,"screening, not measured sound",0,2,2,Stony Hill Seventh Day Adventist,place_of_worship,107.0,available,2,1001.0,181.5,,40,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+7b1d981e-3c7f-51ca-924f-15732812f69d,review,"screening, not measured sound",3,9,12,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+8077d62b-a2dd-527f-b11c-f0189b0e5290,review,"screening, not measured sound",0,2,5,Residential area,residential,156.7,available,1,1344.1,211.3,,53,estimated,floor(area_m2 / 25),available,4,119.4,unavailable
+38fdae34-c678-5621-bad3-a074a5f67a57,review,"screening, not measured sound",2,2,4,Residential area,residential,0.0,available,1,1472.2,481.4,,58,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+73128698-8e06-53dd-8a35-233c3957a9b1,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,available,1,166.5,unavailable
+820d43ce-fae8-59ae-ba7a-c0849d4903cf,review,"screening, not measured sound",1,2,5,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+cfb7ec1c-7552-5023-b581-e8c5fb1171d1,review,"screening, not measured sound",1,2,2,Manley Meadows,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+d4b10845-10b6-5ca3-9a42-07ac0832ca71,review,"screening, not measured sound",2,3,7,Friendship Park,residential,0.0,unavailable,,,,,,,,available,6,56.5,unavailable
+dca64297-9cb1-587b-b983-92ed86221892,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,available,1,1392.5,177.7,,55,estimated,floor(area_m2 / 25),available,2,192.8,unavailable
+2eb628a3-1771-5f9b-80c4-6a52e7639baf,review,"screening, not measured sound",1,2,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+b01d2761-78ca-53d7-a807-dab5a5c4ee3b,review,"screening, not measured sound",1,6,11,Residential area,residential,0.0,unavailable,,,,,,,,available,2,253.8,unavailable
+dba0bc15-071b-5cc3-ac02-fd144ee3e110,review,"screening, not measured sound",1,2,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+077f83a1-9d00-5d88-9f70-97d9c50e01b3,review,"screening, not measured sound",3,4,16,Residential area,residential,0.0,available,5,13845.3,237.5,,553,estimated,floor(area_m2 / 25),available,2,134.5,unavailable
+46cf51b7-a68d-5f85-ab53-fbe01cc8b755,review,"screening, not measured sound",2,3,11,Residential area,residential,0.0,unavailable,,,,,,,,available,3,45.7,unavailable
+4b6d1d15-5d1e-5643-8f9c-9c8e4803d5ad,review,"screening, not measured sound",3,4,11,Jacisera Park,residential,0.0,available,1,1473.5,476.4,,58,estimated,floor(area_m2 / 25),available,1,473.9,unavailable
+d7f37af2-6934-55b3-a2dd-df6d2d3417f5,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+970bab77-b59a-5916-8100-bc585d450dee,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+2d70d712-9ead-5bcb-a292-ff45ab20d59a,review,"screening, not measured sound",1,1,4,Residential area,residential,0.0,available,1,1815.3,342.1,,72,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+3fe069f8-f531-5358-89b4-6c042eafd7c6,review,"screening, not measured sound",1,2,4,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+53ce51a5-1ba0-5eca-8dc4-5cf03847f6b8,review,"screening, not measured sound",1,6,15,Rollington Town,residential,0.0,unavailable,,,,,,,,available,6,326.4,unavailable
+641bd439-f6f5-5ebe-8e6f-5f78698fd3db,review,"screening, not measured sound",1,2,5,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+966d544e-14bf-5963-a18e-59445d454bd7,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+f6d867a4-deb6-5f8e-bffb-3fd828c4e0cd,review,"screening, not measured sound",1,1,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+8eb6aa93-eec2-5cc6-9c2c-60df3951188f,review,"screening, not measured sound",2,2,5,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+2b862283-c994-540a-abb6-5a04dba3f3a6,review,"screening, not measured sound",2,4,6,Newlands,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+d183ad1b-9bdc-5245-bbbe-2e591a71d9c4,review,"screening, not measured sound",1,4,18,Residential area,residential,0.0,available,5,13845.3,197.9,,553,estimated,floor(area_m2 / 25),available,2,102.4,unavailable
+cb3fc004-481c-5747-be00-211189f47aa1,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+372d5f3b-b20e-59ca-b39b-bd7ddc567d73,review,"screening, not measured sound",6,11,16,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+a6927462-f54e-567e-b0ce-26678448a774,review,"screening, not measured sound",2,4,10,Residential area,residential,0.0,available,3,1711.4,339.4,,68,estimated,floor(area_m2 / 25),available,3,248.8,unavailable
+57f3d788-0f46-523a-8ece-6bb4b9f1c922,review,"screening, not measured sound",2,2,3,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+8b07899a-58d3-59cb-9f21-bbf73ba9dd8a,review,"screening, not measured sound",3,6,9,Residential area,residential,0.0,available,1,1711.4,259.7,,68,estimated,floor(area_m2 / 25),available,3,29.0,unavailable
+9d9bfceb-40e8-5043-a241-ebaccafd0570,review,"screening, not measured sound",0,1,3,Trinity Baptist Church,place_of_worship,233.6,unavailable,,,,,,,,unavailable,,,unavailable
+53df863a-0601-55fa-87c5-aff3d730068e,review,"screening, not measured sound",3,6,9,Residential area,residential,0.0,available,1,770.3,417.1,,30,estimated,floor(area_m2 / 25),available,1,190.1,unavailable
+c55c4540-483d-5150-b3b2-272ffb7a633c,review,"screening, not measured sound",1,4,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+78f84372-1ddc-5aaa-ab82-8d0b8b5b70ae,review,"screening, not measured sound",3,5,16,Residential area,residential,0.0,available,6,14475.7,313.7,,579,estimated,floor(area_m2 / 25),available,2,204.6,unavailable
+c34aa2b3-3e5e-541d-84c9-ca628e978955,review,"screening, not measured sound",3,6,16,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+6638828c-b655-59e4-af34-85327954ae61,review,"screening, not measured sound",2,6,6,Cedar Grove,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+06d0b167-b690-5308-a8f3-8ab142744e73,review,"screening, not measured sound",1,1,8,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+9170ccd9-25e3-556a-82eb-1fe6b963cd7a,review,"screening, not measured sound",2,6,16,Residential area,residential,0.0,available,2,1414.4,26.5,,56,estimated,floor(area_m2 / 25),available,3,143.7,unavailable
+fcaf89f0-905b-59df-9bde-93f104592c49,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+ec76bdb8-567e-5d4a-b8bc-191d29d4e42c,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,available,1,2852.4,486.0,,114,estimated,floor(area_m2 / 25),available,2,108.3,unavailable
+70047fdd-c035-5d2d-8156-f58695bebb54,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+11a5407b-81bb-56aa-889d-248dd2113fa6,review,"screening, not measured sound",2,3,8,Residential area,residential,0.0,available,2,,210.1,,,observed,osm_point_only_no_area,available,2,469.1,unavailable
+19542ddc-b0ca-5421-8689-4ddca3a73aa6,review,"screening, not measured sound",1,2,10,Residential area,residential,0.0,available,2,2277.8,95.0,,91,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+6e340271-ff80-5e4d-be20-54ebbccad097,review,"screening, not measured sound",3,6,16,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+fc7dec9f-db1f-5dd8-bd53-2a22fa8b5bea,review,"screening, not measured sound",0,1,12,Residential area,residential,180.4,unavailable,,,,,,,,available,2,117.2,unavailable
+0d15fbd7-69ce-58b7-bfe5-676acc729d27,review,"screening, not measured sound",3,3,8,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+3d2aef00-8015-501d-8f0b-aedfbfabd851,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+4b0d26a7-fcbf-5a51-a98b-06d74c989be1,review,"screening, not measured sound",1,3,3,Residential area,residential,0.0,unavailable,,,,,,,,available,2,205.9,unavailable
+55569fc2-0742-5b94-8f57-3634e98319cc,review,"screening, not measured sound",1,2,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+835d2f9e-40cc-5117-9d39-c8a07a310318,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+944d0916-4ed3-5cca-9a28-67f81f6db9eb,review,"screening, not measured sound",1,5,12,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+9c7c918e-9c75-519c-9ee7-9dfeeec9bd05,clear,"screening, not measured sound",0,0,1,Residential area,residential,336.9,unavailable,,,,,,,,unavailable,,,unavailable
+c92c3567-64bf-5dff-84d2-2b90d3dc6811,clear,"screening, not measured sound",0,0,1,Place Of Worship,place_of_worship,466.1,unavailable,,,,,,,,unavailable,,,unavailable
+76afeeb3-86e5-53cd-87d7-7f682b6f3f0c,review,"screening, not measured sound",1,2,12,Residential area,residential,0.0,available,2,1414.4,44.5,,56,estimated,floor(area_m2 / 25),available,2,149.5,unavailable
+7b979f1b-fd53-5eff-874e-13852a17aa88,review,"screening, not measured sound",1,2,3,Place Of Worship,place_of_worship,56.3,unavailable,,,,,,,,available,1,173.9,unavailable
+d54168b3-939c-5ea7-8a61-808a83891f8a,review,"screening, not measured sound",2,3,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+4a549b09-3e4f-52ff-8355-4c819b6c9dfb,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+41fe409d-7df7-52ac-bc48-1c4da13ef7ed,review,"screening, not measured sound",2,4,5,Residential area,residential,4.9,available,1,1472.2,273.3,,58,estimated,floor(area_m2 / 25),available,2,265.5,unavailable
+a940a220-05e1-5901-97f2-bc0ff7877e31,review,"screening, not measured sound",0,2,6,Deeper Life Bible Church,place_of_worship,154.6,available,2,1741.3,249.1,,69,estimated,floor(area_m2 / 25),available,4,104.2,unavailable
+fdade47c-cc59-56cc-b062-32f0cbe5e426,review,"screening, not measured sound",1,5,7,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+be5a1963-c0dd-5827-b5b6-bf76e4476f3f,review,"screening, not measured sound",5,10,18,Rockfort,residential,0.0,unavailable,,,,,,,,available,12,43.9,unavailable
+a83eca0e-9102-5679-8f2e-c5c59809fdf7,review,"screening, not measured sound",0,1,1,Kingsland Meadows,residential,113.9,unavailable,,,,,,,,unavailable,,,unavailable
+ee5bda67-e728-5c4f-97a1-c26ec17bb83b,review,"screening, not measured sound",0,3,6,United Pentecostal Church of Jamaica,place_of_worship,129.3,available,2,4744.5,205.3,,189,estimated,floor(area_m2 / 25),available,6,159.5,unavailable
+267d50ba-9389-5e08-8eb7-62061c1a6cd7,review,"screening, not measured sound",3,6,14,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+b6ce514c-a5ea-5a72-a5d1-d517685f7b88,review,"screening, not measured sound",0,1,1,Acqua (private residence),residential,159.8,unavailable,,,,,,,,unavailable,,,unavailable
+a649d0c7-1e9f-59b0-9be9-4ad95dfbd914,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+0f17e0ed-6730-5c31-b4b7-62aa97b102f3,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+39224133-fb1c-5951-b38c-083972535105,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,available,1,307.8,unavailable
+e6f28e03-b3a5-5eb8-8920-d75e404bda68,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,available,1,434.3,unavailable
+c4d1c13b-79d4-5d42-8dec-fe0c219b32ce,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+a1c6a769-fd64-5591-ab12-e8ca0f6b3b7a,review,"screening, not measured sound",3,3,7,Molyne's Medical Complex,clinic,40.5,unavailable,,,,,,,,available,3,133.6,unavailable
+f2226480-bf7e-5395-be29-cf6ce2d67fbe,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+9c54255d-04cb-5bde-a468-e3921b8f3fcc,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+8ed8927e-2c1e-5ac0-a087-d9803024bedf,review,"screening, not measured sound",2,3,6,SureTime Medical Centre,clinic,79.9,available,11,23124.3,106.5,,924,estimated,floor(area_m2 / 25),available,9,54.8,unavailable
+cc64cefc-46ec-53a0-b729-51a3d7a507ae,review,"screening, not measured sound",2,3,7,Residential area,residential,0.0,unavailable,,,,,,,,available,3,127.8,unavailable
+97f3da82-a771-55b0-bc30-257ebb1900b2,review,"screening, not measured sound",0,1,1,Acqua (private residence),residential,144.8,unavailable,,,,,,,,unavailable,,,unavailable
+a296b4ec-a11a-5f0c-9284-57e183e25f34,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+e9925c7e-4327-5163-b071-9419e8b62317,clear,"screening, not measured sound",0,0,1,White Horses Primary School,school,410.2,unavailable,,,,,,,,unavailable,,,unavailable
+631e7392-7418-5ac8-a38e-05c273b3a78e,review,"screening, not measured sound",1,1,5,Residential area,residential,0.0,available,1,6444.1,416.8,,257,estimated,floor(area_m2 / 25),available,1,72.1,unavailable
+e6050721-f863-5964-9117-a59b963e732a,review,"screening, not measured sound",1,6,17,Montego Bay,residential,0.0,available,11,18395.3,100.0,,735,estimated,floor(area_m2 / 25),available,1,344.2,unavailable
+0ef40334-8b4e-50d5-bd30-8d13881b6613,review,"screening, not measured sound",1,3,7,Residential area,residential,0.0,unavailable,,,,,,,,available,3,126.4,unavailable
+38922aaf-eec4-5800-bf52-a56286c9fba9,review,"screening, not measured sound",2,5,5,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+ddbd00fb-7810-57cd-adbc-9643b5c3c7d7,review,"screening, not measured sound",0,1,3,Embassy Apartments,residential,226.0,available,1,994.0,430.7,,39,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+796017cd-1ec5-51b2-a3f0-751e4eba04d5,review,"screening, not measured sound",2,2,2,Residential area,residential,0.0,available,1,6444.1,468.8,,257,estimated,floor(area_m2 / 25),available,1,360.3,unavailable
+49bce78e-7a42-55b7-922a-f9ab4cc5d43b,review,"screening, not measured sound",0,3,17,Universal Church of the Kingdom of God,place_of_worship,145.8,available,4,8112.2,224.6,,324,estimated,floor(area_m2 / 25),available,18,90.3,unavailable
+0142d9ed-8992-5a50-9a6c-8a6a651e1f38,clear,"screening, not measured sound",0,0,6,Trafalgar Christian Preparatory,school,305.9,available,15,43631.1,98.2,170,1745,observed,osm_capacity_tag,available,8,163.9,unavailable
+b63b267e-07c4-57e9-9f31-8c79fbad4124,review,"screening, not measured sound",1,3,8,Residential area,residential,0.0,unavailable,,,,,,,,available,3,279.8,unavailable
+5eb77c26-a21f-5189-ad3e-ed6cb685a562,review,"screening, not measured sound",2,2,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+0a80ab1b-b75b-5f31-a372-5451f7512dc4,clear,"screening, not measured sound",0,0,2,Acqua (private residence),residential,274.5,unavailable,,,,,,,,unavailable,,,unavailable
+5fe7b44f-d435-5178-b6e5-87e592f68e34,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+457347e6-f2e2-55fc-a469-3fc8e86613d1,review,"screening, not measured sound",1,8,27,Allman Town,residential,0.0,available,1,1072.7,360.4,,42,estimated,floor(area_m2 / 25),available,7,244.9,unavailable
+78fdb012-a937-556a-8511-1ac4acb57717,review,"screening, not measured sound",1,1,2,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+63576b47-df80-5bf5-aa3d-5ad98d32577e,review,"screening, not measured sound",2,2,8,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+5b8e240f-925c-5148-87af-effe6289b678,clear,"screening, not measured sound",0,0,0,,,,available,3,3186.8,188.7,,127,estimated,floor(area_m2 / 25),unavailable,,,unavailable
+37e1f378-1031-5445-a1b7-3dba887cbbb6,review,"screening, not measured sound",1,2,6,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+eeb5b683-9660-55fd-a782-c37c4c7c6875,review,"screening, not measured sound",2,4,12,Jacisera Park,residential,0.0,available,2,368.0,360.0,,14,estimated,floor(area_m2 / 25),available,4,76.3,unavailable
+1d9c5eeb-f8c1-5c09-bd17-27815a12d53a,review,"screening, not measured sound",0,3,7,Dunrobin Primary School,school,133.7,available,13,21279.3,236.7,,851,estimated,floor(area_m2 / 25),available,12,68.9,unavailable
+be617ce7-d675-5060-87f2-2233f630f572,review,"screening, not measured sound",1,4,12,Kingston Open MRI,hospital,78.0,available,4,6921.6,271.1,,276,estimated,floor(area_m2 / 25),available,11,90.9,unavailable
+16f7decd-194a-5da7-bd33-846175f619a9,review,"screening, not measured sound",1,1,2,Jubilee Baptist,place_of_worship,54.9,unavailable,,,,,,,,unavailable,,,unavailable
+b5eee001-ecc4-5dfb-afd0-329414f0997d,review,"screening, not measured sound",1,3,9,University of the West Indies (Mona),university,0.0,available,17,13520.2,52.8,,540,estimated,floor(area_m2 / 25),available,2,437.5,unavailable
+bdaf9ef8-126b-5338-b3f2-031e3e2447dc,review,"screening, not measured sound",2,2,17,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+320ce2fa-d089-5a08-9b30-0b1d09180703,review,"screening, not measured sound",0,2,3,Porus High School,school,117.5,unavailable,,,,,,,,unavailable,,,unavailable
+8e4bdf17-27fa-5a0c-bbf0-4bf48a9cd407,review,"screening, not measured sound",1,6,13,The Door Christian Fellowship Church,place_of_worship,77.3,available,4,8918.9,55.5,,356,estimated,floor(area_m2 / 25),available,8,73.1,unavailable
+4e2ccb1e-5ade-5153-8464-3892996b2056,review,"screening, not measured sound",0,1,1,Lower Victoria Basic School,school,181.2,unavailable,,,,,,,,unavailable,,,unavailable
+d9dfdc1e-28c1-54b0-a125-4ffe46c1abf2,clear,"screening, not measured sound",0,0,4,Shortwood United,place_of_worship,286.5,unavailable,,,,,,,,unavailable,,,unavailable
+bf4cf022-239f-514c-bec1-30e6ff010ef6,review,"screening, not measured sound",1,1,7,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+0722808c-12c0-50eb-a494-6b32280a78b5,review,"screening, not measured sound",1,2,6,Collins Green,residential,75.0,available,7,13969.4,23.8,,558,estimated,floor(area_m2 / 25),available,13,97.0,unavailable
+4895d04a-6caf-5cc0-ade3-c158c7f66a72,clear,"screening, not measured sound",0,0,1,Billy's Bay Gospel Chapel,place_of_worship,309.6,unavailable,,,,,,,,unavailable,,,unavailable
+da11b41c-c5e2-5e62-934d-2ab13154e195,review,"screening, not measured sound",1,3,8,Residential area,residential,0.0,unavailable,,,,,,,,available,3,293.9,unavailable
+9a44f0ae-8375-5b4d-933c-9271b5cc349c,review,"screening, not measured sound",1,1,19,Fletchers Land,residential,9.3,available,4,5501.9,334.9,,220,estimated,floor(area_m2 / 25),available,2,429.5,unavailable
+43dee848-a233-5938-97c5-f1b4f97491ef,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+a9b44a51-a2ac-5e16-adfa-bbb0758f964f,review,"screening, not measured sound",1,2,5,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+9d828717-b44e-5b6c-8e72-33762c5098a8,review,"screening, not measured sound",1,1,1,May Day High School,school,16.3,unavailable,,,,,,,,unavailable,,,unavailable
+17cb33a1-3f59-545d-bdad-0e2a6601ad15,review,"screening, not measured sound",1,3,10,Residential area,residential,0.0,available,2,988.3,238.2,,39,estimated,floor(area_m2 / 25),available,1,316.9,unavailable
+1e0f8445-a437-52ea-8433-2fc31cf27b1c,review,"screening, not measured sound",2,2,6,Jacisera Park,residential,0.0,unavailable,,,,,,,,available,5,49.3,unavailable
+2f3db94c-d016-5276-9eff-c384dade18f7,review,"screening, not measured sound",1,1,1,May Pen Hospital,hospital,71.0,available,2,1741.3,295.4,,69,estimated,floor(area_m2 / 25),available,6,184.3,unavailable
+8a629739-c1a1-59cf-be1b-a80b959456a0,review,"screening, not measured sound",1,3,8,Newlands,residential,0.0,unavailable,,,,,,,,available,1,90.1,unavailable
+41ce0422-dfc5-54d5-9c75-7166b954dcbb,review,"screening, not measured sound",1,1,1,Residential area,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+509f7faa-db65-56c6-a411-b808e7e055ad,clear,"screening, not measured sound",0,0,0,,,,unavailable,,,,,,,,unavailable,,,unavailable
+c48335e9-bf4e-52c6-8ea6-7a24c0b750fa,review,"screening, not measured sound",2,3,4,Scott's Pass,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+d274e50c-3e78-53ce-9373-0cdc73c09b6c,review,"screening, not measured sound",0,1,1,Kingdom Hall of the Jehovah's Witnesses,place_of_worship,161.5,unavailable,,,,,,,,unavailable,,,unavailable
+116aa386-5ab3-5917-b069-545ec9c59780,review,"screening, not measured sound",0,4,17,The Coke Memorial Methodist Church,place_of_worship,147.2,available,5,12394.9,230.1,,495,estimated,floor(area_m2 / 25),available,18,56.8,unavailable
+0180233e-f8ea-5ea5-8a95-64d72e3ce5dd,clear,"screening, not measured sound",0,0,0,,,,available,4,4074.5,18.2,,162,estimated,floor(area_m2 / 25),available,1,353.0,unavailable
+9663b091-aca8-554e-a024-c1b1373e9bbe,review,"screening, not measured sound",3,5,9,Trench Town,residential,0.0,unavailable,,,,,,,,available,3,170.3,unavailable
+9fde69ff-008f-59cc-8821-abd530aa9ce8,review,"screening, not measured sound",2,2,5,Drax Hall,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+00b187a2-0d0b-5bd7-af72-030431d067db,review,"screening, not measured sound",1,1,3,Priory,residential,0.0,unavailable,,,,,,,,unavailable,,,unavailable
+dfd9443d-6064-5a97-8984-4d3d7db23334,review,"screening, not measured sound",1,5,32,August Town,residential,0.0,unavailable,,,,,,,,available,10,11.6,unavailable
+8e865067-0565-5e0c-a36f-85c090c32da4,review,"screening, not measured sound",0,2,2,Great bay grace and truth assembly hall,place_of_worship,155.7,unavailable,,,,,,,,unavailable,,,unavailable
+40e63800-b6a4-5e92-8a3d-4000f8288908,review,"screening, not measured sound",0,1,8,Herbert Morrison Technical High School,school,203.3,available,2,13071.0,118.2,,522,estimated,floor(area_m2 / 25),available,1,375.4,unavailable
+c497d47c-4013-59b4-a8f2-a3bce639130a,review,"screening, not measured sound",0,1,5,Nannyville,residential,218.8,available,1,17011.2,135.2,,680,estimated,floor(area_m2 / 25),available,4,278.2,unavailable
+b67feb0a-8ed9-5cf2-b0a4-ea0958815141,review,"screening, not measured sound",0,1,2,Hague,residential,207.4,unavailable,,,,,,,,unavailable,,,unavailable

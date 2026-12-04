@@ -91,6 +91,57 @@ export interface V1DatasetRecord {
   restricted: boolean;
 }
 
+export interface V1VenueContextSummary {
+  noise_flag: 'review' | 'clear';
+  noise_note: string;
+  nearest_sensitive_distance_m: number | null;
+  parking_status: 'available' | 'unavailable';
+  parking_label: string;
+  transit_status: 'available' | 'unavailable';
+  transit_count_500m: number | null;
+  transit_nearest_distance_m: number | null;
+  foot_traffic_status: 'available' | 'unavailable' | string;
+}
+
+export interface V1VenueContext {
+  venue_id: string;
+  measurement_crs: 'EPSG:3448';
+  source: string;
+  license: string;
+  noise: {
+    flag: 'review' | 'clear';
+    label: string;
+    note: string;
+    within_100m: number | null;
+    within_250m: number | null;
+    within_500m: number | null;
+    nearest_name: string | null;
+    nearest_kind: string | null;
+    nearest_distance_m: number | null;
+  };
+  parking: {
+    status: 'available' | 'unavailable';
+    count_500m: number | null;
+    total_area_m2: number | null;
+    nearest_distance_m: number | null;
+    capacity: number | null;
+    estimated_spaces: number | null;
+    data_kind: DataKind | null;
+    method: string | null;
+    label: string;
+  };
+  transit: {
+    status: 'available' | 'unavailable';
+    count_500m: number | null;
+    nearest_distance_m: number | null;
+    label: string;
+  };
+  foot_traffic: {
+    status: 'available' | 'unavailable' | string;
+    label: string;
+  };
+}
+
 export interface V1VenueRecord {
   venue_id: string;
   name: string;
@@ -108,6 +159,7 @@ export interface V1VenueRecord {
   source_refs?: string | null;
   coordinate_accuracy_m?: number | null;
   has_3d_exterior?: boolean;
+  context_summary?: V1VenueContextSummary | null;
 }
 
 export interface V1EventRecord {
@@ -372,6 +424,13 @@ export function createSpatialV1Client(
     getVenue(venueId: string, signal?: AbortSignal) {
       return requestJson<V1ItemResponse<V1VenueRecord>>(
         `/v1/venues/${encodeURIComponent(venueId)}`,
+        { signal },
+      );
+    },
+
+    getVenueContext(venueId: string, signal?: AbortSignal) {
+      return requestJson<V1ItemResponse<V1VenueContext>>(
+        `/v1/venues/${encodeURIComponent(venueId)}/context`,
         { signal },
       );
     },

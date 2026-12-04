@@ -421,7 +421,7 @@ def _cached_json_response(
     frame_ancestors: str = "frame-ancestors 'self'",
 ) -> Response:
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    scope_material = f"{cache_scope}|{dataset_version}|{approval_state}|".encode("utf-8") + encoded
+    scope_material = f"{cache_scope}|{dataset_version}|{approval_state}|".encode() + encoded
     etag = f'W/"{hashlib.sha256(scope_material).hexdigest()[:20]}"'
     headers = dict(response.headers)
     effective_cc = (
@@ -501,6 +501,163 @@ def _load_venue_parishes() -> dict[str, str]:
             }
     except OSError:
         return {}
+
+
+def _opt_int(val: str | None) -> int | None:
+    if val is None or val == "":
+        return None
+    try:
+        return int(float(val))
+    except ValueError:
+        return None
+
+
+def _opt_float(val: str | None) -> float | None:
+    if val is None or val == "":
+        return None
+    try:
+        return float(val)
+    except ValueError:
+        return None
+
+
+def _load_venue_context() -> tuple[dict[str, dict[str, str]], str] | None:
+    """Map venue_id -> raw context CSV row from venue-context/LATEST."""
+    resolved = resolve_latest_dir(
+        resolve_data_root() / "processed" / "observed" / "jm" / "venue-context"
+    )
+    if resolved is None:
+        return None
+    run_dir, run_id = resolved
+    path = run_dir / "venue_context.csv"
+    if not path.is_file():
+        return None
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows = {
+                row["venue_id"]: dict(row) for row in csv.DictReader(handle) if row.get("venue_id")
+            }
+    except OSError:
+        return None
+    return rows, run_id
+
+
+def _format_venue_context(venue_id: str, row: dict[str, str]) -> dict[str, Any]:
+    """Format EPSG:3448 OSM context payload; missing metrics use null/'unavailable', never 0."""
+    n100 = _opt_int(row.get("noise_within_100m"))
+    n250 = _opt_int(row.get("noise_within_250m"))
+    n500 = _opt_int(row.get("noise_within_500m"))
+    nearest_sens_dist = _opt_float(row.get("nearest_sensitive_distance_m"))
+    has_sens_500 = bool(n500 and n500 > 0)
+
+    noise = {
+        "flag": row.get("noise_flag") or "clear",
+        "label": "Noise screening (distance to sensitive places), not measured sound",
+        "note": row.get("noise_label") or "screening, not measured sound",
+        "within_100m": n100,
+        "within_250m": n250,
+        "within_500m": n500,
+        "nearest_name": row.get("nearest_sensitive_name") or None if has_sens_500 else None,
+        "nearest_kind": row.get("nearest_sensitive_kind") or None if has_sens_500 else None,
+        "nearest_distance_m": nearest_sens_dist if has_sens_500 else None,
+    }
+
+    park_status = row.get("parking_status") or "unavailable"
+    park_count = _opt_int(row.get("parking_count_500m"))
+    park_area = _opt_float(row.get("parking_total_area_m2"))
+    park_dist = _opt_float(row.get("parking_nearest_distance_m"))
+    park_cap = _opt_int(row.get("parking_osm_capacity"))
+    park_est = _opt_int(row.get("parking_estimated_spaces"))
+    park_kind = row.get("parking_data_kind") or None
+    park_method = row.get("parking_method") or None
+
+    if park_status != "available" or not park_count:
+        parking: dict[str, Any] = {
+            "status": "unavailable",
+            "count_500m": None,
+            "total_area_m2": None,
+            "nearest_distance_m": None,
+            "capacity": None,
+            "estimated_spaces": None,
+            "data_kind": None,
+            "method": None,
+            "label": "Unavailable",
+        }
+    else:
+        if park_cap is not None:
+            park_label = f"{park_cap} spaces (OSM capacity tag)"
+        elif park_est is not None:
+            park_label = f"≈ {park_est} spaces (estimated from area ÷ 25 m²)"
+        else:
+            park_label = "Unavailable"
+        parking = {
+            "status": "available",
+            "count_500m": park_count,
+            "total_area_m2": park_area,
+            "nearest_distance_m": park_dist,
+            "capacity": park_cap,
+            "estimated_spaces": park_est,
+            "data_kind": park_kind,
+            "method": park_method,
+            "label": park_label,
+        }
+
+    tran_status = row.get("transit_status") or "unavailable"
+    tran_count = _opt_int(row.get("transit_count_500m"))
+    tran_dist = _opt_float(row.get("transit_nearest_distance_m"))
+    if tran_status != "available" or not tran_count:
+        transit: dict[str, Any] = {
+            "status": "unavailable",
+            "count_500m": None,
+            "nearest_distance_m": None,
+            "label": "Unavailable",
+        }
+    else:
+        noun = "stop" if tran_count == 1 else "stops"
+        dist_txt = f" (nearest {round(tran_dist)} m)" if tran_dist is not None else ""
+        transit = {
+            "status": "available",
+            "count_500m": tran_count,
+            "nearest_distance_m": tran_dist,
+            "label": f"{tran_count} {noun} within 500 m{dist_txt}",
+        }
+
+    ft_status = row.get("foot_traffic_status") or "unavailable"
+    foot_traffic = {
+        "status": ft_status,
+        "label": "Unavailable" if ft_status == "unavailable" else ft_status,
+    }
+
+    return {
+        "venue_id": venue_id,
+        "measurement_crs": "EPSG:3448",
+        "source": "OpenStreetMap via Geofabrik Jamaica extract",
+        "license": "ODbL 1.0 (© OpenStreetMap contributors)",
+        "noise": noise,
+        "parking": parking,
+        "transit": transit,
+        "foot_traffic": foot_traffic,
+    }
+
+
+def _format_venue_context_summary(
+    venue_id: str, row: dict[str, str] | None
+) -> dict[str, Any] | None:
+    """Compact context summary included on GET /v1/venues items."""
+    if row is None:
+        return None
+    full = _format_venue_context(venue_id, row)
+    return {
+        "noise_flag": full["noise"]["flag"],
+        "noise_note": full["noise"]["note"],
+        "nearest_sensitive_distance_m": full["noise"]["nearest_distance_m"],
+        "parking_status": full["parking"]["status"],
+        "parking_label": full["parking"]["label"],
+        "transit_status": full["transit"]["status"],
+        "transit_count_500m": full["transit"]["count_500m"],
+        "transit_nearest_distance_m": full["transit"]["nearest_distance_m"],
+        "foot_traffic_status": full["foot_traffic"]["status"],
+    }
 
 
 def _load_verified_venues() -> tuple[list[dict[str, Any]], str, str] | None:
@@ -685,6 +842,8 @@ def create_v1_router(settings: Settings) -> APIRouter:
 
         verified = _load_verified_venues()
         parishes = _load_venue_parishes()
+        contexts_loaded = _load_venue_context()
+        contexts = contexts_loaded[0] if contexts_loaded is not None else {}
         intel = _safe_load_intelligence_payload()
         exteriors = _load_venue_exteriors_3d()
         exterior_ids = (
@@ -769,6 +928,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
                     "source_refs": props.get("source_refs"),
                     "coordinate_accuracy_m": props.get("coordinate_accuracy_m"),
                     "has_3d_exterior": vid in exterior_ids,
+                    "context_summary": _format_venue_context_summary(vid, contexts.get(vid)),
                     "source": props.get("source")
                     or props.get("source_refs")
                     or "ISLE GRID Venue Repository",
@@ -837,6 +997,9 @@ def create_v1_router(settings: Settings) -> APIRouter:
     ) -> Response:
         req_id = getattr(request.state, "request_id", "unknown")
         verified = _load_verified_venues()
+        parishes = _load_venue_parishes()
+        contexts_loaded = _load_venue_context()
+        contexts = contexts_loaded[0] if contexts_loaded is not None else {}
         exteriors = _load_venue_exteriors_3d()
         exterior_ids = (
             {str(s.get("venue_id")) for s in exteriors[0].get("sites", [])}
@@ -853,11 +1016,13 @@ def create_v1_router(settings: Settings) -> APIRouter:
                     **props,
                     "venue_id": vid,
                     "country_iso": "JM",
+                    "parish": props.get("parish") or parishes.get(vid),
                     "longitude": props.get("longitude", coords[0]),
                     "latitude": props.get("latitude", coords[1]),
                     "data_kind": props.get("data_kind", "observed"),
                     "verification_status": props.get("review_status", "auto_verified"),
                     "has_3d_exterior": vid in exterior_ids,
+                    "context_summary": _format_venue_context_summary(vid, contexts.get(vid)),
                 }
                 if not evaluate_record_eligibility(item, require_coordinates=True).eligible:
                     break
@@ -885,6 +1050,88 @@ def create_v1_router(settings: Settings) -> APIRouter:
             request_id=req_id,
         )
 
+    @router.get("/venues/{venue_id}/context")
+    def get_venue_context(
+        venue_id: str,
+        request: Request,
+        response: Response,
+        _client: Annotated[ApiClientPrincipal, Depends(require_scope("venues:read"))],
+    ) -> Response:
+        """Serve EPSG:3448 OSM zone context (noise screening, parking, transit, foot traffic)."""
+        req_id = getattr(request.state, "request_id", "unknown")
+        verified = _load_verified_venues()
+        features = verified[0] if verified else []
+        venue_exists = False
+        for feat in features:
+            props = dict(feat.get("properties") or {})
+            vid = str(props.get("candidate_id") or props.get("venue_id") or "")
+            if vid == venue_id:
+                coords = (feat.get("geometry") or {}).get("coordinates") or [None, None]
+                check_item = {
+                    **props,
+                    "venue_id": vid,
+                    "longitude": props.get("longitude", coords[0]),
+                    "latitude": props.get("latitude", coords[1]),
+                    "data_kind": props.get("data_kind", "observed"),
+                    "verification_status": props.get("review_status", "auto_verified"),
+                }
+                if evaluate_record_eligibility(check_item, require_coordinates=True).eligible:
+                    venue_exists = True
+                break
+
+        if not venue_exists:
+            raise v1_http_error(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="venue_not_found",
+                message=f"Verified real venue '{venue_id}' was not found.",
+                request_id=req_id,
+            )
+
+        contexts_loaded = _load_venue_context()
+        if contexts_loaded is None or venue_id not in contexts_loaded[0]:
+            payload = build_typed_unavailable_payload(
+                api_version=API_VERSION,
+                dataset_version=CATALOG_VERSION,
+                last_updated=CATALOG_UPDATED_AT,
+                reason="Venue zone context has not been generated for this venue yet.",
+                required_evidence=(
+                    "Run `uv run python -m islegrid_pipelines.venues.context` to generate "
+                    "venue_context.csv."
+                ),
+                source="OpenStreetMap via Geofabrik Jamaica extract",
+                license_text="ODbL 1.0 (© OpenStreetMap contributors)",
+                limit=1,
+                offset=0,
+                format_type="json",
+            )
+            return _cached_json_response(
+                request=request,
+                response=response,
+                payload=payload,
+                cache_control="no-store",
+            )
+
+        contexts, ctx_run_id = contexts_loaded
+        item = _format_venue_context(venue_id, contexts[venue_id])
+        meta = V1ResponseMeta(
+            dataset_version=ctx_run_id,
+            last_updated=ctx_run_id,
+            data_kind="observed",
+            license="ODbL 1.0 (© OpenStreetMap contributors)",
+            source="OpenStreetMap via Geofabrik Jamaica extract (EPSG:3448 zone screening)",
+            total=1,
+            limit=1,
+            offset=0,
+            has_more=False,
+        ).model_dump()
+        return _cached_json_response(
+            request=request,
+            response=response,
+            payload={"meta": meta, "item": item},
+            cache_control="public, max-age=120",
+            dataset_version=ctx_run_id,
+        )
+
     @router.get(
         "/venues/{venue_id}/layout",
         response_model=VenueLayoutResponseV1,
@@ -902,7 +1149,7 @@ def create_v1_router(settings: Settings) -> APIRouter:
             str | None, Query(description="Optional pinned layout version")
         ] = None,
     ) -> Response:
-        """Serve verified 3D exterior footprints with disclosed estimated heights; never serve fictional layouts."""
+        """Serve verified 3D exterior footprints with disclosed estimated heights."""
         req_id = getattr(request.state, "request_id", "unknown")
         exteriors = _load_venue_exteriors_3d()
         if exteriors is not None:

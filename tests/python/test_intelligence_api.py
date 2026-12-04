@@ -295,9 +295,7 @@ def test_resolve_rejects_incomplete_and_synthetic_runs_even_with_env_flag(
     assert err.value.detail["status"] == "unavailable"
 
 
-def test_synthetic_fallback_is_disabled_in_all_environments(
-    tmp_path: Path, monkeypatch
-) -> None:
+def test_synthetic_fallback_is_disabled_in_all_environments(tmp_path: Path, monkeypatch) -> None:
     import pytest
     from fastapi import HTTPException
     from islegrid_api.intelligence import resolve_intelligence_run_dir, synthetic_demo_allowed

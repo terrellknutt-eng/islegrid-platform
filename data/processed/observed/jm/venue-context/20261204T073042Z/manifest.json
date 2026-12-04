@@ -1,0 +1,35 @@
+{
+  "data_kind": "observed",
+  "contains_estimated_fields": [
+    "parking_estimated_spaces"
+  ],
+  "generated_at": "20261204T073042Z",
+  "venue_review_run": "20261203T001358Z",
+  "crs_measurement": "EPSG:3448",
+  "osm_source": "OpenStreetMap via Geofabrik Jamaica extract (jamaica-261101.osm.pbf)",
+  "osm_license": "ODbL 1.0 (\u00a9 OpenStreetMap contributors)",
+  "methods": {
+    "noise": "Euclidean geometry distance in EPSG:3448 to OSM hospital, clinic, school, college, university, place_of_worship, nursing_home, and landuse=residential within 100/250/500 m; flag='review' when count_250m > 0 (screening, not measured sound).",
+    "parking": "OSM amenity=parking within 500 m in EPSG:3448; capacity strictly from explicit OSM capacity tags; estimated_spaces = floor(area_m2 / 25) (data_kind='estimated').",
+    "transit": "OSM highway=bus_stop and amenity=taxi within 500 m in EPSG:3448.",
+    "foot_traffic": "unavailable unless measured gate/mobility counts exist (no proxies)."
+  },
+  "summary": {
+    "venues": 340,
+    "osm_sensitive_features": 2298,
+    "osm_parking_features": 402,
+    "osm_transit_features": 522,
+    "noise_flag_counts": {
+      "review": 283,
+      "clear": 57
+    },
+    "parking_status_counts": {
+      "unavailable": 233,
+      "available": 107
+    },
+    "transit_status_counts": {
+      "unavailable": 187,
+      "available": 153
+    }
+  }
+}

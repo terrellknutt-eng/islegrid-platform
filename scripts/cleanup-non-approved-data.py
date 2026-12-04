@@ -11,7 +11,7 @@ import argparse
 import json
 import os
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -74,7 +74,7 @@ def apply_backup_move(targets: list[dict[str, Any]], backup_dir: Path) -> Path:
     manifest_path.write_text(
         json.dumps(
             {
-                "created_at": datetime.now(timezone.utc).isoformat(),
+                "created_at": datetime.now(UTC).isoformat(),
                 "repo_root": str(ROOT),
                 "moved": moved,
             },
@@ -115,7 +115,7 @@ def main() -> None:
         type=Path,
         default=ROOT.parent
         / "islegrid-backup"
-        / f"r05-cleanup-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+        / f"r05-cleanup-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}",
         help="Destination directory for reversible backups when --apply is used.",
     )
     parser.add_argument(

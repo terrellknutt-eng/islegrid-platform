@@ -12,13 +12,18 @@ class Settings(BaseSettings):
         extra="ignore",
     )
     environment: Literal["development", "test", "production"] = "development"
-    cors_origins: list[str] = ["http://127.0.0.1:3000", "http://localhost:3000"]
+    cors_origins: list[str] = [
+        "http://127.0.0.1:3000",
+        "http://localhost:3000",
+        "http://127.0.0.1:8080",
+        "http://localhost:8080",
+    ]
     database_url: SecretStr | None = None
     supabase_url: str | None = None
     supabase_secret_key: SecretStr | None = None
     internal_auth_secret: SecretStr = SecretStr("dev-only-change-in-production")
     # Optional JSON array of commercial API key records:
-    # [{"client_id":"...","name":"...","key_sha256":"...","role":"developer|partner|enterprise","rate_limit_per_min":120}]
+    # [{"client_id":"...","name":"...","key_sha256":"...","role":"developer|partner|enterprise"}]
     api_keys_json: SecretStr | None = None
     rate_limit_per_minute: int = 60
     # Optional single authoritative data directory (overrides default `<repo>/data`).
