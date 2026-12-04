@@ -24,3 +24,29 @@ services:
         value: '["https://jamaicahub.co","https://www.jamaicahub.co"]'
       - key: ISLEGRID_INTERNAL_AUTH_SECRET
         generateValue: true
+
+  # ISLE GRID map site (map.islegrid.com): static export of apps/web. Render static sites are free.
+  - type: web
+    name: islegrid-map
+    runtime: static
+    branch: mapping
+    buildCommand: npm ci && npm run build:pages --workspace @islegrid/web
+    staticPublishPath: apps/web/out
+    autoDeploy: false
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "frame-ancestors https://jamaicahub.co https://www.jamaicahub.co; object-src 'none'; base-uri 'self'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NEXT_PUBLIC_API_URL
+        value: https://api.islegrid.com
+      - key: ISLEGRID_EMBED_FRAME_ANCESTORS
+        value: https://jamaicahub.co,https://www.jamaicahub.co

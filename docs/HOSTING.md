@@ -1,9 +1,9 @@
 # Hosting (A8, option A)
 
-| Part                  | Host                        | Address            | Cost (list price, confirm when signing up)                  |
-| --------------------- | --------------------------- | ------------------ | ----------------------------------------------------------- |
-| Map site (`apps/web`) | Cloudflare Pages, free plan | `map.islegrid.com` | $0                                                          |
-| API (`apps/api`)      | Render Free                 | `api.islegrid.com` | $0 (sleeps after 15 min idle; Starter $7/month stays awake) |
+| Part                  | Host                                                              | Address            | Cost (list price, confirm when signing up)                  |
+| --------------------- | ----------------------------------------------------------------- | ------------------ | ----------------------------------------------------------- |
+| Map site (`apps/web`) | Render static site, free (Cloudflare Pages also works; see below) | `map.islegrid.com` | $0                                                          |
+| API (`apps/api`)      | Render Free                                                       | `api.islegrid.com` | $0 (sleeps after 15 min idle; Starter $7/month stays awake) |
 
 Nothing goes public until `docs/RELEASE_GATE.md` passes or Terrell approves an exception in writing.
 
@@ -17,7 +17,11 @@ Nothing goes public until `docs/RELEASE_GATE.md` passes or Terrell approves an e
 3. Deploy manually, then add the custom domain `api.islegrid.com` and its DNS record (CNAME to the `*.onrender.com` address Render shows).
 4. Check: `https://api.islegrid.com/health` returns `{"status":"ok"}` and `/v1/venues` lists 340 venues.
 
-## Map site on Cloudflare Pages
+## Map site on Render (default)
+
+`render.yaml` also defines `islegrid-map`, a free Render static site with the same headers. In the Render blueprint click **Manual sync**, then deploy `islegrid-map` and add the custom domain `map.islegrid.com`.
+
+## Map site on Cloudflare Pages (alternative)
 
 1. Cloudflare → Workers & Pages → Create → Pages → connect this repository, production branch `mapping`.
 2. Build settings:
