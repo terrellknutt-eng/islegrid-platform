@@ -1,9 +1,9 @@
 # Hosting (A8, option A)
 
-| Part                  | Host                        | Address            | Cost (list price, confirm when signing up) |
-| --------------------- | --------------------------- | ------------------ | ------------------------------------------ |
-| Map site (`apps/web`) | Cloudflare Pages, free plan | `map.islegrid.com` | $0                                         |
-| API (`apps/api`)      | Render Starter              | `api.islegrid.com` | about $7/month                             |
+| Part                  | Host                        | Address            | Cost (list price, confirm when signing up)                  |
+| --------------------- | --------------------------- | ------------------ | ----------------------------------------------------------- |
+| Map site (`apps/web`) | Cloudflare Pages, free plan | `map.islegrid.com` | $0                                                          |
+| API (`apps/api`)      | Render Free                 | `api.islegrid.com` | $0 (sleeps after 15 min idle; Starter $7/month stays awake) |
 
 Nothing goes public until `docs/RELEASE_GATE.md` passes or Terrell approves an exception in writing.
 
