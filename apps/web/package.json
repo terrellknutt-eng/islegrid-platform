@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "next build --webpack",
+    "build:pages": "ISLEGRID_STATIC_EXPORT=1 next build --webpack && node scripts/write-pages-headers.mjs",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit"
   },

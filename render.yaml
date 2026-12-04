@@ -1,0 +1,25 @@
+# Render Blueprint for the ISLE GRID API (api.islegrid.com). Plan: Starter (always on).
+# Venue data ships with the repo (data/processed/observed/jm); no database is needed yet.
+# Secrets are generated or entered in the Render dashboard, never committed here.
+services:
+  - type: web
+    name: islegrid-api
+    runtime: python
+    plan: starter
+    region: virginia
+    branch: mapping
+    buildCommand: pip install uv && uv sync --locked --package islegrid-api --no-dev
+    startCommand: uv run --no-sync --package islegrid-api uvicorn islegrid_api.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: PYTHONPATH
+        value: apps/api/src
+      - key: ISLEGRID_ENVIRONMENT
+        value: production
+      - key: ISLEGRID_CORS_ORIGINS
+        value: '["https://jamaicahub.co","https://www.jamaicahub.co"]'
+      - key: ISLEGRID_INTERNAL_AUTH_SECRET
+        generateValue: true
