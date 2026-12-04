@@ -60,3 +60,12 @@ Reconciled Claude's backend handoff (`e0cb823`, `docs/BACKEND_HANDOFF.md`), SDK/
 
 - **Criterion 01 & 02 (Zero synthetic runtime exposure & isolated fixtures):** Improved from `FAIL` → **PASS** on `codex/release-integration-20261202` — `/simulation` retired to a calm notice page and removed from all navigation, `FICTIONAL_DEMO_VENUE` isolated to `tests/typescript/fixtures/`, `simulation.js` stripped from `@islegrid/sdk@0.3.0` tarball (`createSimulationClient` marked `@deprecated`), `examples/sdk-demo/react.tsx` updated to real venue `684fc404-9f72-5f1b-8989-c9776dac642b`, and `scripts/pack-sdk.mjs` fails on forbidden fixture patterns.
 - **Criterion 08 (Automated checks & isolated SDK consumer):** TypeScript lint/typecheck/tests (41 passed), Next.js build (11/11 routes), `npm run sdk:pack` (`0.3.0`), and isolated host consumer (`node scripts/verify-host-app.mjs` against real Jamaica venues & 3D footprints) **PASS**. Python suite (111 passed per Claude `BACKEND_HANDOFF.md` §7 on `e0cb823`), `npm run lint:python`, and `npm run db:test` remain **BLOCKED** inside agent sandbox and must be re-run locally on `codex/release-integration-20261202`.
+
+## Written exception (2026-12-04, approved by Terrell)
+
+Terrell approved, in writing in the Claude Code session of 2026-12-04, an exception to the NO-GO above for **A8 hosting only**:
+
+- **Scope:** the map site at `map.islegrid.com` (Cloudflare Pages) and the API at `api.islegrid.com` (Render), set up per `docs/HOSTING.md`. They serve the 340 `auto_verified` Jamaica venues labelled "automatically verified (source-backed)" and the 5 OSM 3D exteriors labelled `estimated_by_building_type`. Only `jamaicahub.co` and `www.jamaicahub.co` may call the API or embed the map.
+- **Not covered:** nothing is shown as human-"approved" (0 approved, 64 conflicts stay `needs_human_review`); no commercial release; no safety-critical interior layouts; ADM1 licence review stays open.
+- **Still open, to close after launch:** API reads files rather than PostGIS; `npm run lint:python`, `npm run test:python` and `npm run db:test` re-run outside the agent sandbox; live phone-browser QA.
+- **Rollback:** see `docs/HOSTING.md`.
