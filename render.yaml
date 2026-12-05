@@ -21,7 +21,7 @@ services:
       - key: ISLEGRID_ENVIRONMENT
         value: production
       - key: ISLEGRID_CORS_ORIGINS
-        value: '["https://jamaicahub.co","https://www.jamaicahub.co"]'
+        value: '["https://jamaicahub.co","https://www.jamaicahub.co","https://islegrid-map.onrender.com"]'
       - key: ISLEGRID_INTERNAL_AUTH_SECRET
         generateValue: true
 
