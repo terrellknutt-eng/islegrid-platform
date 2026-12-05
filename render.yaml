@@ -47,6 +47,6 @@ services:
       - key: NODE_VERSION
         value: '22'
       - key: NEXT_PUBLIC_API_URL
-        value: https://api.islegrid.com
+        value: https://islegrid-api.onrender.com # switch to https://api.islegrid.com once the domain is bought
       - key: ISLEGRID_EMBED_FRAME_ANCESTORS
         value: https://jamaicahub.co,https://www.jamaicahub.co

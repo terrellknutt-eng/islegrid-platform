@@ -1,5 +1,7 @@
 # Hosting (A8, option A)
 
+> Until islegrid.com is bought, use the Render addresses: API `https://islegrid-api.onrender.com`, map site `https://islegrid-map.onrender.com`. When the domain exists, add the custom domains and switch the URLs below back.
+
 | Part                  | Host                                                              | Address            | Cost (list price, confirm when signing up)                  |
 | --------------------- | ----------------------------------------------------------------- | ------------------ | ----------------------------------------------------------- |
 | Map site (`apps/web`) | Render static site, free (Cloudflare Pages also works; see below) | `map.islegrid.com` | $0                                                          |
